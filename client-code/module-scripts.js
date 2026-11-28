@@ -2230,7 +2230,7 @@ Webflow.push(function() {
   setText('list-score', data.finalScore);
   setText('list-unlimited-score', data.unlimitedScore);
 
-  if (isFreshResult && data.topic && data.tier && data.leaderboardPosition) {
+  if (isFreshResult && data.topic && data.tier && !data.leaderboardPosition) {
     const boardId = `score-${String(data.topic).toLowerCase()}-l${data.tier}`;
     getLeaderboardsFn({ boardId }).then((res) => {
       const currentRank = res.data.me?.rank;

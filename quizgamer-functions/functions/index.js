@@ -240,19 +240,14 @@ async function getTierLeaderboardPosition(boardId, uid, score, timeSecs, boardEn
   const attempts = db.collectionGroup("attempts")
     .where("topic", "==", topic)
     .where("level", "==", Number(level));
-  const [betterSnap, tiedSnap, botRanksSnap] = await Promise.all([
-    attempts.where(scoreField, ">", score).get(),
+  const [betterCountSnap, tiedSnap, botRanksSnap] = await Promise.all([
+    attempts.where(scoreField, ">", score).count().get(),
     attempts.where(scoreField, "==", score).get(),
     db.collection("lbBotRanks").doc(boardId).get(),
   ]);
-  const isBotAttempt = (doc) => {
-    const otherUid = doc.ref.parent.parent.id;
-    // Bot ranks are counted from lbBotRanks below, not from stale bot attempts.
-    return otherUid.startsWith("bot_");
-  };
-  const betterHumanCount = betterSnap.docs.filter((doc) => !isBotAttempt(doc)).length;
+  // Bots have no attempts docs, so every attempt here is a human
+  const betterHumanCount = betterCountSnap.data().count;
   const tiedHumanCount = tiedSnap.docs.filter((doc) => {
-    if (isBotAttempt(doc)) return false;
     const otherUid = doc.ref.parent.parent.id;
     return compareLeaderboardEntries(
       { uid, score, timeSecs },
@@ -668,10 +663,6 @@ exports.gradeGame = onCall(async (request) => {
     const newInfo = calcLevelInfo(newTotalScore);
     const newLevel = calcLevel(newTotalScore);
 
-  
-    
-
-
     tx.set(attemptRef, {
       topic,
       level,
@@ -737,7 +728,8 @@ exports.gradeGame = onCall(async (request) => {
 
   // 7. Compute live LEVEL leaderboard position
   let leaderboardPosition = null;
-  if (onLeaderboard) {
+  let leaderboardPositionUnlim = null;
+  if (onLeaderboard && scoreBestChanged) {
     const boardId = `score-${gameId}`;
     const boardData = await db.collection("lbTop").doc(boardId).get();
     const boardEntries = boardData.exists
@@ -750,8 +742,26 @@ exports.gradeGame = onCall(async (request) => {
       newBest,
       bestScoreTimeSecs,
       boardEntries
-    );
-  }
+    )
+  };
+    
+    //Score page doesn't show unlim yet
+    /*if (onLeaderboard && unlimitedBestChanged) {
+      const boardId = `unlim-${gameId}`;
+      const boardData = await db.collection("lbTop").doc(boardId).get();
+      const boardEntries = boardData.exists
+        ? (boardData.data().entries || []).filter((entry) => entry.score > 0)
+          .slice().sort(compareLeaderboardEntries)
+        : [];
+      leaderboardPositionUnlim = await getTierLeaderboardPosition(
+        boardId,
+        uid,
+        newBestUnlim,
+        bestScoreUnlimTimeSecs,
+        boardEntries
+      );
+    } */
+
   // Save game state for the review page
   await db.collection("users").doc(uid).collection("lastGame").doc("current").set({
     topic,
@@ -765,8 +775,6 @@ exports.gradeGame = onCall(async (request) => {
     reviewPaid: false,
   });
 
-  
-
   // 8. Return data for score page
   return {
     topic,
@@ -778,6 +786,7 @@ exports.gradeGame = onCall(async (request) => {
     unlimitedScore,
     attemptCount: newAttemptCount,
     leaderboardPosition,
+    /* leaderboardPositionUnlim, */ // Score page dont show unlim as of now
     timeStr,
     oldLevel,
     newLevel,
@@ -789,7 +798,7 @@ exports.gradeGame = onCall(async (request) => {
 });
 
 //  ─────────── SCHEDULED: RECOMPUTE GLOBAL RANKS ───────────────────────────────
-exports.recomputeRanks = onSchedule("every 15 minutes", async () => {
+exports.recomputeRanks = onSchedule("every 60 minutes", async () => {
   const usersSnap = await db.collection("users")
     .orderBy("totalScore", "desc")
     .get();
@@ -797,8 +806,9 @@ exports.recomputeRanks = onSchedule("every 15 minutes", async () => {
   let batch = db.batch();
   let ops = 0;
   for (let i = 0; i < usersSnap.docs.length; i++) {
-    batch.update(usersSnap.docs[i].ref, { rank: i + 1 });
-    ops++;
+  if (usersSnap.docs[i].data().rank === i + 1) continue; // rank unchanged, skip the write
+  batch.update(usersSnap.docs[i].ref, { rank: i + 1 });
+  ops++;
     if (ops === 450) { await batch.commit(); batch = db.batch(); ops = 0; }
   }
   if (ops > 0) await batch.commit();
@@ -814,13 +824,15 @@ exports.recomputeRanks = onSchedule("every 15 minutes", async () => {
   await db.collection("lbTop").doc("total").set({ entries: top, updatedAt: new Date() });
 });
 
-exports.refreshTopLists = onSchedule("every 15 minutes", async () => {
+exports.refreshTopLists = onSchedule("every 60 minutes", async () => {
   const snap = await db.collection("lbTop").get();
   const boards = snap.docs.filter((d) => d.id !== "total");
 
   // collect every uid that appears in any topic list
   const uids = new Set();
-  boards.forEach((b) => (b.data().entries || []).forEach((e) => uids.add(e.uid)));
+  boards.forEach((b) => (b.data().entries || []).forEach((e) => {
+  if (!String(e.uid).startsWith("bot_")) uids.add(e.uid);
+  }));
 
   // load the current user docs
   const userMap = new Map();
@@ -833,6 +845,7 @@ exports.refreshTopLists = onSchedule("every 15 minutes", async () => {
 
   // patch each board in a transaction, so a game finishing at the same moment isn't overwritten
   for (const b of boards) {
+    if (!(b.data().entries || []).some((e) => !String(e.uid).startsWith("bot_"))) continue;
     await db.runTransaction(async (tx) => {
       const fresh = await tx.get(b.ref);
       const entries = (fresh.data().entries || []).map((e) => {
