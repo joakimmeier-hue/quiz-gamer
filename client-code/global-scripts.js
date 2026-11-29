@@ -373,7 +373,9 @@ document.addEventListener('keydown', function(e) {
   // Fallback for visible buttons
   const visibleWrapperBtn = Array.from(
     document.querySelectorAll('.button-wrapper .button, .button-wrapper .button-link')
-  ).find(el => el.offsetParent !== null && !el.closest('.global-info'));
+  ).find(el => el.offsetParent !== null
+    && !el.closest('.global-info')
+    && !(e.key === 'Escape' && el.closest('.intro-overlay-grp, .welcome-text-container')));
 
   if (visibleWrapperBtn) {
     // Esc is not a valid user gesture, so on a fresh visit it must not start the page (and the music).
