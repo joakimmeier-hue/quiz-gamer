@@ -368,8 +368,7 @@ document.addEventListener('keydown', function(e) {
     }
   }
 
-  // Esc is not a valid user gesture, so on a fresh visit it must not start the page (and the music)
-  if (e.key === 'Escape' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+ 
   // Fallback for visible buttons
   const visibleWrapperBtn = Array.from(
     document.querySelectorAll('.button-wrapper .button, .button-wrapper .button-link')
