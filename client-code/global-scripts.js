@@ -85,8 +85,7 @@ window.addEventListener('keydown', (e) => {
 // ─────────────────── Make number separator like 1,000 / 1 000 ───────────
 function fmtNum(n) {
   if (isNaN(n) || n === null || n === undefined) return n; // Safely returns "..." without turning into NaN!
-  const lang = document.documentElement.lang || 'en';
-  return new Intl.NumberFormat(lang).format(Number(n));
+  return new Intl.NumberFormat('en-US').format(Number(n));
 }
 
 // ROBUST SMOOTH SCROLL TO ELEMENT ID (cancelable)

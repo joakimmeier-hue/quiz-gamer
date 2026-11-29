@@ -348,6 +348,8 @@ exports.completeProfile = onCall(async (request) => {
   }, { merge: true });
   console.log("Firestore write complete");
 
+  await db.collection("meta").doc("ranksDirty").set({ dirty: true }, { merge: true });
+
   return { success: true, username: rawName };
 });
 
@@ -762,6 +764,8 @@ exports.gradeGame = onCall(async (request) => {
       );
     } */
 
+  await db.collection("meta").doc("ranksDirty").set({ dirty: true }, { merge: true });
+
   // Save game state for the review page
   await db.collection("users").doc(uid).collection("lastGame").doc("current").set({
     topic,
@@ -799,29 +803,41 @@ exports.gradeGame = onCall(async (request) => {
 
 //  ─────────── SCHEDULED: RECOMPUTE GLOBAL RANKS ───────────────────────────────
 exports.recomputeRanks = onSchedule("every 60 minutes", async () => {
-  const usersSnap = await db.collection("users")
+  const flagRef = db.collection("meta").doc("ranksDirty");
+  const flag = await flagRef.get();
+  if (flag.exists && !flag.data().dirty) return; // nothing changed, stop here (1 read)
+  await flagRef.set({ dirty: false });        // clear BEFORE the work, so a game finishing during the run flags again
+
+  try {  
+    const usersSnap = await db.collection("users")
     .orderBy("totalScore", "desc")
     .get();
 
-  let batch = db.batch();
-  let ops = 0;
-  for (let i = 0; i < usersSnap.docs.length; i++) {
-  if (usersSnap.docs[i].data().rank === i + 1) continue; // rank unchanged, skip the write
-  batch.update(usersSnap.docs[i].ref, { rank: i + 1 });
-  ops++;
-    if (ops === 450) { await batch.commit(); batch = db.batch(); ops = 0; }
-  }
-  if (ops > 0) await batch.commit();
+    let batch = db.batch();
+    let ops = 0;
+    for (let i = 0; i < usersSnap.docs.length; i++) {
+      if (usersSnap.docs[i].data().rank === i + 1) continue; // rank unchanged, skip the write
+      batch.update(usersSnap.docs[i].ref, { rank: i + 1 });
+      ops++;
+      if (ops === 450) { await batch.commit(); batch = db.batch(); ops = 0; }
+    }
+    if (ops > 0) await batch.commit();
 
-  const top = usersSnap.docs.slice(0, 100).map((d) => ({ 
-    uid: d.id, 
-    username: d.data().username, 
-    score: d.data().totalScore || 0,
-    level: d.data().level || 1,
-    profilePicUrl: d.data().profilePicUrl || null,
-    favTopic: d.data().favTopic || null
-  }));
-  await db.collection("lbTop").doc("total").set({ entries: top, updatedAt: new Date() });
+    const top = usersSnap.docs.slice(0, 100).map((d) => ({ 
+      uid: d.id, 
+      username: d.data().username, 
+      score: d.data().totalScore || 0,
+      level: d.data().level || 1,
+      profilePicUrl: d.data().profilePicUrl || null,
+      favTopic: d.data().favTopic || null
+    }));
+
+    await db.collection("lbTop").doc("total").set({ entries: top, updatedAt: new Date() });
+
+  } catch (e) { 
+    await flagRef.set({ dirty: true }); 
+    throw e; 
+  } 
 });
 
 exports.refreshTopLists = onSchedule("every 60 minutes", async () => {
@@ -958,39 +974,44 @@ exports.payForReview = onCall(async (request) => {
   const gameRef = userRef.collection("lastGame").doc("current");
 
   // One transaction: the check and the charge happen together, so two clicks or tabs can't both pay
-  return db.runTransaction(async (tx) => {
-    const [userSnap, gameSnap] = await tx.getAll(userRef, gameRef);
-    if (!gameSnap.exists) {
-      throw new HttpsError("failed-precondition", "No finished game to review.");
-    }
-    const game = gameSnap.data();
+    const result = await db.runTransaction(async (tx) => {
+      const [userSnap, gameSnap] = await tx.getAll(userRef, gameRef);
+      if (!gameSnap.exists) {
+        throw new HttpsError("failed-precondition", "No finished game to review.");
+      }
+      const game = gameSnap.data();
 
-    // Already paid for this game: no second charge
-    if (game.reviewPaid === true) {
-      return { alreadyPaid: true, cost: game.reviewCost || 0 };
-    }
-    if (typeof game.finalScore !== "number") {
-      throw new HttpsError("failed-precondition", "No score saved for this game.");
-    }
+      // Already paid for this game: no second charge
+      if (game.reviewPaid === true) {
+        return { alreadyPaid: true, cost: game.reviewCost || 0 };
+      }
+      if (typeof game.finalScore !== "number") {
+        throw new HttpsError("failed-precondition", "No score saved for this game.");
+      }
 
-    const totalScore = userSnap.exists ? userSnap.data().totalScore || 0 : 0;
-    // Whole-number maths first, so 100 points gives exactly 15 (no floating point surprises)
-    const wanted = Math.ceil((game.finalScore * REVIEW_COST_PERCENT) / 100);
-    // Clamp: xpIntoLevel = points above the start of the current level, so a level is never lost
-    const headroom = calcLevelInfo(totalScore).xpIntoLevel;
-    const cost = Math.min(wanted, headroom);
+      const totalScore = userSnap.exists ? userSnap.data().totalScore || 0 : 0;
+      // Whole-number maths first, so 100 points gives exactly 15 (no floating point surprises)
+      const wanted = Math.ceil((game.finalScore * REVIEW_COST_PERCENT) / 100);
+      // Clamp: xpIntoLevel = points above the start of the current level, so a level is never lost
+      const headroom = calcLevelInfo(totalScore).xpIntoLevel;
+      const cost = Math.min(wanted, headroom);
 
-    const newTotal = totalScore - cost;
-    tx.set(userRef, {
-      totalScore: newTotal,
-      levelProgress: calcLevelInfo(newTotal).progress,
-      isBot: false,
-      updatedAt: new Date(),
-    }, { merge: true });
-    tx.update(gameRef, { reviewPaid: true, reviewCost: cost, reviewPaidAt: new Date() });
+      const newTotal = totalScore - cost;
+      tx.set(userRef, {
+        totalScore: newTotal,
+        levelProgress: calcLevelInfo(newTotal).progress,
+        isBot: false,
+        updatedAt: new Date(),
+      }, { merge: true });
+      tx.update(gameRef, { reviewPaid: true, reviewCost: cost, reviewPaidAt: new Date() });
 
-    return { alreadyPaid: false, cost };
-  });
+      return { alreadyPaid: false, cost };
+    });
+
+    if (!result.alreadyPaid) {
+    await db.collection("meta").doc("ranksDirty").set({ dirty: true }, { merge: true });
+  }
+  return result;
 });
 
 // ────────────── GET LEADERBOARDS (one cached top-100 list) ─────────────────────────

@@ -84,10 +84,7 @@ const userRankEl = document.getElementById('user-rank');
 
 // ───── Make number separator like 1,000 ─────
 function fmtNum(n) {
-  const lang = document.documentElement.lang || 'en';
-  // If you want eng separator 10,000 disregarding region, use this instead:
-  /* const lang = (document.documentElement.lang || 'en').split('-')[0]; // "en-SE" → "en" */
-  return new Intl.NumberFormat(lang).format(n);
+  return new Intl.NumberFormat('en-US').format(Number(n));
 }
 
 // Ensure currentSlug exists for routing (must be defined before routeGuard runs)
@@ -2811,8 +2808,7 @@ if (location.hash === '#leaderboard') {
 
       /* Abbreviate large numbers in Score column */
       const SCORE_STEPS = [Infinity, 1000000, 100000, 10000]; // abbreviate scores >= this   
-      const lbLang = (document.documentElement.lang || 'en').split('-')[0];
-      const compactFmt = new Intl.NumberFormat(lbLang, { notation: 'compact', maximumFractionDigits: 1 });
+      const compactFmt = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
       const fitScores = () => {
         if (!lbWrapper) return;
@@ -2830,7 +2826,7 @@ if (location.hash === '#leaderboard') {
 
       // "Find me!" -Handler: highlight and scroll to the player's own row.
       // Rows are re-created on every board change, so the highlight resets itself.
-            // Center a row inside .lb-scroll only, so the list scroll and the page scroll can't fight each other
+      // Center a row inside .lb-scroll only, so the list scroll and the page scroll can't fight each other
       const centerRowInList = (row, behavior = 'smooth') => {
         const listRect = rowList.getBoundingClientRect();
         const rowRect = row.getBoundingClientRect();

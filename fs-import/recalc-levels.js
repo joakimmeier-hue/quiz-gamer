@@ -58,6 +58,7 @@ async function main() {
     }
   }
   await batch.commit();
+  await db.collection("meta").doc("ranksDirty").set({ dirty: true }, { merge: true });
   console.log(`Done. Updated ${n} users.`);
 }
 
