@@ -1254,27 +1254,33 @@ if (option && !isGameSide) {
   }); 
 
 // INVENTORY ARROW SHORTCUT ON LOBBY
-document.addEventListener('DOMContentLoaded', () => {
-const trigger = document.querySelector('.welcome-text-container');
-const inventoryArrow = document.querySelector('.inv-arrow-lobby');
-if (!inventoryArrow) return;
+(function () {
+  const setup = () => {
+    const arrow = document.querySelector('.inv-arrow-lobby');
+    if (!arrow) return;
+    const FLAG = 'invArrowIntroSeen';
+    const show = () => arrow.classList.add('is-visible');
+    window.showInvArrow = show; // your skip-intro code can call this too
 
-// Intro already played earlier in this tab -> arrow is just there, no delay
-let introSeen = false;
-try { introSeen = sessionStorage.getItem('invArrowIntroSeen') === '1'; } catch (e) {}
-if (introSeen) {
-  inventoryArrow.classList.add('is-visible');
-  return;
-}
+    // Intro already played earlier in this tab: arrow is just there, no delay
+    let seen = false;
+    try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
+    if (seen) { show(); return; }
 
-if (!trigger) return;
+    // No welcome intro on this page: don't leave the arrow hidden
+    const trigger = document.querySelector('.welcome-text-container');
+    if (!trigger) { show(); return; }
 
-inventoryArrow.classList.remove('is-visible');
-trigger.addEventListener('click', () => {
-  try { sessionStorage.setItem('invArrowIntroSeen', '1'); } catch (e) {}
-  setTimeout(() => inventoryArrow.classList.add('is-visible'), 7400);
-}, { once: true });
-});
+    // First visit: same click that starts the Webflow interaction, then wait ~7.4 s
+    trigger.addEventListener('click', () => {
+      try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
+      setTimeout(show, 7400);
+    }, { once: true });
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
 
 // HÄMTA DATA (BILD + STATS)
 async function loadUserData(uid) {
