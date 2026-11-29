@@ -1260,7 +1260,13 @@ if (option && !isGameSide) {
     if (!arrow) return;
     const FLAG = 'invArrowIntroSeen';
     const show = () => arrow.classList.add('is-visible');
-    window.showInvArrow = show; // your skip-intro code can call this too
+    window.showInvArrow = show;
+
+    // A refresh on the lobby replays the intro, so treat it like a fresh visit
+    const navType = performance.getEntriesByType('navigation')[0]?.type;
+    if (navType === 'reload') {
+      try { sessionStorage.removeItem(FLAG); } catch (e) {}
+    }
 
     // Intro already played earlier in this tab: arrow is just there, no delay
     let seen = false;
