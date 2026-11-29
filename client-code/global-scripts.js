@@ -373,9 +373,15 @@ document.addEventListener('keydown', function(e) {
   // Fallback for visible buttons
   const visibleWrapperBtn = Array.from(
     document.querySelectorAll('.button-wrapper .button, .button-wrapper .button-link')
-    ).find(el => el.offsetParent !== null && !el.closest('.global-info'));
+  ).find(el => el.offsetParent !== null && !el.closest('.global-info'));
 
   if (visibleWrapperBtn) {
+    // Esc is not a valid user gesture, so on a fresh visit it must not start the page (and the music).
+    // A button that only closes the tab starts nothing, so it is exempt.
+    const closesTab = visibleWrapperBtn.classList.contains('close-tab');
+    if (e.key === 'Escape' && !closesTab &&
+        navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+
     e.preventDefault();
     e.stopImmediatePropagation();
     visibleWrapperBtn.click();
