@@ -83,10 +83,10 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ─────────────────── Make number separator like 1,000 / 1 000 ───────────
-function fmtNum(n) {
+/* function fmtNum(n) {
   if (isNaN(n) || n === null || n === undefined) return n; // Safely returns "..." without turning into NaN!
   return new Intl.NumberFormat('en-US').format(Number(n));
-}
+} */
 
 // ROBUST SMOOTH SCROLL TO ELEMENT ID (cancelable)
 // Finds the nearest scrollable ancestor, or null if the page itself scrolls
