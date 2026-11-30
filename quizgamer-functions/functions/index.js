@@ -54,6 +54,11 @@ const GAMES = {
   "movies-l2": { diff: 2, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
   "movies-l3": { diff: 2, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
   "movies-l4": { diff: 3, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
+// Season
+  "season-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 11 },
+  "season-l2": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
+  "season-l3": { diff: 4, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
+  "season-l4": { diff: 4, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
 /* ..... */
 };
 
