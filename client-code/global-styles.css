@@ -525,18 +525,15 @@ a.button-link:hover {
   );
 } */
 
-/* .banner-season {
-    background-size: auto calc(100% + 3px);
-    background-position: 0px 0px;
-    background-repeat: repeat-x;
-} */
- 
+
 .banner-season .banner-season-img {
     display: block;
     width: 100%;
     background-repeat: repeat-x;
-    background-position: left center;
-    background-size: auto 100%;
+    /* Remedy for small bottom fringe border: overscale 3px and pin to top,
+       so the SVG's anti-aliased bottom edge is pushed outside the box */
+    background-position: left top;
+    background-size: auto calc(100% + 3px);
     /* Hide the <img>'s own (stretched) picture so only the tiled background shows.
        Without this you see two layers = the "double" glitch. */
     object-fit: none !important;

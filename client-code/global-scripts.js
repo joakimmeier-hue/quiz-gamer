@@ -2721,7 +2721,7 @@ const HOVER_SCALE_CLASSES = [
     'merge-google-btn',
     'player-info.username',
     'profile-pic-option',
-    'q-logo',
+    /* 'q-logo', */
     'share-score-btn',
     'spinner-clip',
     'submit-button',
@@ -2775,7 +2775,7 @@ const PRESS_SCALE_CLASSES = [
     'logout-btn',
     'merge-google-btn',
     'profile-pic-option',
-    'q-logo',
+    /* 'q-logo', */
     'share-score-btn',
     'spinner-clip',
     'submit-button',
