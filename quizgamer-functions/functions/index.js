@@ -59,7 +59,7 @@ const GAMES = {
   "spring-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
   "summer-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
   "autumn-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "winter-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 11, },
+  "winter-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 50, },
 /* ..... */
 };
 

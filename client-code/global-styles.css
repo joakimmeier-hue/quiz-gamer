@@ -528,7 +528,7 @@ a.button-link:hover {
 .banner-season {
     background-size: auto calc(100% + 3px);
     background-position: 0px 0px;
-    background-repeat: repeat-x;
+    /* background-repeat: repeat-x; */
 }
 .banner-season-img {
     display: block;
