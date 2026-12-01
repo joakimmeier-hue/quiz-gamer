@@ -34,6 +34,7 @@ const functions = getFunctions(app);
 const completeProfileFn = httpsCallable(functions, "completeProfile");
 const changeUsernameFn = httpsCallable(functions, "changeUsername");
 const getGamesFn = httpsCallable(functions, "getGames");
+const getSeasonFn = httpsCallable(functions, "getSeason");
 const getGameInfoFn = httpsCallable(functions, "getGameInfo");
 const startGameFn = httpsCallable(functions, "startGame");
 const gradeGameFn = httpsCallable(functions, "gradeGame");
@@ -1493,7 +1494,7 @@ if (currentSlug === 'gma-start') {
         return;
     }
 }
-      if (currentSlug === 'quiz-game' || currentSlug === 'gma-game-1') {
+      if (currentSlug === 'quiz-game' || currentSlug === 'gma-game-1' || isSeasonTopic(currentSlug.replace(/-game$/, ''))) {
       const topic = sessionStorage.getItem('activeTopic');
       if (!topic || cameFrom !== `${topic}-start`) {
         window.location.replace(topic ? '/' + topic + '-start' : '/');
@@ -1668,6 +1669,7 @@ async function loadGmaPanel() {
     window.resetGameInfoPanel();
 
       if (topic === "gma") loadGmaPanel();
+      if (isSeasonTopic(topic)) window.loadGameInfo(topic, 1);
     };
   tryInitialLoad();
 })();
@@ -1692,6 +1694,15 @@ function loadGames() {
   }
   return gamesReady;
 }
+
+var Webflow = window.Webflow || [];
+Webflow.push(function () {
+  const link = document.getElementById('season-game');
+  if (!link) return;
+  getSeasonFn()
+    .then((r) => link.setAttribute('href', `/${r.data.season}-start`))
+    .catch((e) => console.error('getSeason failed:', e.message));
+});
 
 const TIMEPENALTY_DELAY_MS = 800;
 const ratingCache = {};
@@ -1827,7 +1838,7 @@ window.applyGameConfig = async function (topic, level) {
 // 3. FETCH AND SEED QUESTIONS RANDOMLY
 var Webflow = window.Webflow || [];
 Webflow.push(async function() {
-  if (currentSlug !== 'quiz-game' && currentSlug !== 'gma-game-1') return;
+  if (currentSlug !== 'quiz-game' && currentSlug !== 'gma-game-1' && !isSeasonTopic(currentSlug.replace(/-game$/, ''))) return;
   const cards = document.querySelectorAll('.question-card');
   if (!cards || cards.length === 0) return;
 

@@ -507,7 +507,37 @@ a.button-link:hover {
     background-color: var(--gold-sand, #75634e);
 }
 
-/* ───────────────────────── GAME START PAGES ────────────────────────────────
+/* ───────────────────────── GAME START PAGES ──────────────────────────────── */
+
+/* MASK FEATHER TOP SCROLLABLE V CONTENT ---- CLONE DECORATION IS USED INSTEAD OF THIS*/
+/* .mask-top {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 6%,
+    black 21%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 6%,
+    black 21%,
+    black 100%
+  );
+} */
+
+.banner-season {
+    background-size: auto calc(100% + 3px);
+    background-position: 0px 0px;
+    background-repeat: repeat-x;
+}
+.banner-season-img {
+    display: block;
+    width: 100%;
+    background-repeat: repeat-x;
+    background-position: left center;
+    background-size: auto 100%;
+  }
+
 /*  ARROW SCROLL ANCHOR */
 .arrow-anchor-wrapper {
   opacity: 0;

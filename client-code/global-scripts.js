@@ -389,7 +389,10 @@ document.addEventListener('keydown', function(e) {
   }
 }, true);
 
-// ──────────────────────────────────── GAME-START PAGES ───────────────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────── GAME START PAGES ───────────────────────────────────────────────────────────────────────────────
+
+window.SEASON_TOPICS = ["spring", "summer", "autumn", "winter"];
+window.isSeasonTopic = (t) => window.SEASON_TOPICS.includes(t);
 
 // ── TIER LEVEL REQUIREMENTS ──────────────────────────────────────────
 const TIER_REQUIREMENTS = {
@@ -785,7 +788,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // SPECIAL FÖR GMA: Eftersom GMA saknar dropdown, låtsas vi att användaren valde Level 1
         selectedTier = 1;
         topic = "gma"; 
+      } else if (isSeasonTopic(topic)) {
+        // Season Special: no dropdown, always level 1 of its own topic
+        selectedTier = 1;
       } else {
+
         // 1. Identify selected tier (DITT VANLIGA SYSTEM)
         const activeOption = document.querySelector('.mask-middle .game-level-option.is-selected') 
                            || document.querySelector('.mask-middle .gamelevel-btn');
@@ -828,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionStorage.setItem('activeTier', String(selectedTier));
         sessionStorage.setItem('activeSessionGame', `${topic}-${selectedTier}`);
         sessionStorage.setItem('navFrom', currentSlug);
-        const targetUrl = isGma ? '/gma-game-1' : '/quiz-game';
+        const targetUrl = isGma ? '/gma-game-1' : isSeasonTopic(topic) ? `/${topic}-game` : '/quiz-game';
 
         if (typeof window.triggerPageExit === 'function') {
           window.triggerPageExit(targetUrl);
@@ -1026,7 +1033,7 @@ Webflow.push(function() {
 
   // THE MASTER GATEKEEPER: Wait for Firebase cards to load
   document.addEventListener('corePageReady', () => {
-    if (!/^\/(quiz-game|gma-game-1)\/?$/.test(window.location.pathname)) return;   // timer + 321-go only on game pages
+    if (!/^\/(quiz-game|gma-game-1|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname)) return;   // timer + 321-go only on game pages
     
     // 1. Fire "321-go"
     setTimeout(function() {
@@ -1220,7 +1227,30 @@ const TOPICS = {
         startTime: 0,
         fadeColor: '#000000'
     },
-    
+    spring: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        volume: 0.6, 
+        startTime: 0,
+        fadeColor: '#000000'
+    },
+    summer: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        volume: 0.6, 
+        startTime: 0,
+        fadeColor: '#000000'
+    },
+    autumn: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        volume: 0.6, 
+        startTime: 0,
+        fadeColor: '#000000'
+    },            
+    winter: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        volume: 0.6, 
+        startTime: 0,
+        fadeColor: '#ffffff'
+    },
     gma: { 
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
         volume: 0.6, 
@@ -1274,6 +1304,10 @@ function getTopicFromUrl(url) {
     const lowerUrl = url.toLowerCase();
     if (lowerUrl.includes('quiz-game')) return 'quiz-game';
     if (lowerUrl.includes('science')) return 'science';
+    if (lowerUrl.includes('spring')) return 'spring';
+    if (lowerUrl.includes('summer')) return 'summer';
+    if (lowerUrl.includes('autumn')) return 'autumn';
+    if (lowerUrl.includes('winter')) return 'winter';
     if (lowerUrl.includes('gma')) return 'gma';
     if (lowerUrl.includes('cars')) return 'cars';
     if (lowerUrl.includes('history')) return 'history';
@@ -1292,6 +1326,7 @@ audio.preload = 'auto';
 window.bgMusic = audio; 
 audio.loop = true;
 let isMuted = false; 
+
 // ── FADE LOGIK ────────────────────────────────────────────────────────
 window.forceAudioUnmute = function() {
     if (isMuted) {
@@ -1937,7 +1972,7 @@ if (!document.querySelector('script[src*="lottie-player"]')) {
 const LOTTIE_DELAY_MS = 1200;
 const LOTTIE_SRC = 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a159263c0394fc57a0ee84a_962792dc67ce51e5c4c257e12e5f7b7f_loading-game-2.json';
 const revealDuration = '0.8s';
-const isGamePage = /^\/(quiz-game|gma-game-1)\/?$/.test(window.location.pathname);
+const isGamePage = /^\/(quiz-game|gma-game-1|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
 const isReviewPage = /^\/score-review\/?$/.test(window.location.pathname);
 const waitsForData = isGamePage || isReviewPage;   // pages that fire 'questionsLoaded' themselves
 let lottieDelayTimeout = null;
@@ -3130,9 +3165,21 @@ document.addEventListener("DOMContentLoaded", function() {
     refresh();
 });
 
-// BANNER MOVEMENT SEASONS GAMES
+// BANNER SEASON IMG REPEAT X
+document.querySelectorAll(".banner-season-img").forEach((img) => {
+    const applyTile = () => {
+      if (!img.currentSrc) return;
+      img.style.backgroundImage = `url("${img.currentSrc}")`;
+      img.style.color = "transparent";
+    };
+
+    if (img.complete) applyTile();
+    img.addEventListener("load", applyTile);
+  });
+
+// BANNER SEASON MOVEMENT
 document.addEventListener("DOMContentLoaded", function() {
-  const banner = document.querySelector('.banner-winter');
+  const banner = document.querySelector('.banner-season');
   if(!banner) return;
 
   // 1. Variabler för skroll (Scrub)

@@ -24,11 +24,12 @@ const TIER_MULTIPLIERS = {
   5: 3.3   // prepared, there is no Tier 5 yet
 };
 
-const NO_LEADERBOARD_TOPICS = ["gma"];
 const QUESTION_WEIGHTS = { normal: 1, elite: 5 };
 const QUESTIONS_PER_GAME = 10;
 const eliteCache = new Map(); // gameId -> { t, ids }
 const ELITE_CACHE_MS = 5 * 60 * 1000;
+const SEASON_TOPICS = ["spring", "summer", "autumn", "winter"]; // keep a world record, but no top-100 lists or ranking
+const NO_LEADERBOARD_TOPICS = ["gma"];
 
 // Step 1-5: the number on the lottie boxes AND the real time penalty
 const TIME_PENALTY_BY_STEP = {
@@ -55,10 +56,10 @@ const GAMES = {
   "movies-l3": { diff: 2, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
   "movies-l4": { diff: 3, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
 // Season
-  "season-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 11 },
-  "season-l2": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
-  "season-l3": { diff: 4, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
-  "season-l4": { diff: 4, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
+  "spring-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "summer-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "autumn-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "winter-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 11, },
 /* ..... */
 };
 
@@ -300,15 +301,25 @@ async function renameInBoards(uid, oldName, newName) {
   await Promise.all(lbSnap.docs.map((d) => d.ref.update({ topUsername: newName })));
 }
 
+const SEASON_OVERRIDE = null; // for testing, e.g. "spring"
+const SEASON_BY_MONTH = ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"]; // index 0 = January
+function currentSeason() {
+  if (SEASON_OVERRIDE) return SEASON_OVERRIDE;
+  // Swedish time, so the season changes at midnight in Sweden
+  const month = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Stockholm", month: "numeric" }).format(new Date()));
+  return SEASON_BY_MONTH[month - 1];
+}
+
+exports.getSeason = onCall(async () => ({ season: currentSeason() }));
+
+// SETTINGS FOR GAME DIFFICULTY ETC. AND GAME INFO
 exports.getGames = onCall(async (request) => {
   const out = {};
   for (const [id, g] of Object.entries(GAMES)) {
-    out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit };
+  out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit, noLb: SEASON_TOPICS.includes(id.replace(/-l\d+$/, "")) };
   }
   return out;
 });
-
-
 
 // ───────────── CREATE PROFILE (first-time only) ──────────────────────────────
 exports.completeProfile = onCall(async (request) => {
@@ -438,6 +449,10 @@ exports.startGame = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Missing or invalid level.");
   }
 
+    if (SEASON_TOPICS.includes(topic) && topic !== currentSeason()) {
+    throw new HttpsError("failed-precondition", "This season special is not active right now.");
+  }
+
   // 🔒 SERVER-SIDE SECURITY CHECK
   const userSnap = await db.collection("users").doc(uid).get();
   const playerLevel = userSnap.exists ? (userSnap.data().level || 1) : 1;
@@ -493,7 +508,7 @@ exports.startGame = onCall(async (request) => {
       const currentFav = uSnap.exists ? uSnap.data().favTopic : null;
       const favCount = currentFav ? (counts[currentFav] || 0) : 0;
       const update = { topicCounts: { [topic]: newCount }, isBot: false };
-      if (topic !== currentFav && newCount > favCount) update.favTopic = topic;
+      if (!SEASON_TOPICS.includes(topic) && topic !== currentFav && newCount > favCount) update.favTopic = topic;
       tx.set(userRef, update, { merge: true });
     } else {
       const data = sSnap.data();
@@ -704,7 +719,7 @@ exports.gradeGame = onCall(async (request) => {
   } = out;
 
   const onLeaderboard = !NO_LEADERBOARD_TOPICS.includes(topic);
-
+  const onTopList = onLeaderboard && !SEASON_TOPICS.includes(topic);
   // 6. Keep cached top score updated
   if (onLeaderboard) {
     const lbRef = db.collection("leaderboards").doc(gameId);
@@ -723,20 +738,18 @@ exports.gradeGame = onCall(async (request) => {
   profilePicUrl: userData.profilePicUrl || null,
   favTopic: userData.favTopic || null
   };
-  if (scoreBestChanged) {
+  if (onTopList && scoreBestChanged) {
     await updateTopList(`score-${gameId}`, uid, info, newBest, bestScoreTimeSecs);
   }
-  if (unlimitedBestChanged) {
+  if (onTopList && unlimitedBestChanged) {
     await updateTopList(`unlim-${gameId}`, uid, info, newBestUnlim, bestScoreUnlimTimeSecs);
   }
   }
 
-
-
   // 7. Compute live LEVEL leaderboard position
   let leaderboardPosition = null;
   let leaderboardPositionUnlim = null;
-  if (onLeaderboard && scoreBestChanged) {
+  if (onTopList && scoreBestChanged) {
     const boardId = `score-${gameId}`;
     const boardData = await db.collection("lbTop").doc(boardId).get();
     const boardEntries = boardData.exists
@@ -1027,6 +1040,9 @@ exports.getLeaderboards = onCall(async (request) => {
     (boardId === "total" || /^(score|unlim)-[a-z0-9&-]+-l\d+$/.test(boardId));
   if (!validId) {
     throw new HttpsError("invalid-argument", "Invalid boardId.");
+  }
+  if (boardId !== "total" && SEASON_TOPICS.includes(boardId.replace(/^(score|unlim)-/, "").replace(/-l\d+$/, ""))) {
+    return { entries: [], me: null, updatedAt: null };
   }
 
   const snap = await db.collection("lbTop").doc(boardId).get();

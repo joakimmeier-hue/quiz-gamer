@@ -1,0 +1,668 @@
+[
+  {
+    "id": "winter-l1-q001",
+    "topic": "winter",
+    "level": 1,
+    "text": "When was the first Winter Olympics?",
+    "alternatives": {
+      "1": "1924, in Chamonix",
+      "2": "431 BCE, in Olympia",
+      "3": "1898, in Oslo",
+      "4": "244 CE, in Milan"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q002",
+    "topic": "winter",
+    "level": 1,
+    "text": "How many points does a snowflake mostly have?",
+    "alternatives": {
+      "1": "5",
+      "2": "3",
+      "3": "6",
+      "4": "9"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q003",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which winter sport mixes cross-country skiing with rifle shooting?",
+    "alternatives": {
+      "1": "Biathlon",
+      "2": "Snow hunt",
+      "3": "Bobsleigh",
+      "4": "Snowshoe golf"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q004",
+    "topic": "winter",
+    "level": 1,
+    "text": "Why does ice float on water?",
+    "alternatives": {
+      "1": "It's colder",
+      "2": "It's hollow",
+      "3": "It's less dense",
+      "4": "It's salty"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q005",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which winter constellation features a famous 'belt' of three bright stars?",
+    "alternatives": {
+      "1": "The Toaster",
+      "2": "Ursa Major",
+      "3": "Cassiopeia",
+      "4": "Orion"
+    },
+    "correctChoice": 4
+  },
+  {
+    "id": "winter-l1-q006",
+    "topic": "winter",
+    "level": 1,
+    "text": "What do you call the day with the shortest daylight in the Northern Hemisphere?",
+    "alternatives": {
+      "1": "Vernal equinox",
+      "2": "Winter solstice",
+      "3": "Frostbite day",
+      "4": "Polar noon"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q007",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which hanging holiday plant is tied to a famous kissing tradition?",
+    "alternatives": {
+      "1": "Dandelion",
+      "2": "Cactus",
+      "3": "Mistletoe",
+      "4": "Seaweed"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q008",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which star shines brightest in the winter night sky?",
+    "alternatives": {
+      "1": "Sirius",
+      "2": "Polaris",
+      "3": "Betelgeuse",
+      "4": "The Sun"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q009",
+    "topic": "winter",
+    "level": 1,
+    "text": "What winter sport involves sweeping ice in front of a sliding granite stone?",
+    "alternatives": {
+      "1": "Speed skating",
+      "2": "Ice bowling",
+      "3": "Skeleton",
+      "4": "Curling"
+    },
+    "correctChoice": 4
+  },
+  {
+    "id": "winter-l1-q010",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which New Year meteor shower peaks in early January?",
+    "alternatives": {
+      "1": "Quadrantids",
+      "2": "Perseids",
+      "3": "Geminids",
+      "4": "Leonids"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q011",
+    "topic": "winter",
+    "level": 1,
+    "text": "What is it called when the sun stays below the horizon for weeks in the far north?",
+    "alternatives": {
+      "1": "Midnight sun",
+      "2": "Polar night",
+      "3": "Solar eclipse",
+      "4": "Ice age"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q012",
+    "topic": "winter",
+    "level": 1,
+    "text": "Why is it winter in the Northern Hemisphere in January?",
+    "alternatives": {
+      "1": "The Sun burns cooler",
+      "2": "Earth is tilted away from the Sun",
+      "3": "Earth is farthest from the Sun",
+      "4": "Dust clouds in space"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q013",
+    "topic": "winter",
+    "level": 1,
+    "text": "Where was Earth's coldest ground temperature ever recorded (-89.2°C)?",
+    "alternatives": {
+      "1": "Oymyakon, Siberia",
+      "2": "Summit Camp, Greenland",
+      "3": "North Pole ice cap",
+      "4": "Vostok Station, Antarctica"
+    },
+    "correctChoice": 4
+  },
+  {
+    "id": "winter-l1-q014",
+    "topic": "winter",
+    "level": 1,
+    "text": "What happens to ocean water when sea ice freezes?",
+    "alternatives": {
+      "1": "Salt is pushed out into the water below",
+      "2": "The ice turns extra salty",
+      "3": "The water warms up to 10°C",
+      "4": "Salt evaporates into snow"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q015",
+    "topic": "winter",
+    "level": 1,
+    "text": "In which winter sliding sport do athletes go down the track head-first?",
+    "alternatives": {
+      "1": "Luge",
+      "2": "Bobsleigh",
+      "3": "Skeleton",
+      "4": "Ice toboggan"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q016",
+    "topic": "winter",
+    "level": 1,
+    "text": "In 1816, why was there no real summer across Europe and North America?",
+    "alternatives": {
+      "1": "A massive volcanic eruption cooled the Earth",
+      "2": "The Gulf Stream stopped for a year",
+      "3": "A solar eclipse lasted three months",
+      "4": "An asteroid dust cloud hit Earth"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q017",
+    "topic": "winter",
+    "level": 1,
+    "text": "How do snowshoes help you walk on snow?",
+    "alternatives": {
+      "1": "They shovel a path underneath",
+      "2": "They spread out your weight",
+      "3": "They grip ice with spikes",
+      "4": "They lay salt"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q018",
+    "topic": "winter",
+    "level": 1,
+    "text": "What is a warm, dry wind that can rapidly melt snow on the lee side of mountains?",
+    "alternatives": {
+      "1": "Blizzard",
+      "2": "Mistral",
+      "3": "Frost jet",
+      "4": "Chinook"
+    },
+    "correctChoice": 4
+  },
+  {
+    "id": "winter-l1-q019",
+    "topic": "winter",
+    "level": 1,
+    "text": "Why does white snow keep the Earth cooler?",
+    "alternatives": {
+      "1": "It absorbs cold from space",
+      "2": "It traps heat underground",
+      "3": "It reflects most sunlight back into space",
+      "4": "It slows down ocean currents"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q020",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which animal's fur turns pure white in winter for camouflage?",
+    "alternatives": {
+      "1": "Arctic fox",
+      "2": "Polar bear",
+      "3": "Emperor penguin",
+      "4": "Snow leopard"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q021",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which animal does NOT hibernate?",
+    "alternatives": {
+      "1": "Hedgehog",
+      "2": "Wolverine",
+      "3": "Grizzly bear",
+      "4": "Bat"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q022",
+    "topic": "winter",
+    "level": 1,
+    "text": "What spice gives gingerbread cookies their warm kick?",
+    "alternatives": {
+      "1": "Ginger",
+      "2": "Paprika",
+      "3": "Saffron",
+      "4": "Wasabi"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q023",
+    "topic": "winter",
+    "level": 1,
+    "text": "What bird is the classic centerpiece of a US Christmas dinner?",
+    "alternatives": {
+      "1": "Roast turkey",
+      "2": "Peking duck",
+      "3": "Goose",
+      "4": "Chicken"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q024",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which dried fruit is baked into classic English Christmas pudding?",
+    "alternatives": {
+      "1": "Banana",
+      "2": "Mango",
+      "3": "Raisins",
+      "4": "Kiwi"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q025",
+    "topic": "winter",
+    "level": 1,
+    "text": "What is a Swedish 'lussekatt' bun colored with?",
+    "alternatives": {
+      "1": "Cumin",
+      "2": "Saffron",
+      "3": "Lemon zest",
+      "4": "Cheddar"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q026",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which natural fiber still insulates when wet?",
+    "alternatives": {
+      "1": "Cotton",
+      "2": "Linen",
+      "3": "Wool",
+      "4": "Denim"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q027",
+    "topic": "winter",
+    "level": 1,
+    "text": "Why are mittens warmer than gloves?",
+    "alternatives": {
+      "1": "Fingers share body heat",
+      "2": "They use thicker dye",
+      "3": "Thumbs stay warmer",
+      "4": "Air is pumped inside"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q028",
+    "topic": "winter",
+    "level": 1,
+    "text": "What is a fuzzy pom-pom on a winter beanie originally for?",
+    "alternatives": {
+      "1": "Catching snowflakes",
+      "2": "Protecting sailors' heads",
+      "3": "Holding ski goggles",
+      "4": "Hiding spare coins"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q029",
+    "topic": "winter",
+    "level": 1,
+    "text": "In cross-country skiing, which technique pushes skis out in a V-shape?",
+    "alternatives": {
+      "1": "Classic",
+      "2": "Skate skiing",
+      "3": "Telemark",
+      "4": "Slalom"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q030",
+    "topic": "winter",
+    "level": 1,
+    "text": "What do ski slope colors green, blue, red, and black show?",
+    "alternatives": {
+      "1": "Snow depth",
+      "2": "Difficulty level",
+      "3": "Lift speed",
+      "4": "Wind chill"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q031",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which is a traditional Scandinavian winter drink?",
+    "alternatives": {
+      "1": "Warm brandy",
+      "2": "Glühwein",
+      "3": "Butterbeer",
+      "4": "Glögg"
+    },
+    "correctChoice": 4
+  },
+  {
+    "id": "winter-l1-q032",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which holiday drink is made with milk, sugar, and whipped eggs?",
+    "alternatives": {
+      "1": "Hot toddy",
+      "2": "Eggnog",
+      "3": "Irish coffee",
+      "4": "Wassail"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q033",
+    "topic": "winter",
+    "level": 1,
+    "text": "Who first drank hot chocolate over 2,000 years ago?",
+    "alternatives": {
+      "1": "Vikings",
+      "2": "Ancient Maya",
+      "3": "Romans",
+      "4": "Egyptians"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q034",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which country uses a calendar roughly 7–8 years behind the Gregorian one?",
+    "alternatives": {
+      "1": "Ethiopia",
+      "2": "Japan",
+      "3": "Iceland",
+      "4": "Brazil"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q035",
+    "topic": "winter",
+    "level": 1,
+    "text": "How much longer can a car take to stop on snow and ice?",
+    "alternatives": {
+      "1": "Up to 10 times",
+      "2": "50% longer",
+      "3": "Half as long",
+      "4": "Exact same"
+    },
+    "correctChoice": 1
+  },
+  {
+    "id": "winter-l1-q036",
+    "topic": "winter",
+    "level": 1,
+    "text": "How tall was the Guinness World Record snowman?",
+    "alternatives": {
+      "1": "12 meters",
+      "2": "37 meters",
+      "3": "85 meters",
+      "4": "49 meters"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q037",
+    "topic": "winter",
+    "level": 1,
+    "text": "What fruit do many people in China gift on Christmas Eve for peace?",
+    "alternatives": {
+      "1": "Oranges",
+      "2": "Bananas",
+      "3": "Apples",
+      "4": "Pears"
+    },
+    "correctChoice": 3
+  },
+  {
+    "id": "winter-l1-q038",
+    "topic": "winter",
+    "level": 1,
+    "text": "In Game of Thrones, how long does a winter last?",
+    "alternatives": {
+      "1": "One year",
+      "2": "Years, unpredictably",
+      "3": "Always 3 years",
+      "4": "Until the Great Other wakes"
+    },
+    "correctChoice": 2
+  },
+  {
+    "id": "winter-l1-q039",
+    "topic": "winter",
+    "level": 1,
+    "text": "In northern China, what happens if you skip dumplings on the winter solstice?",
+    "alternatives": {
+      "1": "Bad karma",
+      "2": "You turn green",
+      "3": "Bad spirits awaken",
+      "4": "Your ears freeze off"
+    },
+    "correctChoice": 4
+  },
+
+
+
+
+  
+  {
+    "id": "winter-l1-q040",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which Roman ruler moved New Year's Day to January 1?",
+    "alternatives": {
+      "1": "Nero",
+      "2": "Julius Caesar",
+      "3": "Augustus",
+      "4": "Constantine"
+    },
+    "correctChoice": 2,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q041",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which country has the active ski resort closest to the equator?",
+    "alternatives": {
+      "1": "China",
+      "2": "Spain",
+      "3": "Argentina",
+      "4": "Italy"
+    },
+    "correctChoice": 1,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q042",
+    "topic": "winter",
+    "level": 1,
+    "text": "What is an \"ice boat\"?",
+    "alternatives": {
+      "1": "Boat that ships ice",
+      "2": "Frozen cocktail",
+      "3": "Ship stuck in ice",
+      "4": "Sailcraft on runners"
+    },
+    "correctChoice": 4,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q043",
+    "topic": "winter",
+    "level": 1,
+    "text": "What happens to a wood frog's heart in winter?",
+    "alternatives": {
+      "1": "Beats once a minute",
+      "2": "Beats faster for heat",
+      "3": "Stops beating completely",
+      "4": "Shrinks to half size"
+    },
+    "correctChoice": 3,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q044",
+    "topic": "winter",
+    "level": 1,
+    "text": "What on an Arctic reindeer changes color in winter?",
+    "alternatives": {
+      "1": "Its antlers",
+      "2": "Its eyes",
+      "3": "Its hooves",
+      "4": "Its tongue"
+    },
+    "correctChoice": 2,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q045",
+    "topic": "winter",
+    "level": 1,
+    "text": "When is winter in Uganda?",
+    "alternatives": {
+      "1": "December to February",
+      "2": "June to August",
+      "3": "It has no winter",
+      "4": "Only in November"
+    },
+    "correctChoice": 3,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q046",
+    "topic": "winter",
+    "level": 1,
+    "text": "What color is a single snow crystal?",
+    "alternatives": {
+      "1": "Clear",
+      "2": "White",
+      "3": "Pale blue",
+      "4": "Silver-gray"
+    },
+    "correctChoice": 1,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q047",
+    "topic": "winter",
+    "level": 1,
+    "text": "Which country has won the most Winter Olympic medals ever?",
+    "alternatives": {
+      "1": "USA",
+      "2": "Russia",
+      "3": "Norway",
+      "4": "Germany"
+    },
+    "correctChoice": 3,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q048",
+    "topic": "winter",
+    "level": 1,
+    "text": "What do millions of Japanese eat on Christmas?",
+    "alternatives": {
+      "1": "Roast duck",
+      "2": "KFC fried chicken",
+      "3": "Turkey sushi",
+      "4": "Mochi soup"
+    },
+    "correctChoice": 2,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q049",
+    "topic": "winter",
+    "level": 1,
+    "text": "What did Hannibal take across the snowy Alps in 218 BCE?",
+    "alternatives": {
+      "1": "Camels",
+      "2": "War chariots",
+      "3": "Catapults",
+      "4": "Elephants"
+    },
+    "correctChoice": 4,
+    "tag": "elite"
+  },
+  {
+    "id": "winter-l1-q050",
+    "topic": "winter",
+    "level": 1,
+    "text": "Whose army was crushed by the Russian winter in 1812?",
+    "alternatives": {
+      "1": "Napoleon's",
+      "2": "Charles XII's",
+      "3": "Frederick the Great's",
+      "4": "Peter the Great's"
+    },
+    "correctChoice": 1,
+    "tag": "elite"
+  }
+]
