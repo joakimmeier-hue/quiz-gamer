@@ -763,7 +763,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── START BUTTON HANDLER game start pages ──────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   // Leta efter BÅDE standard-knapparna och GMA-knappen
-  const startBtns = document.querySelectorAll('.mask-middle .game-start-btn-wrapper, #game-start-btn-gma, .game-start-btn-gma');
+  // season pages have no .mask-middle wrapper: fall back to the whole page
+  const gsRoot = document.querySelector('.mask-middle') || document;
+  const startBtns = gsRoot.querySelectorAll('.game-start-btn-wrapper, #game-start-btn-gma, .game-start-btn-gma');
     if (startBtns.length === 0) return;
   startBtns.forEach(startBtn => {
     startBtn.addEventListener('click', async (e) => {
@@ -860,7 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // SCROLL: GAME-START-BTN-WRAPPER visibility + arrow hide/show
 document.addEventListener('DOMContentLoaded', () => {
   const scrollContainer = document.querySelector('.mask-middle');
-  const targetWrappers = document.querySelectorAll('.mask-middle .game-start-btn-wrapper, .game-start-btn-gma');
+  const targetWrappers = (scrollContainer || document).querySelectorAll('.game-start-btn-wrapper, .game-start-btn-gma');
   const arrowWrapper = document.querySelector('.arrow-anchor-wrapper');
 
   if (targetWrappers.length === 0) return;

@@ -831,13 +831,25 @@
     },
     "correctChoice": 4
   },
-
+  {
+    "id": "movies-l1-q065",
+    "topic": "movies",
+    "level": 1,
+    "text": "What is a palantír?",
+    "alternatives": {
+      "1": "A magical seeing-stone",
+      "2": "A type of sword",
+      "3": "A kind of horse",
+      "4": "A shield made of oak"
+    },
+    "correctChoice": 1
+  },
 
 
 
 
   {
-    "id": "movies-l1-q065",
+    "id": "movies-l1-q066",
     "topic": "movies",
     "level": 1,
     "text": "Roughly how old is Gollum?",
@@ -851,7 +863,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q066",
+    "id": "movies-l1-q067",
     "topic": "movies",
     "level": 1,
     "text": "Why did Boromir originally travel to Rivendell?",
@@ -865,7 +877,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q067",
+    "id": "movies-l1-q068",
     "topic": "movies",
     "level": 1,
     "text": "Why does Gondor have a Steward instead of a King?",
@@ -879,7 +891,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q068",
+    "id": "movies-l1-q069",
     "topic": "movies",
     "level": 1,
     "text": "What is the actual name of the fortress at Helm's Deep?",
@@ -893,7 +905,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q069",
+    "id": "movies-l1-q070",
     "topic": "movies",
     "level": 1,
     "text": "How did Thorin earn the nickname \"Oakenshield\"?",
@@ -907,7 +919,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q070",
+    "id": "movies-l1-q071",
     "topic": "movies",
     "level": 1,
     "text": "Why does Halbrand play along with Celebrimbor?",
@@ -921,7 +933,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q071",
+    "id": "movies-l1-q072",
     "topic": "movies",
     "level": 1,
     "text": "Why do the Rohirrim ride out from Edoras to Helm's Deep?",
@@ -935,7 +947,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q072",
+    "id": "movies-l1-q073",
     "topic": "movies",
     "level": 1,
     "text": "What do Thorin and Thranduil clash over at Erebor?",
@@ -949,7 +961,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q073",
+    "id": "movies-l1-q074",
     "topic": "movies",
     "level": 1,
     "text": "Why does young Galadriel refuse to stop hunting Sauron?",
@@ -963,7 +975,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q074",
+    "id": "movies-l1-q075",
     "topic": "movies",
     "level": 1,
     "text": "Which name did Sauron use as a disguise?",
@@ -977,7 +989,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q075",
+    "id": "movies-l1-q076",
     "topic": "movies",
     "level": 1,
     "text": "Who makes the first move at the Battle of Helm's Deep?",
@@ -991,7 +1003,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q076",
+    "id": "movies-l1-q077",
     "topic": "movies",
     "level": 1,
     "text": "What did the Prancing Pony's innkeeper forget?",
@@ -1005,7 +1017,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q077",
+    "id": "movies-l1-q078",
     "topic": "movies",
     "level": 1,
     "text": "Where is Frodo's group first forced to fight the Nazgûl?",
@@ -1019,7 +1031,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q078",
+    "id": "movies-l1-q079",
     "topic": "movies",
     "level": 1,
     "text": "What deals the coup de grâce to Isengard?",
@@ -1033,7 +1045,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q079",
+    "id": "movies-l1-q080",
     "topic": "movies",
     "level": 1,
     "text": "What's a Palantír famous for NOT being able to do?",
@@ -1047,7 +1059,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q080",
+    "id": "movies-l1-q081",
     "topic": "movies",
     "level": 1,
     "text": "What is Orthanc, the tower in Isengard, famous for?",
@@ -1061,7 +1073,7 @@
     "tag": "elite"
   },
   {
-    "id": "movies-l1-q081",
+    "id": "movies-l1-q082",
     "topic": "movies",
     "level": 1,
     "text": "Why does Bilbo hide at the start of The Fellowship of the Ring?",

@@ -1773,7 +1773,8 @@ async function renderRating(el, n, mode) {
 
 // real elements only
 function playRating(key, n, mode = "play") {
-  const el = document.querySelector(".mask-middle " + RATING_SELECTORS[key]);
+  // season pages have no .mask-middle wrapper: fall back to the whole page
+  const el = (document.querySelector(".mask-middle") || document).querySelector(RATING_SELECTORS[key]);
   if (el) renderRating(el, n, mode);
   else console.warn("no rating element for", key);
 }
@@ -1800,7 +1801,7 @@ function setText(id, value) {
 
 // Loading lottie
 function setGameInfoLoading(on) {
-const el = document.querySelector(".mask-middle .loading-gi");
+const el = (document.querySelector(".mask-middle") || document).querySelector(".loading-gi");
 if (el) el.style.display = on ? "flex" : "none";
 }
 
