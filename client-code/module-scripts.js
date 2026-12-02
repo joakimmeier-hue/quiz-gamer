@@ -2239,7 +2239,12 @@ Webflow.push(function() {
     el.textContent = typeof value === 'number' ? safeFmtNum(value) : value;
   };
 
-  setText('list-game', data.topic ? data.topic.charAt(0).toUpperCase() + data.topic.slice(1) + (data.tier ? ` Tier ${data.tier}` : '') : '');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  let gameLabel = '';
+  if (data.topic === 'gma') gameLabel = 'GMA';                                   // GMA: no tiers
+  else if (isSeasonTopic(data.topic)) gameLabel = `Season: ${cap(data.topic)}`;  // season specials: no tiers
+  else if (data.topic) gameLabel = cap(data.topic) + (data.tier ? ` Tier ${data.tier}` : '');
+  setText('list-game', gameLabel);
   setText('list-result', `${data.correctCount}/${data.totalQuestions}`);
   setText('list-elites', Number.isInteger(data.eliteCorrectCount) && Number.isInteger(data.eliteTotalCount)
     ? `${data.eliteCorrectCount}/${data.eliteTotalCount}`
