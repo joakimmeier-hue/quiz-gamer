@@ -847,10 +847,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
       } catch (err) {
         console.error("Failed to start game session:", err);
-        window.hideGameLoadingOverlay();    
+        window.hideGameLoadingOverlay();
       }
     });
   });
+
+  // Enter = START on season pages (no dropdown/tier to pick, so no tier check)
+  const seasonMatch = currentSlug.match(/^([a-z0-9-]+)-start$/i);
+  if (seasonMatch && isSeasonTopic(seasonMatch[1])) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.repeat) return;
+      if (getVisibleCreateProfileModal()) return;
+      const info = document.querySelector('.global-info');
+      if (info && getComputedStyle(info).display !== 'none') return;   // popup open: its own Enter handler
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof playSFX === 'function') playSFX('select');
+      startBtns[0].click();   // runs the start handler above
+    }, true);
+  }
  });
 
  function getGameContext() {
