@@ -18,10 +18,10 @@ const admin = require("firebase-admin");
 
 // Edit freely. Usernames are taken from the bot pool in seed-bots.js.
 const RECORDS = {
-  "winter-l3": { topScore: 1212, topUsername: "winteriscoming" },
-  "spring-l3": { topScore: 1298, topUsername: "wildflower" },
-  "summer-l3": { topScore: 1424, topUsername: "Sunshine" },
-  "autumn-l3": { topScore: 1311, topUsername: "Seasmoke" },
+  "winter-l3": { topScore: 712, topUsername: "winteriscoming" },
+  "spring-l3": { topScore: 775, topUsername: "wildflower" },
+  "summer-l3": { topScore: 694, topUsername: "Sunshine" },
+  "autumn-l3": { topScore: 673, topUsername: "Seasmoke" },
 };
 
 const DRY_RUN = process.argv.includes("--dry-run");

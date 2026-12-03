@@ -2472,12 +2472,15 @@ function freezeTimerLottie(tries = 0) {
 }
 
 if (currentSlug === REVIEW_SLUG) {
+  document.body.classList.add('review-mode');                 // right away, so the CSS (e.g. logo not clickable) applies at once
   applyReviewTheme(sessionStorage.getItem('activeTopic'));   // early guess = no flash of the wrong theme
   Webflow.push(initReviewPage);
     // Back to Score: tell the score page to skip its intro
-    const back = document.querySelector('a[href="/score"]');
-    if (back) back.addEventListener('click', () => {
-      sessionStorage.setItem('scoreRevisit', 'true');
+    // (one Scorecard link per theme now, so bind all of them)
+    document.querySelectorAll('a[href="/score"]').forEach((back) => {
+      back.addEventListener('click', () => {
+        sessionStorage.setItem('scoreRevisit', 'true');
+      });
     });
 }
 

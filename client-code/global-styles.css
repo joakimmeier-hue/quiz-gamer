@@ -1008,6 +1008,7 @@ body.game-finished .alternative-row {
 
 /* ────── Score Review mode ────── */
 .review-mode .question-card { pointer-events: none; }          /* frozen */
+.review-mode .link-to-lobby { pointer-events: none; }          /* logo in every banner (static + season) not clickable */
 .review-mode .alternative-row {
   position: relative;
   pointer-events: none !important;  /* beats the inline 'auto' from the 2s lock script */
