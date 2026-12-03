@@ -809,6 +809,7 @@ exports.gradeGame = onCall(async (request) => {
     unlimitedScore,
     attemptCount: newAttemptCount,
     leaderboardPosition,
+    newPB: onTopList && scoreBestChanged, // score page: "(new PB)" + yellow row + popup
     /* leaderboardPositionUnlim, */ // Score page dont show unlim as of now
     timeStr,
     oldLevel,

@@ -2254,6 +2254,12 @@ Webflow.push(function() {
   setText('list-tier-bonus', `Tier bonus: ${Number(data.tierMultiplier).toFixed(1)}x`);
   setText('list-attempts', data.attemptCount - 1);
   setText('lb-position', data.leaderboardPosition ? `#${data.leaderboardPosition}` : '–');
+  // New personal best for this game: label, yellow row, and (fresh result only) the popup.
+  // Older server responses have no newPB; a position is only sent on a new best, so use that instead.
+  const isNewPB = data.newPB ?? !!data.leaderboardPosition;
+  setText('lb-text', isNewPB ? 'Leaderboard (new PB):' : 'Leaderboard (unchanged PB):');
+  document.querySelector('.sub-result-1.lb')?.classList.toggle('yellow', isNewPB);
+  const showHighscore = isNewPB && isFreshResult && typeof window.showGlobalInfo === 'function'; // popup: see bottom
   setText('list-score', data.finalScore);
   setText('list-unlimited-score', data.unlimitedScore);
 
@@ -2280,23 +2286,48 @@ Webflow.push(function() {
   sessionStorage.setItem('lastGameResultView', resultDataRaw);
   sessionStorage.removeItem('lastGameResult');
 
+  // POPUP ORDER: when the intro hides .init-lvlup -> New Highscore popup -> (closed + 0.6s) -> Level up.
+  // pendingLevelUps is stored right away, so leaving the page early still shows the level up in the lobby.
+  const triggerEl = document.querySelector('.sub-result-1.init-lvlup');
+  const levelUpEl = document.querySelector('.level-up');
+
   if (levelsGained > 0) {
     sessionStorage.setItem('pendingLevelUps', levelsGained);
     sessionStorage.setItem('pendingLevelUpTarget', data.newLevel);
     justTriggeredThisLoad = true;
+  }
+  const doLevelUp = levelsGained > 0 && triggerEl && levelUpEl;
 
-    const triggerEl = document.querySelector('.sub-result-1.init-lvlup');
-    const levelUpEl = document.querySelector('.level-up');
+  // runs cb once the intro hides the trigger row (or right away if the row is missing)
+  const whenIntroDone = (cb) => {
+    if (!triggerEl) return cb();
+    let done = false;
+    const fire = () => { if (done) return; done = true; observer.disconnect(); cb(); };
+    const observer = new MutationObserver(() => {
+      if (window.getComputedStyle(triggerEl).display === 'none') fire();
+    });
+    observer.observe(triggerEl, { attributes: true, attributeFilter: ['style', 'class'] });
+    if (!doLevelUp) setTimeout(fire, 8000); // highscore only: safety net if the row is never hidden
+  };
+  // runs cb once the global info popup is fully closed
+  const whenInfoClosed = (cb) => {
+    const gi = document.querySelector('.global-info');
+    if (!gi) return cb();
+    const observer = new MutationObserver(() => {
+      if (gi.style.display === 'none') { observer.disconnect(); cb(); }
+    });
+    observer.observe(gi, { attributes: true, attributeFilter: ['style'] });
+  };
 
-    if (triggerEl && levelUpEl) {
-      const observer = new MutationObserver(() => {
-        if (window.getComputedStyle(triggerEl).display === 'none') {
-          observer.disconnect();
-          tryShowLevelUpPopup();
-        }
-      });
-      observer.observe(triggerEl, { attributes: true, attributeFilter: ['style', 'class'] });
-    }
+  if (showHighscore || doLevelUp) {
+    whenIntroDone(() => {
+      if (showHighscore) {
+        window.showGlobalInfo(window.INFO_MESSAGES.NEW_HIGHSCORE);
+        if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 600));
+      } else {
+        tryShowLevelUpPopup();
+      }
+    });
   }
 });
 
