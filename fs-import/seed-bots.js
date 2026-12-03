@@ -79,10 +79,10 @@ function validateUsernameServer(rawName) {
 
 const PIC_REGEX = /^https:\/\/cdn\.prod\.website-files\.com\/693d8d6b18be20357a9cf397\/[A-Za-z0-9_.-]+\.webp$/;
 
-// Cumulative threshold: level N requires sum of 512*1 + 512*2 + ... + 512*(N-1).
+// Cumulative threshold: level N requires sum of 768*1 + 768*2 + ... + 768*(N-1).
 // Keep this copy in sync with functions/index.js and recalc-levels.js.
 function levelCost(level) {
-  return level * 512;
+  return level * 768;
 }
 
 function calcLevelInfo(totalScore) {

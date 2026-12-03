@@ -176,12 +176,7 @@ function hideLoginModal() {
 window.addEventListener('keydown', function(e) {
   const modal = document.getElementById('email-auth-modal');
   const emailAuthSubmit = document.getElementById('email-auth-submit');
-  const globalInfo = document.querySelector('.global-info');
-
-  if (globalInfo) {
-    const infoStyle = getComputedStyle(globalInfo);
-    if (infoStyle.display !== 'none' && infoStyle.visibility !== 'hidden') return;
-  }
+  if (window.getOpenGlobalInfo?.()) return; // a global info popup is open: it handles its own keys
   
   // Check if modal exists and is currently displayed
   if (!modal || modal.style.display === 'none' || getComputedStyle(modal).display === 'none') {
@@ -2195,6 +2190,18 @@ function showLevelUpPopup() {
   }, 600);
 }
 
+// Just a screen flash + the flash sound (used with the New Highscore popup).
+// Reuses the score page's own .flash (fixed, full screen); the CSS class .hs-flash blinks it once.
+function flashScreenOnly() {
+  const flash = document.querySelector('.wrapper-score .flash');
+  if (!flash) return;
+  flash.classList.remove('hs-flash');
+  void flash.offsetWidth;               // restart the animation if it ran before
+  flash.classList.add('hs-flash');
+  playSFX('scoreFlash');
+  setTimeout(() => flash.classList.remove('hs-flash'), 400);
+}
+
 function tryShowLevelUpPopup(attempts = 0, maxAttempts = 8) {
   showLevelUpPopup();
   setTimeout(() => {
@@ -2253,13 +2260,16 @@ Webflow.push(function() {
   setText('list-time', data.timeStr);
   setText('list-tier-bonus', `Tier bonus: ${Number(data.tierMultiplier).toFixed(1)}x`);
   setText('list-attempts', data.attemptCount - 1);
-  setText('lb-position', data.leaderboardPosition ? `#${data.leaderboardPosition}` : '–');
+  setText('list-lb-position', data.leaderboardPosition ? `#${data.leaderboardPosition}` : '–');
   // New personal best for this game: label, yellow row, and (fresh result only) the popup.
   // Older server responses have no newPB; a position is only sent on a new best, so use that instead.
   const isNewPB = data.newPB ?? !!data.leaderboardPosition;
   setText('lb-text', isNewPB ? 'Leaderboard (new PB):' : 'Leaderboard (unchanged PB):');
   document.querySelector('.sub-result-1.lb')?.classList.toggle('yellow', isNewPB);
   const showHighscore = isNewPB && isFreshResult && typeof window.showGlobalInfo === 'function'; // popup: see bottom
+  // Best score for this game (new or old). Older server responses lack it: a new PB is this score, else unknown.
+  const highscore = data.highscore ?? (isNewPB ? data.finalScore : null);
+  setText('list-highscore', highscore != null ? highscore : '–');
   setText('list-score', data.finalScore);
   setText('list-unlimited-score', data.unlimitedScore);
 
@@ -2269,7 +2279,7 @@ Webflow.push(function() {
       const currentRank = res.data.me?.rank;
       if (currentRank > 0) {
         data.leaderboardPosition = currentRank;
-        setText('lb-position', `#${currentRank}`);
+        setText('list-lb-position', `#${currentRank}`);
         sessionStorage.setItem('lastGameResultView', JSON.stringify(data));
       }
     }).catch((err) => {
@@ -2311,7 +2321,7 @@ Webflow.push(function() {
   };
   // runs cb once the global info popup is fully closed
   const whenInfoClosed = (cb) => {
-    const gi = document.querySelector('.global-info');
+    const gi = window.getGlobalInfo ? window.getGlobalInfo('base') : document.querySelector('.global-info');
     if (!gi) return cb();
     const observer = new MutationObserver(() => {
       if (gi.style.display === 'none') { observer.disconnect(); cb(); }
@@ -2322,6 +2332,7 @@ Webflow.push(function() {
   if (showHighscore || doLevelUp) {
     whenIntroDone(() => {
       if (showHighscore) {
+        flashScreenOnly();
         window.showGlobalInfo(window.INFO_MESSAGES.NEW_HIGHSCORE);
         if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 600));
       } else {
@@ -2525,7 +2536,7 @@ if (currentSlug === 'score') {
     e.preventDefault();
     e.stopPropagation();
     pendingReviewPayment = true;
-    showGlobalInfo(INFO_MESSAGES.REVIEW_COST);
+    showGlobalInfo(INFO_MESSAGES.REVIEW_COST, 'multi');   // Accept / Cancel
   });
 
   document.addEventListener('click', async (e) => {
@@ -2544,7 +2555,7 @@ if (currentSlug === 'score') {
       console.error('Review payment failed:', err);
       if (window.hideGameLoadingOverlay) window.hideGameLoadingOverlay();   // payment failed: lift the overlay again
       pendingReviewPayment = true;  // Accept can retry
-      showGlobalInfo('Something went wrong. Try again?');
+      showGlobalInfo('Something went wrong. Try again?', 'multi');   // Accept = retry
     }
   });
 }

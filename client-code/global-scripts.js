@@ -255,10 +255,27 @@ const INFO_MESSAGES = {
 };
 
 // Global info helper
-function showGlobalInfo(text) {
-  const globalInfo = document.querySelector('.global-info');
-  const giText = document.querySelector('.gi-text');
+// Two instances may exist: .gi-wrapper-base (one OK button) and .gi-wrapper-multi (Accept / Cancel).
+// A page with only one .global-info (no wrappers) keeps working: that one is used for everything.
+function getGlobalInfo(variant = 'base') {
+  return document.querySelector(`.gi-wrapper-${variant} .global-info`) || document.querySelector('.global-info');
+}
+// the popup that is open right now (either variant), or null
+function getOpenGlobalInfo() {
+  return Array.from(document.querySelectorAll('.global-info')).find((gi) => {
+    const s = getComputedStyle(gi);
+    return s.display !== 'none' && s.visibility !== 'hidden';
+  }) || null;
+}
+window.getGlobalInfo = getGlobalInfo;
+window.getOpenGlobalInfo = getOpenGlobalInfo;
+
+function showGlobalInfo(text, variant = 'base') {
+  const globalInfo = getGlobalInfo(variant);
   if (!globalInfo) return;
+  // only one popup at a time
+  document.querySelectorAll('.global-info.is-visible').forEach((gi) => { if (gi !== globalInfo) hideGlobalInfo(gi); });
+  const giText = globalInfo.querySelector('.gi-text') || document.querySelector('.gi-text');
 
   if (giText) { giText.textContent = String(text).replace(/Quiz Gamer/g, "Quiz\u00A0Gamer"); }
 
@@ -273,17 +290,17 @@ function showGlobalInfo(text) {
   });
 }
 
-function hideGlobalInfo() {
-  const globalInfo = document.querySelector('.global-info');
-  if (!globalInfo) return;
-
-  globalInfo.classList.remove('is-visible');
-
-  setTimeout(() => {
-    if (!globalInfo.classList.contains('is-visible')) {
-      globalInfo.style.display = 'none';
-    }
-  }, 200);
+// no argument = close whichever popup is open
+function hideGlobalInfo(target) {
+  const list = target ? [target] : Array.from(document.querySelectorAll('.global-info'));
+  list.forEach((globalInfo) => {
+    globalInfo.classList.remove('is-visible');
+    setTimeout(() => {
+      if (!globalInfo.classList.contains('is-visible')) {
+        globalInfo.style.display = 'none';
+      }
+    }, 200);
+  });
 }
  window.showGlobalInfo = showGlobalInfo;
   window.hideGlobalInfo = hideGlobalInfo;
@@ -291,20 +308,20 @@ function hideGlobalInfo() {
 
 // Global click handler: backdrop & OK button dismissal
 document.addEventListener('click', (e) => {
-  const globalInfo = document.querySelector('.global-info');
+  const globalInfo = e.target.closest('.global-info'); // the popup that was clicked (base or multi)
   if (!globalInfo || globalInfo.style.display === 'none') return;
 
   // 1. Click outside .container-borders (backdrop)
   const container = globalInfo.querySelector('.container-borders');
-  if (container && !container.contains(e.target) && globalInfo.contains(e.target)) {
-    hideGlobalInfo();
+  if (container && !container.contains(e.target)) {
+    hideGlobalInfo(globalInfo);
     return;
   }
 
   // 2. Click OK button inside .global-info
-  if (e.target.closest('.global-info .button')) {
+  if (e.target.closest('.button')) {
     e.preventDefault();
-    hideGlobalInfo();
+    hideGlobalInfo(globalInfo);
   }
 });
 
@@ -319,11 +336,9 @@ document.addEventListener('keydown', function(e) {
   }
   if (getVisibleCreateProfileModal()) return;
 
-  const globalInfo = document.querySelector('.global-info');
+  const globalInfo = getOpenGlobalInfo();
   if (globalInfo) {
-    const infoStyle = window.getComputedStyle(globalInfo);
-    const isInfoOpen = infoStyle.display !== 'none' && infoStyle.visibility !== 'hidden';
-    if (isInfoOpen) {
+    {
       e.preventDefault();
       e.stopImmediatePropagation();
 
@@ -343,7 +358,7 @@ document.addEventListener('keydown', function(e) {
       if (button && !e.repeat) {
         button.click();
       } else if (!button && e.key === 'Escape') {
-        hideGlobalInfo();
+        hideGlobalInfo(globalInfo);
       }
       return;
     }
@@ -657,8 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (getVisibleCreateProfileModal()) return;
     if (!document.querySelector('.mask-middle .game-level-option.is-selected')) return;
     if (dropdownToggle.classList.contains('w--open')) return;   // dropdown open: Enter belongs to it
-    const info = document.querySelector('.global-info');
-    if (info && getComputedStyle(info).display !== 'none') return;   // popup open: its own Enter handler
+    if (getOpenGlobalInfo()) return;   // popup open: its own Enter handler
     e.preventDefault();
     e.stopPropagation();   // capture phase below: we go first, so no other Enter handler also fires
     if (typeof playSFX === 'function') playSFX('select');
@@ -862,8 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.repeat) return;
       if (getVisibleCreateProfileModal()) return;
-      const info = document.querySelector('.global-info');
-      if (info && getComputedStyle(info).display !== 'none') return;   // popup open: its own Enter handler
+      if (getOpenGlobalInfo()) return;   // popup open: its own Enter handler
       e.preventDefault();
       e.stopPropagation();
       if (typeof playSFX === 'function') playSFX('select');
@@ -1911,7 +1924,7 @@ document.addEventListener("visibilitychange", function() {
   }
 });
 
-// ── STRÖMSPAR-FUNKTIONER (VIDEO) ──────────────────────────────────────
+// ── POWER SAVE (VIDEO) ──────────────────────────────────────
 
 const powerSaveVideos = () => {
   const observer = new IntersectionObserver((entries) => {

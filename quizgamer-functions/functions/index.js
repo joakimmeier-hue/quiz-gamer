@@ -172,10 +172,10 @@ function calcUnlimitedScore(correctAnswers, weightedCorrect, seconds, totalQuest
   return Math.max(Math.ceil(raw), 1);
 }
 
-// Cumulative threshold: level N requires sum of 512*1 + 512*2 + ... + 512*(N-1).
+// Cumulative threshold: level N requires sum of 768*1 + 768*2 + ... + 768*(N-1).
 // Keep the copies in fs-import/recalc-levels.js and seed-bots.js in sync.
 function levelCost(level) {
-  return level * 512;
+  return level * 768;
 }
 
 function calcLevelInfo(totalScore) {
@@ -810,6 +810,7 @@ exports.gradeGame = onCall(async (request) => {
     attemptCount: newAttemptCount,
     leaderboardPosition,
     newPB: onTopList && scoreBestChanged, // score page: "(new PB)" + yellow row + popup
+    highscore: newBest,                   // score page #list-highscore: best score for this game, new or old
     /* leaderboardPositionUnlim, */ // Score page dont show unlim as of now
     timeStr,
     oldLevel,
