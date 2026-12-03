@@ -165,12 +165,12 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 }
 
 .level-up .flash.animate-screen-flash {
-  animation: lvlupFlashBlink 460ms ease-out forwards;
+  animation: lvlupFlashBlink 500ms ease-out forwards;
 }
 
 /* Same blink on the score page's own .flash, with the New Highscore popup (class set by JS) */
 .flash.hs-flash {
-  animation: lvlupFlashBlink 460ms ease-out forwards;
+  animation: lvlupFlashBlink 500ms ease-out forwards;
 }
 
 @keyframes lvlupFlashBlink {
