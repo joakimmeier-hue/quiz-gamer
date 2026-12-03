@@ -393,6 +393,7 @@ document.addEventListener('keydown', function(e) {
 
 window.SEASON_TOPICS = ["spring", "summer", "autumn", "winter"];
 window.isSeasonTopic = (t) => window.SEASON_TOPICS.includes(t);
+window.SEASON_TIER = 3;   // season specials are played as Tier 3 (must match GAMES keys in index.js, e.g. "winter-l3")
 
 // ── TIER LEVEL REQUIREMENTS ──────────────────────────────────────────
 const TIER_REQUIREMENTS = {
@@ -791,8 +792,8 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedTier = 1;
         topic = "gma"; 
       } else if (isSeasonTopic(topic)) {
-        // Season Special: no dropdown, always level 1 of its own topic
-        selectedTier = 1;
+        // Season Special: no dropdown, always Tier 3 of its own topic
+        selectedTier = SEASON_TIER;
       } else {
 
         // 1. Identify selected tier (DITT VANLIGA SYSTEM)

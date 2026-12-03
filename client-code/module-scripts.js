@@ -1669,7 +1669,7 @@ async function loadGmaPanel() {
     window.resetGameInfoPanel();
 
       if (topic === "gma") loadGmaPanel();
-      if (isSeasonTopic(topic)) window.loadGameInfo(topic, 1);
+      if (isSeasonTopic(topic)) window.loadGameInfo(topic, SEASON_TIER);
     };
   tryInitialLoad();
 })();

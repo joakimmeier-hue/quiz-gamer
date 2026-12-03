@@ -56,10 +56,10 @@ const GAMES = {
   "movies-l3": { diff: 2, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
   "movies-l4": { diff: 3, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
 // Season
-  "spring-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "summer-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "autumn-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "winter-l1": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 50, },
+  "spring-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "summer-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "autumn-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
+  "winter-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 50, },
 /* ..... */
 };
 
@@ -456,7 +456,8 @@ exports.startGame = onCall(async (request) => {
   // 🔒 SERVER-SIDE SECURITY CHECK
   const userSnap = await db.collection("users").doc(uid).get();
   const playerLevel = userSnap.exists ? (userSnap.data().level || 1) : 1;
-  const requiredLevel = TIER_REQUIREMENTS[level] || 1;
+  // Season specials run as Tier 3 (scoring) but are open to every player level
+  const requiredLevel = SEASON_TOPICS.includes(topic) ? 1 : (TIER_REQUIREMENTS[level] || 1);
 
   if (playerLevel < requiredLevel) {
     throw new HttpsError(
