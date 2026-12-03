@@ -18,7 +18,7 @@ const db = admin.firestore();
 
 // ── COPY of the curve from functions/index.js: keep this in sync. ──
 function levelCost(level) {
-  return level * 768;
+  return level * 1024;
 }
 
 function calcLevelInfo(totalScore) {

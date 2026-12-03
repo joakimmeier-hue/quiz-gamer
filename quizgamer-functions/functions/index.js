@@ -172,10 +172,10 @@ function calcUnlimitedScore(correctAnswers, weightedCorrect, seconds, totalQuest
   return Math.max(Math.ceil(raw), 1);
 }
 
-// Cumulative threshold: level N requires sum of 768*1 + 768*2 + ... + 768*(N-1).
+// Cumulative threshold: level N requires sum of 1024*1 + 1024*2 + ... + 1024*(N-1).
 // Keep the copies in fs-import/recalc-levels.js and seed-bots.js in sync.
 function levelCost(level) {
-  return level * 768;
+  return level * 1024;
 }
 
 function calcLevelInfo(totalScore) {

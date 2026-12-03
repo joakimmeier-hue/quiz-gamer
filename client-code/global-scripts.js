@@ -1991,7 +1991,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// ────────────────── REUSABLE TRANSITION COLOR OVERLAY & LOTTIE MANAGER ────────────────────────────────
+// ────────────────── GLOBAL TRANSITION COLOR OVERLAY & LOTTIE MANAGER ────────────────────────────────
  // LOTTIE PLAYER NEEDED FOR TRANSITION LOADING SCREEN
   // ── LADDA LOTTIE-SPELAREN ─────────────────────────────────────────────
 if (!document.querySelector('script[src*="lottie-player"]')) {
