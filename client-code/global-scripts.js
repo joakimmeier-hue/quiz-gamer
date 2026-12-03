@@ -210,6 +210,7 @@ function smoothScrollToId(targetId, opts = {}) {
 
 // ─────────────  DEDICATED UI REVEAL LISTENER FOR FOUC ELEMENTS ─────────────
 function revealFoucElements() {
+  document.body.classList.add('core-ready'); // starts the .questions-v fade-in (CSS), counted from the reveal
   const elements = document.querySelectorAll('.fouc-reveal');
 
   // Check if on Lobby

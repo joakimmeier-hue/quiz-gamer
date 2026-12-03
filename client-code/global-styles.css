@@ -917,9 +917,11 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 }
 
 /* ────────────────── GAME RUNNING PAGES ──────────────────
-/* Questions reveal */
-.questions-v {
-  animation: questionFadeIn 0.5s ease-out 3.8s both;
+/* Questions reveal: waits for body.core-ready (set on corePageReady), so the delay counts
+   from when the page is revealed, not from page load. Tune the delay here. */
+.questions-v { opacity: 0; }
+body.core-ready .questions-v {
+  animation: questionFadeIn 0.5s ease-out var(--qv-delay, 1.5s) both;
 }
 @keyframes questionFadeIn {
   from { opacity: 0; transform: translateY(2%); }
