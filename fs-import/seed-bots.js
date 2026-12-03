@@ -29,7 +29,7 @@ const POOL_SIZE = 1326;               // total bots. Your names first, the rest 
 const BOT_PREFIX = "bot_";           // uid prefix, this is how bots are recognised
 const TIERS = [1, 2, 3, 4];          // add 5 when it exists
 const TOTAL_RANGE = [4542, 877431];  // total score of the whole bot pool
-const HIGHSCORE_RANGE = [272, 521]; // Tier 1 tail start and top-100 ceiling; tier and Unlimited scales apply on top
+const HIGHSCORE_RANGE = [342, 514]; // Tier 1 tail start and top-100 ceiling; tier and Unlimited scales apply on top
 const HIGHSCORE_BOTTOM = 110;         // Tier 1 Highscore floor at the bottom of the full ranking
 const UNLIM_FACTOR = 1.2;              // unlimited lists ≈ highscore range x this (±8 % jitter)
 

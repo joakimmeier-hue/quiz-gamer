@@ -165,12 +165,12 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 }
 
 .level-up .flash.animate-screen-flash {
-  animation: lvlupFlashBlink 420ms ease-out forwards;
+  animation: lvlupFlashBlink 460ms ease-out forwards;
 }
 
 /* Same blink on the score page's own .flash, with the New Highscore popup (class set by JS) */
 .flash.hs-flash {
-  animation: lvlupFlashBlink 420ms ease-out forwards;
+  animation: lvlupFlashBlink 460ms ease-out forwards;
 }
 
 @keyframes lvlupFlashBlink {
@@ -926,7 +926,7 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
    from when the page is revealed, not from page load. Tune the delay here. */
 .questions-v { opacity: 0; }
 body.core-ready .questions-v {
-  animation: questionFadeIn 0.5s ease-out var(--qv-delay, 3.1s) both;
+  animation: questionFadeIn 0.5s ease-out var(--qv-delay, 3.5s) both;
 }
 /* Review page: no fade-in, cards just show (must stay after the rule above) */
 body.review-mode .questions-v { opacity: 1; animation: none; }
