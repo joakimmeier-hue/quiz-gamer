@@ -2611,7 +2611,6 @@ if (location.hash === '#leaderboard') {
       };
 
       // Tier rows show "Tier 1-4", or the 4 seasons when the topic is Season.
-      // Seasons without questions yet are dimmed (still clickable, their list is just empty).
       const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
       const relabelTierRows = () => {
         const isSeason = LB_STATE.topic === LB_SEASON;
@@ -2621,8 +2620,6 @@ if (location.hash === '#leaderboard') {
           if (!row.dataset.tierLabel) row.dataset.tierLabel = label.textContent; // remember the Designer text once
           const season = SEASON_BY_ROW[row.getAttribute('data-level')];
           label.textContent = isSeason && season ? capFirst(season) : row.dataset.tierLabel;
-          const empty = isSeason && season && !GAME_CONFIG[`${season}-l${SEASON_TIER}`]?.hasQuestions;
-          row.classList.toggle('is-dimmed', !!empty);
         });
       };
       // switching between Season and a normal topic: the picked tier row means something else now
@@ -2871,7 +2868,8 @@ if (location.hash === '#leaderboard') {
       };
       const renderBoard = (entries, me, id) => {
         if (!rowList || !rowTemplate) return;
-        if (id !== activeBoardId) {
+        const isNewBoard = id !== activeBoardId;
+        if (isNewBoard) {
           activeBoardId = id;
           rowList.scrollTop = 0;
         }
@@ -2896,6 +2894,10 @@ if (location.hash === '#leaderboard') {
         fitScores();
         requestAnimationFrame(() => { rowList.scrollTop = rowList.scrollTop; });
         if (userPicked) hideIntro();
+        // a board nobody has played yet (e.g. a season without questions): tell the player once per pick
+        if (userPicked && isNewBoard && !sortedEntries.length && typeof window.showGlobalInfo === 'function') {
+          window.showGlobalInfo(window.INFO_MESSAGES.NO_LB_RECORD);
+        }
       };
 
       /* Abbreviate large numbers in Score column */
@@ -2946,7 +2948,7 @@ if (location.hash === '#leaderboard') {
             fitScores();
           }
             if (!myRow) {
-            if (typeof window.showGlobalInfo === 'function') window.showGlobalInfo(window.INFO_MESSAGES.NO_LB_RECORD); // not on this board (or outside the top 100)
+            if (typeof window.showGlobalInfo === 'function') window.showGlobalInfo(window.INFO_MESSAGES.NO_LB_RECORD_PLAYER); // not on this board (or outside the top 100)
             return;
           }
 

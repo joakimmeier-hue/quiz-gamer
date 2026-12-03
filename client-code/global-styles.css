@@ -530,8 +530,7 @@ a.button-link:hover {
     display: block;
     width: 100%;
     background-repeat: repeat-x;
-    /* Remedy for small bottom fringe border: overscale 3px and pin to top,
-       so the SVG's anti-aliased bottom edge is pushed outside the box */
+    /* Remedy for small bottom fringe border: overscale 3px and pin to top, so the SVG's anti-aliased bottom edge is pushed outside the box */
     background-position: left top;
     background-size: auto calc(100% + 3px);
     /* Hide the <img>'s own (stretched) picture so only the tiled background shows.
@@ -1007,9 +1006,6 @@ body.game-finished .alternative-row {
 }
 
 /* ────── Score Review mode ────── */
-/* Leaderboard: season rows with no questions yet (still clickable, empty list) */
-.leaderboard-overlay .game-level-option.is-dimmed { opacity: 0.35; }
-
 .review-mode .question-card { pointer-events: none; }          /* frozen */
 .review-mode .link-to-lobby { pointer-events: none; }          /* logo in every banner (static + season) not clickable */
 .review-mode .alternative-row {
@@ -1020,7 +1016,7 @@ body.game-finished .alternative-row {
 
 
 .review-mode .alternative-row::before {
-  content: ""; position: absolute; left: -1.2rem; top: 50%;
+  content: ""; position: absolute; left: -1rem; top: 50%;
   width: 2rem; height: 2rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }

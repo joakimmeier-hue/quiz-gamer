@@ -248,7 +248,8 @@ const INFO_MESSAGES = {
   // Score page
   REVIEW_COST: "Cost for review is 10% of the Final Score. Affecting your global score but not your Highscore.",
   // LB
-  NO_LB_RECORD: "Oops, no record for you in this leaderboard. Think you can make the top 100? Go play!"
+  NO_LB_RECORD_PLAYER: "Oops, no record for you in this leaderboard. Think you can make the top 100? Go play!",
+  NO_LB_RECORD: "No records yet"
 };
 
 // Global info helper

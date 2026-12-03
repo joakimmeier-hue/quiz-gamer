@@ -316,7 +316,7 @@ exports.getSeason = onCall(async () => ({ season: currentSeason() }));
 exports.getGames = onCall(async (request) => {
   const out = {};
   for (const [id, g] of Object.entries(GAMES)) {
-  out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit, hasQuestions: (g.bank || 0) > 0 };
+  out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit };
   }
   return out;
 });
