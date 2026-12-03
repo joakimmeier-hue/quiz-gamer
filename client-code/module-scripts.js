@@ -2545,7 +2545,9 @@ if (location.hash === '#leaderboard') {
       const template = topicList && topicList.querySelector('.game-level-option'); // first row has no lock icon
       const buildTopicRows = () => {
         if (!template) return;
-        const topics = [...new Set(Object.keys(GAME_CONFIG).map(k => k.replace(/-l\d+$/, '')))];
+        const topics = [...new Set(Object.entries(GAME_CONFIG)
+          .filter(([, g]) => !g.noLb)                 // season specials have no leaderboard
+          .map(([k]) => k.replace(/-l\d+$/, '')))];
         if (!topics.length) return; // games not loaded: keep the rows from the Designer
         const rows = topics.map(t => {
           const row = template.cloneNode(true);
