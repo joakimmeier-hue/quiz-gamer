@@ -2547,6 +2547,8 @@ if (location.hash === '#leaderboard') {
 (function initLeaderboardFilters() {
   const LB_TYPES = { 1: 'total', 2: 'score', 3: 'unlim' };  // data-level on the type rows -> board prefix
   const LB_STATE = { type: 'total', topic: null, tier: null }; //and this goes here or over the sync block?
+  const LB_SEASON = 'season';                                          // the one topic row that stands for all 4 season games
+  const SEASON_BY_ROW = { 1: 'spring', 2: 'summer', 3: 'autumn', 4: 'winter' }; // tier row data-level -> season
 
   function init() {
     const overlay = document.querySelector('.leaderboard-overlay');
@@ -2573,10 +2575,11 @@ if (location.hash === '#leaderboard') {
       const template = topicList && topicList.querySelector('.game-level-option'); // first row has no lock icon
       const buildTopicRows = () => {
         if (!template) return;
-        const topics = [...new Set(Object.entries(GAME_CONFIG)
-          .filter(([, g]) => !g.noLb)                 // season specials have no leaderboard
-          .map(([k]) => k.replace(/-l\d+$/, '')))];
-        if (!topics.length) return; // games not loaded: keep the rows from the Designer
+        const allTopics = [...new Set(Object.keys(GAME_CONFIG).map(k => k.replace(/-l\d+$/, '')))];
+        if (!allTopics.length) return; // games not loaded: keep the rows from the Designer
+        // the 4 season games share one "Season" row; the tier dropdown then lists the seasons
+        const topics = allTopics.filter(t => !isSeasonTopic(t));
+        if (allTopics.some(isSeasonTopic)) topics.push(LB_SEASON);
         const rows = topics.map(t => {
           const row = template.cloneNode(true);
           row.removeAttribute('data-level');
@@ -2599,7 +2602,36 @@ if (location.hash === '#leaderboard') {
       const boardId = () => {
         if (LB_STATE.type === 'total') return 'total';
         if (!LB_STATE.type || !LB_STATE.topic || !LB_STATE.tier) return null;
+        if (LB_STATE.topic === LB_SEASON) {
+          // tier row = which season; season games are always played as SEASON_TIER
+          const season = SEASON_BY_ROW[LB_STATE.tier];
+          return season ? `${LB_STATE.type}-${season}-l${SEASON_TIER}` : null; // score-winter-l3
+        }
         return `${LB_STATE.type}-${LB_STATE.topic}-l${LB_STATE.tier}`; // score-science-l1 / unlim-science-l1
+      };
+
+      // Tier rows show "Tier 1-4", or the 4 seasons when the topic is Season.
+      // Seasons without questions yet are dimmed (still clickable, their list is just empty).
+      const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const relabelTierRows = () => {
+        const isSeason = LB_STATE.topic === LB_SEASON;
+        roots.tier.querySelectorAll('.game-level-option').forEach(row => {
+          const label = row.querySelector('.game-level-text');
+          if (!label) return;
+          if (!row.dataset.tierLabel) row.dataset.tierLabel = label.textContent; // remember the Designer text once
+          const season = SEASON_BY_ROW[row.getAttribute('data-level')];
+          label.textContent = isSeason && season ? capFirst(season) : row.dataset.tierLabel;
+          const empty = isSeason && season && !GAME_CONFIG[`${season}-l${SEASON_TIER}`]?.hasQuestions;
+          row.classList.toggle('is-dimmed', !!empty);
+        });
+      };
+      // switching between Season and a normal topic: the picked tier row means something else now
+      const resetTierPick = () => {
+        LB_STATE.tier = null;
+        roots.tier.classList.remove('is-picked');
+        roots.tier.querySelectorAll('.game-level-option').forEach(r => r.classList.remove('is-selected'));
+        const defaultText = LB_STATE.topic === LB_SEASON ? 'Select Season' : 'Select Tier';
+        roots.tier.querySelectorAll('.gamelvl-title:not(.arrow)').forEach(t => { t.textContent = defaultText; });
       };
       const optionIsSelected = (kind, row) => {
         if (kind === 'type') return LB_TYPES[row.getAttribute('data-level')] === LB_STATE.type;
@@ -2931,6 +2963,7 @@ if (location.hash === '#leaderboard') {
       }
 
       const sync = () => {
+      relabelTierRows();
       syncDropdownOptions();
       const showTopic = !!LB_STATE.type && LB_STATE.type !== 'total'; // Total Score needs no topic or tier
       const showTier = showTopic && !!LB_STATE.topic;
@@ -3001,7 +3034,11 @@ if (location.hash === '#leaderboard') {
             });
           }
         }
-        if (kind === 'topic') LB_STATE.topic = row.dataset.topic || null;
+        if (kind === 'topic') {
+          const wasSeason = LB_STATE.topic === LB_SEASON;
+          LB_STATE.topic = row.dataset.topic || null;
+          if (wasSeason !== (LB_STATE.topic === LB_SEASON)) resetTierPick();
+        }
         if (kind === 'tier') LB_STATE.tier = parseInt(row.getAttribute('data-level'), 10) || null;
 
         userPicked = true;

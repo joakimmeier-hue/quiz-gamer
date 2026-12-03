@@ -915,7 +915,7 @@ a.button-link:hover {
 /* ────────────────── GAME RUNNING PAGES ──────────────────
 /* Questions reveal */
 .questions-v {
-  animation: questionFadeIn 0.5s ease-out 4.1s both;
+  animation: questionFadeIn 0.5s ease-out 3.8s both;
 }
 @keyframes questionFadeIn {
   from { opacity: 0; transform: translateY(2%); }
@@ -1007,6 +1007,9 @@ body.game-finished .alternative-row {
 }
 
 /* ────── Score Review mode ────── */
+/* Leaderboard: season rows with no questions yet (still clickable, empty list) */
+.leaderboard-overlay .game-level-option.is-dimmed { opacity: 0.35; }
+
 .review-mode .question-card { pointer-events: none; }          /* frozen */
 .review-mode .link-to-lobby { pointer-events: none; }          /* logo in every banner (static + season) not clickable */
 .review-mode .alternative-row {

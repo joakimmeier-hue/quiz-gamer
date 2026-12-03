@@ -28,7 +28,7 @@ const QUESTION_WEIGHTS = { normal: 1, elite: 5 };
 const QUESTIONS_PER_GAME = 10;
 const eliteCache = new Map(); // gameId -> { t, ids }
 const ELITE_CACHE_MS = 5 * 60 * 1000;
-const SEASON_TOPICS = ["spring", "summer", "autumn", "winter"]; // keep a world record, but no top-100 lists or ranking
+const SEASON_TOPICS = ["spring", "summer", "autumn", "winter"]; // season specials: only playable in their season, no level requirement, played as Tier 3
 const NO_LEADERBOARD_TOPICS = ["gma"];
 
 // Step 1-5: the number on the lottie boxes AND the real time penalty
@@ -316,7 +316,7 @@ exports.getSeason = onCall(async () => ({ season: currentSeason() }));
 exports.getGames = onCall(async (request) => {
   const out = {};
   for (const [id, g] of Object.entries(GAMES)) {
-  out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit, noLb: SEASON_TOPICS.includes(id.replace(/-l\d+$/, "")) };
+  out[id] = { diff: g.diff, penaltyStep: g.penaltyStep, questions: g.questions, timeLimit: g.timeLimit, hasQuestions: (g.bank || 0) > 0 };
   }
   return out;
 });
@@ -509,7 +509,7 @@ exports.startGame = onCall(async (request) => {
       const currentFav = uSnap.exists ? uSnap.data().favTopic : null;
       const favCount = currentFav ? (counts[currentFav] || 0) : 0;
       const update = { topicCounts: { [topic]: newCount }, isBot: false };
-      if (!SEASON_TOPICS.includes(topic) && topic !== currentFav && newCount > favCount) update.favTopic = topic;
+      if (topic !== currentFav && newCount > favCount) update.favTopic = topic;
       tx.set(userRef, update, { merge: true });
     } else {
       const data = sSnap.data();
@@ -720,7 +720,7 @@ exports.gradeGame = onCall(async (request) => {
   } = out;
 
   const onLeaderboard = !NO_LEADERBOARD_TOPICS.includes(topic);
-  const onTopList = onLeaderboard && !SEASON_TOPICS.includes(topic);
+  const onTopList = onLeaderboard;
   // 6. Keep cached top score updated
   if (onLeaderboard) {
     const lbRef = db.collection("leaderboards").doc(gameId);
@@ -1041,9 +1041,6 @@ exports.getLeaderboards = onCall(async (request) => {
     (boardId === "total" || /^(score|unlim)-[a-z0-9&-]+-l\d+$/.test(boardId));
   if (!validId) {
     throw new HttpsError("invalid-argument", "Invalid boardId.");
-  }
-  if (boardId !== "total" && SEASON_TOPICS.includes(boardId.replace(/^(score|unlim)-/, "").replace(/-l\d+$/, ""))) {
-    return { entries: [], me: null, updatedAt: null };
   }
 
   const snap = await db.collection("lbTop").doc(boardId).get();
