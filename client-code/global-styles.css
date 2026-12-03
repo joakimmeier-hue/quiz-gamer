@@ -921,7 +921,7 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
    from when the page is revealed, not from page load. Tune the delay here. */
 .questions-v { opacity: 0; }
 body.core-ready .questions-v {
-  animation: questionFadeIn 0.5s ease-out var(--qv-delay, 3s) both;
+  animation: questionFadeIn 0.5s ease-out var(--qv-delay, 3.1s) both;
 }
 /* Review page: no fade-in, cards just show (must stay after the rule above) */
 body.review-mode .questions-v { opacity: 1; animation: none; }
