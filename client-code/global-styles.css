@@ -1017,7 +1017,7 @@ body.game-finished .alternative-row {
 
 
 .review-mode .alternative-row::before {
-  content: ""; position: absolute; left: -1.5rem; top: 50%;
+  content: ""; position: absolute; left: -1.2rem; top: 50%;
   width: 2rem; height: 2rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }
