@@ -2738,7 +2738,6 @@ const HOVER_SCALE_CLASSES = [
     'merge-google-btn',
     'player-info.username',
     'profile-pic-option',
-    /* 'q-logo', */
     'share-score-btn',
     'spinner-clip',
     'submit-button',
@@ -2747,7 +2746,6 @@ const HOVER_SCALE_CLASSES = [
 
 // ---- Small hover scale ---  1.08
 const HOVER_SCALE_CLASSES_SM = [
-    'alternative-row',
     'login-modal-btn',
     'wtc-wrapper'
     
