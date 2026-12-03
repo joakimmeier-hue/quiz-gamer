@@ -579,7 +579,7 @@
     "alternatives": {
       "1": "It reflects the oceans",
       "2": "Space is blue",
-      "3": "Air scatters blue sunlight more than red",
+      "3": "Air scatters blue sunlight",
       "4": "Clouds are blue"
     },
     "correctChoice": 3
@@ -604,8 +604,8 @@
     "text": "How long will astronauts’ footprints stay on the Moon?",
     "alternatives": {
       "1": "Millions of years",
-      "2": "One week",
-      "3": "Until the next meteor shower",
+      "2": "A Thousand Years",
+      "3": "Until next meteor shower",
       "4": "One year"
     },
     "correctChoice": 1
@@ -617,9 +617,9 @@
     "text": "Why does cutting an onion make you cry?",
     "alternatives": {
       "1": "Onion skin is full of salt",
-      "2": "Onions secretly feel sad",
-      "3": "It releases an eye-irritating gas",
-      "4": "The knife heats up the onion"
+      "2": "It secretes a mild poison",
+      "3": "It releases a gas",
+      "4": "The knife heats it up"
     },
     "correctChoice": 3
   },
