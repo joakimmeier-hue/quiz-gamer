@@ -654,9 +654,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (typeof window.loadGameInfo === 'function') {
-        const preAttemptsEl = document.getElementById('pre-attempts');
-        if (preAttemptsEl) preAttemptsEl.textContent = "...";
-
         window.loadGameInfo(topic, selectedLevel);
       }
 
