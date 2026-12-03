@@ -915,7 +915,7 @@ a.button-link:hover {
 /* ────────────────── GAME RUNNING PAGES ──────────────────
 /* Questions reveal */
 .questions-v {
-  animation: questionFadeIn 1s ease-in 3.9s both;
+  animation: questionFadeIn 0.5s ease-out 3.9s both;
 }
 @keyframes questionFadeIn {
   from { opacity: 0; transform: translateY(2%); }
