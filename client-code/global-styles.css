@@ -584,6 +584,11 @@ a.button-link:hover {
 }
 
 .mask-top .loading-gi { display: none !important; }
+
+/* LB: while a filter dropdown is open (class set by JS), these ignore clicks */
+body.lb-dd-open .leaderboard-overlay .lb-wrapper,
+body.lb-dd-open .find-me-btn,
+body.lb-dd-open .exit-cross { pointer-events: none; }
 /* ------------------------------------------------------- */
 
 

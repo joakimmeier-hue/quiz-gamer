@@ -3050,6 +3050,15 @@ if (location.hash === '#leaderboard') {
       });
     });
 
+    // While any LB dropdown is open, the list / Find me / exit cross ignore clicks (CSS: body.lb-dd-open).
+    // Clicks pass through to the overlay behind, so a click outside still closes the dropdown as before.
+    const lbLists = Object.values(roots).map(dd => dd.querySelector('.dropdown-gllist')).filter(Boolean);
+    const syncDdOpen = () => {
+      document.body.classList.toggle('lb-dd-open', lbLists.some(l => l.classList.contains('w--open')));
+    };
+    const ddObserver = new MutationObserver(syncDdOpen);
+    lbLists.forEach(l => ddObserver.observe(l, { attributes: true, attributeFilter: ['class'] }));
+
     // when the tab wakes up or the network returns, reload if the board is empty
     const reloadIfEmpty = () => {
       if (document.visibilityState === 'hidden') return;
