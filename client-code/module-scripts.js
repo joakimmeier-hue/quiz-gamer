@@ -2388,13 +2388,37 @@ Webflow.push(function() {
 /* ──────────────────────────────── SCORE REVIEW ──────────────────────────────── */
 const REVIEW_SLUG = 'score-review';
 
+// Review page theme: elements (or wrappers) with data-theme-show="winter" / "default".
+// Season games use their own theme, GMA looks like winter, everything else is default.
+function reviewThemeFor(topic) {
+  if (topic === 'gma') return 'winter';
+  if (isSeasonTopic(topic)) return topic;
+  return 'default';
+}
+function applyReviewTheme(topic) {
+  let theme = reviewThemeFor(topic);
+  // no elements made for this theme yet (e.g. spring): fall back to default
+  if (!document.querySelector(`[data-theme-show="${theme}"]`)) theme = 'default';
+  document.body.dataset.reviewTheme = theme;
+  document.querySelectorAll('[data-theme-show]').forEach((el) => {
+    // hide the others; leave the matching ones alone so Webflow's own display (flex etc.) is kept
+    el.style.display = el.dataset.themeShow === theme ? '' : 'none';
+  });
+  return theme;
+}
+
 async function initReviewPage() {
   document.body.classList.add('review-mode');
-  const template = document.querySelector('.question-card');
-  if (!template) return;
+  if (!document.querySelector('.question-card')) return;
 
   try {
     const { data } = await getReviewFn({});
+    // the server knows which game this was; correct the early guess if needed
+    const theme = applyReviewTheme(data.topic);
+    // one card instance per theme: clone the visible one, throw the others away
+    const template = document.querySelector(`[data-theme-show="${theme}"] .question-card, .question-card[data-theme-show="${theme}"]`)
+                  || document.querySelector('.question-card');
+    document.querySelectorAll('.question-card').forEach((c) => { if (c !== template) c.remove(); });
     let prev = template;
 
     const timeEl = document.querySelector('#timer-text, #timer-display'); // whichever element holds the digits
@@ -2448,6 +2472,7 @@ function freezeTimerLottie(tries = 0) {
 }
 
 if (currentSlug === REVIEW_SLUG) {
+  applyReviewTheme(sessionStorage.getItem('activeTopic'));   // early guess = no flash of the wrong theme
   Webflow.push(initReviewPage);
     // Back to Score: tell the score page to skip its intro
     const back = document.querySelector('a[href="/score"]');
