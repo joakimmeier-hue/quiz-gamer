@@ -923,6 +923,8 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 body.core-ready .questions-v {
   animation: questionFadeIn 0.5s ease-out var(--qv-delay, 2s) both;
 }
+/* Review page: no fade-in, cards just show (must stay after the rule above) */
+body.review-mode .questions-v { opacity: 1; animation: none; }
 @keyframes questionFadeIn {
   from { opacity: 0; transform: translateY(2%); }
   to   { opacity: 1; transform: translateY(0%); }
