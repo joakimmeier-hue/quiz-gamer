@@ -1913,6 +1913,7 @@ Webflow.push(async function() {
       const titleEl = card.querySelector('.q-title');
       if (titleEl) titleEl.textContent = `Question ${index + 1}`;
       card.setAttribute('data-question-id', docSnap.id);
+      
       // Elite questions. Attach the icon to question
       const eliteEl = card.querySelector('.q-elite');
       if (eliteEl) eliteEl.style.display = data.tag === 'elite' ? '' : 'none';
@@ -2242,7 +2243,7 @@ Webflow.push(function() {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   let gameLabel = '';
   if (data.topic === 'gma') gameLabel = 'GMA';                                   // GMA: no tiers
-  else if (isSeasonTopic(data.topic)) gameLabel = `Season: ${cap(data.topic)}`;  // season specials: no tiers
+  else if (isSeasonTopic(data.topic)) gameLabel = `Season ${cap(data.topic)}`;  // season specials: no tiers
   else if (data.topic) gameLabel = cap(data.topic) + (data.tier ? ` Tier ${data.tier}` : '');
   setText('list-game', gameLabel);
   setText('list-result', `${data.correctCount}/${data.totalQuestions}`);

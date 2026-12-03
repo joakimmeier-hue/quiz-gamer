@@ -912,8 +912,17 @@ a.button-link:hover {
   cursor: pointer;        /* Forces pointer cursor */
 }
 
-  /* ────────────────── GAME RUNNING PAGES ──────────────────
-  /* GAME ALTERNATIVE-ROW */
+/* ────────────────── GAME RUNNING PAGES ──────────────────
+/* Questions reveal */
+.questions-v {
+  animation: questionFadeIn 1s ease-in 3.9s both;
+}
+@keyframes questionFadeIn {
+  from { opacity: 0; transform: translateY(2%); }
+  to   { opacity: 1; transform: translateY(0%); }
+}
+    
+/* GAME ALTERNATIVE-ROW */
 /* checkbox-div animation */
 .checkbox {
   position: relative;
