@@ -82,7 +82,7 @@ const PIC_REGEX = /^https:\/\/cdn\.prod\.website-files\.com\/693d8d6b18be20357a9
 // Cumulative threshold: level N requires sum of 1024*1 + 1024*2 + ... + 1024*(N-1).
 // Keep this copy in sync with functions/index.js and recalc-levels.js.
 function levelCost(level) {
-  return level * 1024;
+  return Math.round(1024 * level ** 1.5); // power 1.5 curve (was level * 1024)
 }
 
 function calcLevelInfo(totalScore) {

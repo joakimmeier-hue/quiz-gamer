@@ -5,8 +5,8 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 
 const BONUS_EXPONENT = 1.6; // how much extra many correct answers are worth
-const ATTEMPT_FLOOR = 0.07;  // a replay never gives less than x% of the base score
-const ATTEMPT_RATE = 0.10;   // higher = penalty bites faster. EG. with RATE = 0.13, 20 pre attempts rewards ~34% of the score.
+const ATTEMPT_FLOOR = 0.10;  // a replay never gives less than x% of the base score
+const ATTEMPT_RATE = 0.05;   // higher = penalty bites faster. EG. with RATE = 0.13, 20 pre attempts rewards ~34% of the score.
 
 // Map Tier (game level) to required User Level
 const TIER_REQUIREMENTS = {
@@ -172,10 +172,12 @@ function calcUnlimitedScore(correctAnswers, weightedCorrect, seconds, totalQuest
   return Math.max(Math.ceil(raw), 1);
 }
 
-// Cumulative threshold: level N requires sum of 1024*1 + 1024*2 + ... + 1024*(N-1).
+// Cumulative threshold: To reach level N requires sum of levelCost(1) + levelCost(2) + ... + levelCost(N-1),
+// where levelCost(L) = round(1024 * L^1.5): 1024, 2896, 5321, 8192 ...
+// Like cumulated score + the new level's cost.
 // Keep the copies in fs-import/recalc-levels.js and seed-bots.js in sync.
 function levelCost(level) {
-  return level * 1024;
+  return Math.round(1024 * level ** 1.5); // power 1.5 curve (was level * 1024)
 }
 
 function calcLevelInfo(totalScore) {
