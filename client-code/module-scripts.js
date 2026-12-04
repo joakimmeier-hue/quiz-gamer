@@ -2324,7 +2324,8 @@ Webflow.push(function() {
       else if (seenVisible) fire();
     });
     observer.observe(triggerEl, { attributes: true, attributeFilter: ['style', 'class'] });
-    if (!doLevelUp) setTimeout(fire, 8000); // highscore only: safety net if the row is never hidden
+    // safety net if the row is never hidden. Must stay well after the intro's TRIGGER (12.3s into the "score-page" timeline)
+    setTimeout(fire, 15000);
   };
   // runs cb once the global info popup is fully closed
   const whenInfoClosed = (cb) => {
@@ -2336,17 +2337,18 @@ Webflow.push(function() {
     observer.observe(gi, { attributes: true, attributeFilter: ['style'] });
   };
 
+  const POPUP_DELAY_MS = 150; // pause after the intro's TRIGGER before the first popup
   if (showHighscore || doLevelUp) {
-    whenIntroDone(() => {
+    whenIntroDone(() => setTimeout(() => {
       if (showHighscore) {
         flashScreenOnly();
         setTimeout(() => lbRow?.classList.add('yellow'), 250); // turns yellow mid-flash
         window.showGlobalInfo(window.INFO_MESSAGES.NEW_HIGHSCORE);
-        if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 600));
+        if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 650));
       } else {
         tryShowLevelUpPopup();
       }
-    });
+    }, POPUP_DELAY_MS));
   }
 });
 
