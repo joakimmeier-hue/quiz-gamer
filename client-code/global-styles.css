@@ -365,7 +365,7 @@ body .games-grid-clip.is-skewed {
   transition: scale 0.1s cubic-bezier(0.455, 0.03, 0.515, 0.955);
 }
 .js-hover-scale.is-hovered {
-  scale: 1.13;
+  scale: 1.11;
 }
 
 /* ────────────────────────── HOVER-SCALE SYSTEM SMALL ───────────────────────── */
@@ -373,7 +373,7 @@ body .games-grid-clip.is-skewed {
     transition: scale 0.08s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .js-hover-scale-sm.is-hovered {
-    scale: 1.07;
+    scale: 1.06;
 }
 
 /* Special for wtc-wrapper, transiton and scale same time */

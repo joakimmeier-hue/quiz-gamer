@@ -2721,7 +2721,7 @@ window.addEventListener('keydown', function(e) {
 // för nya element, bara lägg till klassen i rätt lista här.
 // ══════════════════════════════════════════════════════════════════════
  
-// Klasser som ska skalas upp till 1.15 vid hover (stor effekt)
+// Klasser som ska skalas upp vid hover (stor effekt)
 const HOVER_SCALE_CLASSES = [
     'burger-links',
     'button',
@@ -2758,7 +2758,7 @@ const HOVER_SCALE_CLASSES = [
     'text-link'
 ];
 
-// ---- Small hover scale ---  1.08
+// ---- Small hover scale ---
 const HOVER_SCALE_CLASSES_SM = [
     'login-modal-btn',
     'wtc-wrapper'
