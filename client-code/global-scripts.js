@@ -380,8 +380,18 @@ document.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' && overlay.classList.contains('about-overlay')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (e.repeat) return;
+      // Overlay with data-close-event="lb-close": fire that Webflow custom event directly
+      // (skips the fake button click, which Webflow sometimes ignores)
+      const closeEvent = overlay.getAttribute('data-close-event');
+      const ix = closeEvent && window.Webflow?.require?.('ix3');
+      if (ix && typeof ix.emit === 'function') {
+        if (typeof playSFX === 'function') playSFX('back');
+        ix.emit(closeEvent);
+        return;
+      }
       const btn = overlay.querySelector('.button');
-      if (btn && !e.repeat) btn.click();
+      if (btn) btn.click();
       return;
     }
   }

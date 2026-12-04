@@ -5,8 +5,8 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 
 const BONUS_EXPONENT = 1.6; // how much extra many correct answers are worth
-const ATTEMPT_FLOOR = 0.05;  // a replay never gives less than x% of the base score
-const ATTEMPT_RATE = 0.13;   // higher = penalty bites faster. EG. with RATE = 0.13, 20 pre attempts rewards ~34% of the score.
+const ATTEMPT_FLOOR = 0.07;  // a replay never gives less than x% of the base score
+const ATTEMPT_RATE = 0.10;   // higher = penalty bites faster. EG. with RATE = 0.13, 20 pre attempts rewards ~34% of the score.
 
 // Map Tier (game level) to required User Level
 const TIER_REQUIREMENTS = {
