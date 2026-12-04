@@ -2265,8 +2265,10 @@ Webflow.push(function() {
   // Older server responses have no newPB; a position is only sent on a new best, so use that instead.
   const isNewPB = data.newPB ?? !!data.leaderboardPosition;
   setText('lb-text', isNewPB ? 'Leaderboard (new PB):' : 'Leaderboard (unchanged PB):');
-  document.querySelector('.sub-result-1.lb')?.classList.toggle('yellow', isNewPB);
   const showHighscore = isNewPB && isFreshResult && typeof window.showGlobalInfo === 'function'; // popup: see bottom
+  // yellow row: right away when revisiting, otherwise in the middle of the highscore flash (see bottom)
+  const lbRow = document.querySelector('.sub-result-1.lb');
+  lbRow?.classList.toggle('yellow', isNewPB && !showHighscore);
   // Best score for this game (new or old). Older server responses lack it: a new PB is this score, else unknown.
   const highscore = data.highscore ?? (isNewPB ? data.finalScore : null);
   setText('list-highscore', highscore != null ? highscore : '–');
@@ -2338,6 +2340,7 @@ Webflow.push(function() {
     whenIntroDone(() => {
       if (showHighscore) {
         flashScreenOnly();
+        setTimeout(() => lbRow?.classList.add('yellow'), 250); // turns yellow mid-flash
         window.showGlobalInfo(window.INFO_MESSAGES.NEW_HIGHSCORE);
         if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 600));
       } else {
