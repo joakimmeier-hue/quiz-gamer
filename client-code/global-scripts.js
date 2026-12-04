@@ -1830,6 +1830,15 @@ function lobbySkipFinished() {
   window.addEventListener('pageshow', function(event) {
     const navEntry = performance.getEntriesByType('navigation')[0];
     const isBack = (navEntry && navEntry.type === 'back_forward') || event.persisted;
+    // Chrome froze/discarded the idle tab and reloaded it on return. That reload also reads as
+    // "back_forward", but the player never pressed Back: skip straight to the lobby, no click overlay.
+    // (Music may stay off until the first click: browsers need a click before playing sound.)
+    if (isBack && document.wasDiscarded && !event.persisted) {
+      sessionStorage.removeItem('skipIntro');
+      hideIntro();
+      runSkip(false);
+      return;
+    }
     if (isBack) {
       sessionStorage.removeItem('skipIntro');
       showBackOverlay();
@@ -1997,6 +2006,8 @@ let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000 && !isGamePage && !isReviewPage) {
+    // lobby: come back skipped, not to the welcome intro (only works if the skip flag is read on load)
+    if (typeof currentSlug !== 'undefined' && currentSlug === 'lobby') sessionStorage.setItem('skipIntro', 'true');
     location.reload();   // a fresh load beats a half-asleep page
   }
 });
