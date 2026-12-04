@@ -2308,13 +2308,18 @@ Webflow.push(function() {
   }
   const doLevelUp = levelsGained > 0 && triggerEl && levelUpEl;
 
-  // runs cb once the intro hides the trigger row (or right away if the row is missing)
+  // runs cb once the intro hides the trigger row (or right away if the row is missing).
+  // The row must have been shown first: if it starts hidden, the intro's first style write
+  // (still display:none) must not count as "hidden again".
   const whenIntroDone = (cb) => {
-    if (!triggerEl) return cb();
+    if (!triggerEl) { console.warn('score: .sub-result-1.init-lvlup missing, popups start right away'); return cb(); }
     let done = false;
+    let seenVisible = window.getComputedStyle(triggerEl).display !== 'none';
     const fire = () => { if (done) return; done = true; observer.disconnect(); cb(); };
     const observer = new MutationObserver(() => {
-      if (window.getComputedStyle(triggerEl).display === 'none') fire();
+      const hidden = window.getComputedStyle(triggerEl).display === 'none';
+      if (!hidden) seenVisible = true;
+      else if (seenVisible) fire();
     });
     observer.observe(triggerEl, { attributes: true, attributeFilter: ['style', 'class'] });
     if (!doLevelUp) setTimeout(fire, 8000); // highscore only: safety net if the row is never hidden
