@@ -210,7 +210,6 @@ function smoothScrollToId(targetId, opts = {}) {
 
 // ─────────────  DEDICATED UI REVEAL LISTENER FOR FOUC ELEMENTS ─────────────
 function revealFoucElements() {
-  document.body.classList.add('core-ready'); // starts the .questions-v fade-in (CSS), counted from the reveal
   const elements = document.querySelectorAll('.fouc-reveal');
 
   // Check if on Lobby
@@ -226,6 +225,10 @@ function revealFoucElements() {
 }
    // 1. Primary Trigger: Reveal when corePageReady fires
   document.addEventListener('corePageReady', revealFoucElements);
+  // core-ready (starts the .questions-v fade-in) ONLY from the real corePageReady, never from the
+  // 7.5s safety net below: on slow mobile, load/pageshow can come after 7.5s, and the questions
+  // would then start their countdown before the 321-go + timer do.
+  document.addEventListener('corePageReady', () => document.body.classList.add('core-ready'));
   // Ensure corePageReady ALWAYS fires, even on non-game pages
   document.addEventListener('DOMContentLoaded', () => {
   const isGamePage = document.querySelector('.question-card') || document.getElementById('timer-display');
