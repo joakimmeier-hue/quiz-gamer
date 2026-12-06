@@ -420,7 +420,7 @@ document.addEventListener('keydown', function(e) {
   }
 }, true);
 
-// ──────────────────────────────────── GAME START PAGES ───────────────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────── GAME START PAGES ────────────────────────────────────────────────────────────────
 
 window.SEASON_TOPICS = ["spring", "summer", "autumn", "winter"];
 window.isSeasonTopic = (t) => window.SEASON_TOPICS.includes(t);
@@ -848,35 +848,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
       }
-            // Already starting a game (double click / Enter + click): ignore the second one
-      const nowMs = Date.now();
-      if (nowMs - (window.lastStartAttempt || 0) < 3000) return;
-      window.lastStartAttempt = nowMs;
-      // 2. FADE OUT IMMEDIATELY (also starts the 1.2s Lottie timer)
-      window.showGameLoadingOverlay('0.5s', true);
-      // 3. Call Backend Function
-      try {
-        const session = await window.triggerStartGame(topic, selectedTier);
-        sessionStorage.setItem('activeSessionId', session.sessionId);
-        sessionStorage.setItem('activeQuestions', JSON.stringify(session.questions || []));
-        // New session created: unlock answers for the next game page
-        sessionStorage.removeItem('gameFinished');
-        sessionStorage.setItem('activeTopic', topic);
-        sessionStorage.setItem('activeTier', String(selectedTier));
-        sessionStorage.setItem('activeSessionGame', `${topic}-${selectedTier}`);
-        sessionStorage.setItem('navFrom', currentSlug);
-        const targetUrl = isGma ? '/gma-game-1' : isSeasonTopic(topic) ? `/${topic}-game` : '/quiz-game';
-
-        if (typeof window.triggerPageExit === 'function') {
-          window.triggerPageExit(targetUrl);
-        } else {
-          setTimeout(() => { window.location.href = targetUrl; }, 300);
-        }
-
-      } catch (err) {
-        console.error("Failed to start game session:", err);
-        window.hideGameLoadingOverlay();
-      }
+      window.launchGame(topic, selectedTier);
     });
   });
 
@@ -894,6 +866,70 @@ document.addEventListener('DOMContentLoaded', () => {
     }, true);
   }
  });
+
+// ── LAUNCH GAME: shared by the start buttons and the score page #replay-btn ──
+// Creates a new session (new attempt) and goes to the right game page for the topic.
+window.launchGame = async function(topic, tier) {
+  // Already starting a game (double click / Enter + click): ignore the second one
+  const nowMs = Date.now();
+  if (nowMs - (window.lastStartAttempt || 0) < 3000) return;
+  window.lastStartAttempt = nowMs;
+  // FADE OUT IMMEDIATELY (also starts the 1.2s Lottie timer)
+  window.showGameLoadingOverlay('0.5s', true);
+  try {
+    const session = await window.triggerStartGame(topic, tier);
+    sessionStorage.setItem('activeSessionId', session.sessionId);
+    sessionStorage.setItem('activeQuestions', JSON.stringify(session.questions || []));
+    // New session created: unlock answers for the next game page
+    sessionStorage.removeItem('gameFinished');
+    sessionStorage.setItem('activeTopic', topic);
+    sessionStorage.setItem('activeTier', String(tier));
+    sessionStorage.setItem('activeSessionGame', `${topic}-${tier}`);
+    sessionStorage.setItem('navFrom', currentSlug);
+    const targetUrl = topic === 'gma' ? '/gma-game' : isSeasonTopic(topic) ? `/${topic}-game` : '/quiz-game';
+
+    if (typeof window.triggerPageExit === 'function') {
+      window.triggerPageExit(targetUrl);
+    } else {
+      setTimeout(() => { window.location.href = targetUrl; }, 300);
+    }
+  } catch (err) {
+    console.error("Failed to start game session:", err);
+    window.lastStartAttempt = 0;   // let the player try again right away
+    window.hideGameLoadingOverlay();
+  }
+};
+
+// ── REPLAY BUTTON (#replay-btn in .share-score-grp): new attempt of the game shown on the score page ──
+// Capture phase + stopPropagation: the global link handler must not also navigate this link.
+document.addEventListener('click', (e) => {
+  const replayBtn = e.target.closest('#replay-btn');
+  if (!replayBtn) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  // The result on screen is the source of truth; fall back to the last started game
+  let topic = null, tier = null;
+  try {
+    const data = JSON.parse(sessionStorage.getItem('lastGameResultView') || 'null');
+    if (data?.topic) { topic = String(data.topic).toLowerCase(); tier = parseInt(data.tier, 10) || null; }
+  } catch (err) {}
+  if (!topic) topic = sessionStorage.getItem('activeTopic');
+  if (!tier && topic === sessionStorage.getItem('activeTopic')) tier = parseInt(sessionStorage.getItem('activeTier'), 10) || null;
+  // Fixed-tier games don't need a stored tier
+  if (topic === 'gma') tier = 1;
+  else if (topic && isSeasonTopic(topic)) tier = SEASON_TIER;
+
+  if (!topic || !tier) {
+    // Fallback: the game's own start page (e.g. /science-start), or the lobby if even the topic is unknown.
+    // GMA goes to the lobby: gma-start needs gmaAuthorized and would bounce there anyway.
+    const fallbackUrl = (topic && topic !== 'gma') ? `/${topic}-start` : '/';
+    console.warn('Replay: no last game found, going to', fallbackUrl);
+    window.triggerPageExit ? window.triggerPageExit(fallbackUrl) : (window.location.href = fallbackUrl);
+    return;
+  }
+  window.launchGame(topic, tier);
+}, true);
 
  function getGameContext() {
   const topic = sessionStorage.getItem('activeTopic');
@@ -980,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 });
 
-// ────────────────── GAME RUNNING ──────────────────
+// ────────────────── GAME-RUNNING ──────────────────
   // 1 Banner-responsive
   document.addEventListener("DOMContentLoaded", function() {
   const banner = document.querySelector('.banner-responsive');
@@ -1077,7 +1113,7 @@ Webflow.push(function() {
 
   // THE MASTER GATEKEEPER: Wait for Firebase cards to load
   document.addEventListener('corePageReady', () => {
-    if (!/^\/(quiz-game|gma-game-1|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname)) return;   // timer + 321-go only on game pages
+    if (!/^\/(quiz-game|gma-game|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname)) return;   // timer + 321-go only on game pages
     
     // 1. Fire "321-go"
     setTimeout(function() {
@@ -2027,7 +2063,7 @@ if (!document.querySelector('script[src*="lottie-player"]')) {
 const LOTTIE_DELAY_MS = 1200;
 const LOTTIE_SRC = 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a159263c0394fc57a0ee84a_962792dc67ce51e5c4c257e12e5f7b7f_loading-game-2.json';
 const revealDuration = '0.8s';
-const isGamePage = /^\/(quiz-game|gma-game-1|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
+const isGamePage = /^\/(quiz-game|gma-game|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
 const isReviewPage = /^\/score-review\/?$/.test(window.location.pathname);
 const waitsForData = isGamePage || isReviewPage;   // pages that fire 'questionsLoaded' themselves
 let lottieDelayTimeout = null;

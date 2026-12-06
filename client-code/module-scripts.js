@@ -1489,9 +1489,11 @@ if (currentSlug === 'gma-start') {
         return;
     }
 }
-      if (currentSlug === 'quiz-game' || currentSlug === 'gma-game-1' || isSeasonTopic(currentSlug.replace(/-game$/, ''))) {
+      if (currentSlug === 'quiz-game' || currentSlug === 'gma-game' || isSeasonTopic(currentSlug.replace(/-game$/, ''))) {
       const topic = sessionStorage.getItem('activeTopic');
-      if (!topic || cameFrom !== `${topic}-start`) {
+      // Allowed: from the start page, or a Replay from score/score-review (launchGame just made a fresh session)
+      const isReplay = (cameFrom === 'score' || cameFrom === 'score-review') && !!sessionStorage.getItem('activeSessionId');
+      if (!topic || (cameFrom !== `${topic}-start` && !isReplay)) {
         window.location.replace(topic ? '/' + topic + '-start' : '/');
         return;
       }
@@ -1834,7 +1836,7 @@ window.applyGameConfig = async function (topic, level) {
 // 3. FETCH AND SEED QUESTIONS RANDOMLY
 var Webflow = window.Webflow || [];
 Webflow.push(async function() {
-  if (currentSlug !== 'quiz-game' && currentSlug !== 'gma-game-1' && !isSeasonTopic(currentSlug.replace(/-game$/, ''))) return;
+  if (currentSlug !== 'quiz-game' && currentSlug !== 'gma-game' && !isSeasonTopic(currentSlug.replace(/-game$/, ''))) return;
   const cards = document.querySelectorAll('.question-card');
   if (!cards || cards.length === 0) return;
 
