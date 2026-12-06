@@ -1995,7 +1995,7 @@ document.addEventListener('click', async function(e) {
     textAlign: textEl.style.textAlign,
   };
   finishBtn.style.boxSizing = 'border-box';
-  finishBtn.style.width = `${finishBtn.getBoundingClientRect().width}px`;
+  finishBtn.style.width = `${finishBtn.offsetWidth}px`; // offsetWidth ignores the press-scale (1.17 on touch); getBoundingClientRect would lock in the scaled width
   finishBtn.style.justifyContent = 'center';
   if (textEl !== finishBtn) {
     textEl.style.display = 'inline-block';
