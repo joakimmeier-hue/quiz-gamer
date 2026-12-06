@@ -2263,17 +2263,19 @@ Webflow.push(function() {
   setText('list-tier-bonus', `Tier bonus: ${Number(data.tierMultiplier).toFixed(1)}x`);
   setText('list-attempts', data.attemptCount - 1);
   setText('list-lb-position', data.leaderboardPosition ? `#${data.leaderboardPosition}` : '–');
-  // New personal best for this game: label, yellow row, and (fresh result only) the popup.
+  // New personal best for this game: "(new!)" + yellow highscore row, and (fresh result only) the popup.
   // Older server responses have no newPB; a position is only sent on a new best, so use that instead.
+  // The leaderboard row's label is static in Webflow (only #list-lb-position is filled in).
   const isNewPB = data.newPB ?? !!data.leaderboardPosition;
-  setText('lb-text', isNewPB ? 'Leaderboard (new PB):' : 'Leaderboard (unchanged PB):');
   const showHighscore = isNewPB && isFreshResult && typeof window.showGlobalInfo === 'function'; // popup: see bottom
   // yellow row: right away when revisiting, otherwise in the middle of the highscore flash (see bottom)
-  const lbRow = document.querySelector('.sub-result-1.lb');
-  lbRow?.classList.toggle('yellow', isNewPB && !showHighscore);
+  const hsRow = document.getElementById('list-highscore')?.closest('.sub-result-1');
+  hsRow?.classList.toggle('yellow', isNewPB && !showHighscore);
   // Best score for this game (new or old). Older server responses lack it: a new PB is this score, else unknown.
   const highscore = data.highscore ?? (isNewPB ? data.finalScore : null);
-  setText('list-highscore', highscore != null ? highscore : '–');
+  setText('list-highscore', highscore != null
+    ? `${safeFmtNum(highscore)} ${isNewPB ? '(new!)' : '(unchanged)'}`
+    : '–');
   setText('list-score', data.finalScore);
   setText('list-unlimited-score', data.unlimitedScore);
 
@@ -2344,7 +2346,7 @@ Webflow.push(function() {
     whenIntroDone(() => setTimeout(() => {
       if (showHighscore) {
         flashScreenOnly();
-        setTimeout(() => lbRow?.classList.add('yellow'), 250); // turns yellow mid-flash
+        setTimeout(() => hsRow?.classList.add('yellow'), 250); // turns yellow mid-flash
         window.showGlobalInfo(window.INFO_MESSAGES.NEW_HIGHSCORE);
         if (doLevelUp) whenInfoClosed(() => setTimeout(tryShowLevelUpPopup, 650));
       } else {
