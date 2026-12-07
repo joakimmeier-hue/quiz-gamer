@@ -32,10 +32,28 @@
     "text": "Why do sharks never run out of teeth?",
     "alternatives": {
       "1": "Their teeth regrow from roots",
-      "2": "They continuously rotate new teeth forward",
+      "2": "They continuously rotate new teeth",
       "3": "Shark enamel never wears down",
       "4": "They only eat soft food"
     },
     "correctChoice": 2
+  },
+  {
+    "id": "animals-l1-q003",
+    "topic": "animals",
+    "level": 1,
+    "text": "Humans get 2 sets of teeth. How many do elephants get?",
+    "alternatives": {
+      "1": "2",
+      "2": "They don't have teeth",
+      "3": "6",
+      "4": "64"
+    },
+    "correctChoice": 3
   }
+
+
+
+  
+
 ]
