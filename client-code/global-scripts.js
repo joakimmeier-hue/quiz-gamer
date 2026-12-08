@@ -1108,7 +1108,7 @@ Webflow.push(function() {
   function renderTimer(el, str) {
     lastTimerStr = str;
     if (!el) return;
-    if (limitStr) el.innerHTML = `${str}<span class="timer-limit">/${limitStr}</span>`;
+    if (limitStr) el.innerHTML = `<span class="timer-elapsed">${str}</span><span class="timer-limit">/${limitStr}</span>`;
     else el.innerText = str;
   }
 
