@@ -930,6 +930,17 @@ body.core-ready .questions-v {
 }
 /* Review page: no fade-in, cards just show (must stay after the rule above) */
 body.review-mode .questions-v { opacity: 1; animation: none; }
+/* Time-limit games: timer shows "01:59" over a smaller, dimmer "/2:00" (set by the timer script) */
+#timer-display.has-limit {
+  font-size: 1.2rem;   /* a bit smaller than normal so the two rows fit the clock face */
+  line-height: 1;
+  text-align: center;
+}
+#timer-display .timer-limit {
+  display: block;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
 @keyframes questionFadeIn {
   from { opacity: 0; transform: translateY(2%); }
   to   { opacity: 1; transform: translateY(0%); }

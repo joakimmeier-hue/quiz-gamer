@@ -1098,8 +1098,23 @@ Webflow.push(function() {
   window.FinalTimeSecs = 0;      
   window.TimerRunning = false;
 
+  // Time-limit games (game pages only): two rows "01:59" over a smaller "/2:00", see .has-limit in global-styles
+  const isGamePagePath = /^\/(quiz-game|gma-game|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
+  const timeLimitSecs = isGamePagePath ? (parseInt(sessionStorage.getItem('activeTimeLimit'), 10) || 0) : 0;
+  const limitStr = timeLimitSecs > 0
+    ? `${Math.floor(timeLimitSecs / 60)}:${String(timeLimitSecs % 60).padStart(2, '0')}`
+    : '';
+  let lastTimerStr = "00:00";   // elapsed digits only (never the limit row)
+  function renderTimer(el, str) {
+    lastTimerStr = str;
+    if (!el) return;
+    if (limitStr) el.innerHTML = `${str}<span class="timer-limit">/${limitStr}</span>`;
+    else el.innerText = str;
+  }
+
   const displayElInit = document.getElementById('timer-display');
-  if (displayElInit) displayElInit.innerText = "00:00";
+  if (displayElInit) displayElInit.classList.toggle('has-limit', !!limitStr);
+  renderTimer(displayElInit, "00:00");
 
   // HELPER FUNCTION: Safely emit Webflow IX3 / IX2 custom events
   function emitWebflowEvent(eventName) {
@@ -1145,7 +1160,7 @@ Webflow.push(function() {
         let secStr = String(seconds).padStart(2, '0');
         
         const displayEl = document.getElementById('timer-display');
-        if (displayEl) displayEl.innerText = minStr + ':' + secStr;
+        renderTimer(displayEl, minStr + ':' + secStr);
 
         if (minutes >= 99 && seconds >= 59) {
           const finishBtn = document.getElementById('finish-btn');
@@ -1153,7 +1168,6 @@ Webflow.push(function() {
         }
 
         // TIME LIMIT (GAMES.timeLimit on the server, seconds): animation + sound, then auto-submit
-        const timeLimitSecs = parseInt(sessionStorage.getItem('activeTimeLimit'), 10) || 0;
         if (timeLimitSecs > 0 && currentSeconds >= timeLimitSecs && !window.timeUpAt && window.TimerRunning) {
           window.timeUpAt = Date.now();   // finish handler waits >= 2.1s from here before going to /score
           emitWebflowEvent("timeisup");
@@ -1192,8 +1206,7 @@ Webflow.push(function() {
           lottieContainer.parentNode.replaceChild(frozenDiv, lottieContainer);
         }
 
-        const finalDisplay = document.getElementById('timer-display');
-        if (finalDisplay) window.FinalTimeStr = finalDisplay.innerText;
+        window.FinalTimeStr = lastTimerStr;   // digits only, without the "/2:00" limit row
 
         console.log("Finished! Sluttid:", window.FinalTimeStr, "| Sekunder:", window.FinalTimeSecs);
       });
