@@ -941,6 +941,9 @@ body.review-mode .questions-v { opacity: 1; animation: none; }
   line-height: 1;
   text-align: center;
 }
+/* Last 5s (TIME_WARNING_SECS in global-scripts): both rows yellow, the limit row keeps its lower opacity */
+#timer-display { transition: color 0.3s ease; }
+#timer-display.time-warning { color: var(--yellow, #ffcb6b); }
 #timer-display .timer-elapsed,
 #timer-display .timer-limit { white-space: nowrap; }   /* the box is narrow + "Break word" in Webflow: never split a row */
 #timer-display .timer-limit {

@@ -1102,8 +1102,9 @@ Webflow.push(function() {
   const isGamePagePath = /^\/(quiz-game|gma-game|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
   const timeLimitSecs = isGamePagePath ? (parseInt(sessionStorage.getItem('activeTimeLimit'), 10) || 0) : 0;
   const limitStr = timeLimitSecs > 0
-    ? `${Math.floor(timeLimitSecs / 60)}:${String(timeLimitSecs % 60).padStart(2, '0')}`
+    ? `${String(Math.floor(timeLimitSecs / 60)).padStart(2, '0')}:${String(timeLimitSecs % 60).padStart(2, '0')}`
     : '';
+  const TIME_WARNING_SECS = 5;  // timer turns yellow this many seconds before the limit
   let lastTimerStr = "00:00";   // elapsed digits only (never the limit row)
   function renderTimer(el, str) {
     lastTimerStr = str;
@@ -1165,6 +1166,11 @@ Webflow.push(function() {
         if (minutes >= 99 && seconds >= 59) {
           const finishBtn = document.getElementById('finish-btn');
           if (finishBtn) finishBtn.click();
+        }
+
+        // Last 5s of a time-limit game: timer turns yellow (.time-warning in global-styles)
+        if (timeLimitSecs > 0 && displayEl) {
+          displayEl.classList.toggle('time-warning', timeLimitSecs - currentSeconds <= TIME_WARNING_SECS);
         }
 
         // TIME LIMIT (GAMES.timeLimit on the server, seconds): animation + sound, then auto-submit
