@@ -779,12 +779,12 @@
     "id": "science-l1-q060",
     "topic": "science",
     "level": 1,
-    "text": "On the moment magnitude scale for earthquakes, how much more energy is released by a magnitude 7.0 quake compared to a 6.0?",
+    "text": "How much more energy is released by a magnitude 7.0 quake compared to a 6.0?",
     "alternatives": {
-      "1": "Exactly 10 times",
+      "1": "10 times",
       "2": "Exactly 100 times",
       "3": "∿31.6 times",
-      "4": "∿1,000 times"
+      "4": "∿100 times"
     },
     "correctChoice": 3,
     "tag": "elite"
