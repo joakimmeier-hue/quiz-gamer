@@ -3302,8 +3302,10 @@ document.addEventListener("DOMContentLoaded", function() {
   if(!banner) return;
 
   // 1. Variabler för skroll (Scrub)
+  const scrollTravel = 60;        // how far up the banner slides on scroll, in % of its own height (was 29)
+  const scrubDistanceFactor = 0.20; // ...over this much scrolling (0.20 = 20% of the screen height)
   let lastScrollY = window.scrollY;
-  let baseY = 0; // Skrollens position (0 till -29)
+  let baseY = 0; // Skrollens position (0 till -scrollTravel)
   
   // 2. Variabler för Ambient Animation
   const ambientDelayMs = 1500; // Väntar 2 sekunder (2000ms)
@@ -3319,13 +3321,13 @@ document.addEventListener("DOMContentLoaded", function() {
       if (currentScrollY <= 0) {
           baseY = 0;
       } else {
-          let scrubDistance = window.innerHeight * 0.20; 
-          let percentPerPixel = 29 / scrubDistance; 
-          
+          let scrubDistance = window.innerHeight * scrubDistanceFactor;
+          let percentPerPixel = scrollTravel / scrubDistance;
+
           baseY -= (scrollDelta * percentPerPixel);
-          
-          // Kläm fast skrollet mellan -29% och 0%
-          if (baseY < -29) baseY = -29;
+
+          // Kläm fast skrollet mellan -scrollTravel% och 0%
+          if (baseY < -scrollTravel) baseY = -scrollTravel;
           if (baseY > 0) baseY = 0;
       }
       lastScrollY = currentScrollY;
