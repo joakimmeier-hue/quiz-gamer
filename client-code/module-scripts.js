@@ -1816,7 +1816,11 @@ window.applyGameConfig = async function (topic, level) {
   await loadGames();
   const cfg = GAME_CONFIG[`${topic}-l${level}`] || {};
   setText("questions-qty", cfg.questions ?? "-");
-  setText("time-limit", cfg.timeLimit ?? "-");
+  // timeLimit is seconds (e.g. 120 -> "2:00 min"); null = no limit
+  const tl = cfg.timeLimit;
+  setText("time-limit", typeof tl === "number" && tl > 0
+    ? `${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, "0")} min`
+    : (cfg.questions != null ? "None" : "-"));
 
   ratingState.diff = cfg.diff || 0;
   ratingState.timePenalty = cfg.penaltyStep  || 0;
@@ -1864,6 +1868,7 @@ Webflow.push(async function() {
           sessionStorage.setItem('activeSessionId', sessionId);
           sessionStorage.setItem('activeSessionGame', gameKey);
           sessionStorage.setItem('activeQuestions', JSON.stringify(serverQuestions || []));
+          sessionStorage.setItem('activeTimeLimit', String(startResp?.data?.timeLimit || 0));
         }
       } catch (err) {
         console.warn('Failed to start game session:', err);
@@ -2072,6 +2077,12 @@ document.addEventListener('click', async function(e) {
     sessionStorage.removeItem('activeSessionId');
     sessionStorage.removeItem('activeQuestions');
     window.currentSession = null;
+
+    // Time limit hit: let the "timeisup" animation play at least 2.1s (counted from time-up, not added on top)
+    if (window.timeUpAt) {
+      const waitMs = 2100 - (Date.now() - window.timeUpAt);
+      if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+    }
 
     // 5. Exit page transition
     if (window.triggerPageExit) {

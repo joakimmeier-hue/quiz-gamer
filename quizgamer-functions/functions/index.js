@@ -40,26 +40,27 @@ const TIME_PENALTY_BY_STEP = {
   5: 0.70,
 };
 
+// timeLimit: seconds until the game auto-submits (null = no limit). Start page's game info shows e.g. 120 as "2:00 min", null as "None".
 const GAMES = {
-  "science-l1": { diff: 2, penaltyStep: 1, questions: 10, timeLimit: "none", bank: 71 },
-  "science-l2": { diff: 3, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 72 },
-  "science-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
-  "science-l4": { diff: 5, penaltyStep: 2, questions: 10, timeLimit: "none", bank: 0 },
+  "science-l1": { diff: 2, penaltyStep: 1, questions: 10, timeLimit: null, bank: 71 },
+  "science-l2": { diff: 3, penaltyStep: 3, questions: 10, timeLimit: null, bank: 72 },
+  "science-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0 },
+  "science-l4": { diff: 5, penaltyStep: 2, questions: 10, timeLimit: null, bank: 0 },
 // History
-  "history-l1": { diff: 2, penaltyStep: 2, questions: 10, timeLimit: "none", bank: 73 },
-  "history-l2": { diff: 3, penaltyStep: 2, questions: 10, timeLimit: "none", bank: 83 },
-  "history-l3": { diff: 3, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
-  "history-l4": { diff: 4, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
+  "history-l1": { diff: 2, penaltyStep: 2, questions: 10, timeLimit: null, bank: 73 },
+  "history-l2": { diff: 3, penaltyStep: 2, questions: 10, timeLimit: null, bank: 83 },
+  "history-l3": { diff: 3, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0 },
+  "history-l4": { diff: 4, penaltyStep: 4, questions: 10, timeLimit: null, bank: 0 },
 // Movies
-  "movies-l1": { diff: 2, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 82 },
-  "movies-l2": { diff: 2, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0 },
-  "movies-l3": { diff: 2, penaltyStep: 4, questions: 10, timeLimit: "none", bank: 0 },
-  "movies-l4": { diff: 3, penaltyStep: 5, questions: 10, timeLimit: "none", bank: 0 },
+  "movies-l1": { diff: 2, penaltyStep: 3, questions: 10, timeLimit: 120, bank: 82 },
+  "movies-l2": { diff: 2, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0 },
+  "movies-l3": { diff: 2, penaltyStep: 4, questions: 10, timeLimit: null, bank: 0 },
+  "movies-l4": { diff: 3, penaltyStep: 5, questions: 10, timeLimit: null, bank: 0 },
 // Season
-  "spring-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "summer-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "autumn-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 0, },
-  "winter-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: "none", bank: 50, },
+  "spring-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0, },
+  "summer-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0, },
+  "autumn-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: null, bank: 0, },
+  "winter-l3": { diff: 4, penaltyStep: 3, questions: 10, timeLimit: null, bank: 50, },
 /* ..... */
 };
 
@@ -525,7 +526,8 @@ exports.startGame = onCall(async (request) => {
       }
     }
   });
-  return questions ? { sessionId, questions } : { sessionId };
+  const timeLimit = GAMES[gameId]?.timeLimit ?? null;   // game page auto-submits at this many seconds
+  return questions ? { sessionId, questions, timeLimit } : { sessionId, timeLimit };
 });
 
 // ─────────── GRADE GAME — works for any topic+level ──────────────────────────

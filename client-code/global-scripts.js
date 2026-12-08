@@ -880,6 +880,7 @@ window.launchGame = async function(topic, tier) {
     const session = await window.triggerStartGame(topic, tier);
     sessionStorage.setItem('activeSessionId', session.sessionId);
     sessionStorage.setItem('activeQuestions', JSON.stringify(session.questions || []));
+    sessionStorage.setItem('activeTimeLimit', String(session.timeLimit || 0));   // seconds, 0 = no limit
     // New session created: unlock answers for the next game page
     sessionStorage.removeItem('gameFinished');
     sessionStorage.setItem('activeTopic', topic);
@@ -1148,7 +1149,17 @@ Webflow.push(function() {
 
         if (minutes >= 99 && seconds >= 59) {
           const finishBtn = document.getElementById('finish-btn');
-          if (finishBtn) finishBtn.click(); 
+          if (finishBtn) finishBtn.click();
+        }
+
+        // TIME LIMIT (GAMES.timeLimit on the server, seconds): animation + sound, then auto-submit
+        const timeLimitSecs = parseInt(sessionStorage.getItem('activeTimeLimit'), 10) || 0;
+        if (timeLimitSecs > 0 && currentSeconds >= timeLimitSecs && !window.timeUpAt && window.TimerRunning) {
+          window.timeUpAt = Date.now();   // finish handler waits >= 2.1s from here before going to /score
+          emitWebflowEvent("timeisup");
+          if (typeof playSFX === 'function') playSFX('finish');
+          const finishBtn = document.getElementById('finish-btn');
+          if (finishBtn) finishBtn.click();   // same as the player pressing Finish
         }
       }, 250);
     }, 3400);
