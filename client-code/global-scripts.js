@@ -3285,7 +3285,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 // BANNER SEASON IMG REPEAT X
-document.querySelectorAll(".banner-season-img").forEach((img) => {
+document.querySelectorAll(".banner-winter-img").forEach((img) => {
     const applyTile = () => {
       if (!img.currentSrc) return;
       img.style.backgroundImage = `url("${img.currentSrc}")`;
@@ -3298,7 +3298,7 @@ document.querySelectorAll(".banner-season-img").forEach((img) => {
 
 // BANNER SEASON MOVEMENT
 document.addEventListener("DOMContentLoaded", function() {
-  const banner = document.querySelector('.banner-season');
+  const banner = document.querySelector('.banner-winter');
   if(!banner) return;
 
   // 1. Variabler för skroll (Scrub)
