@@ -1,6 +1,6 @@
 /* root is like a variable collection. Tested - working */
 :root {
-  --yellow: #ffcb6b;
+  --yellow: #ffcb59;
   --gold-sand: #75644e;
   --gold-dark: #35332f;
   --sand: #494643;
@@ -1055,7 +1055,7 @@ body.game-finished .alternative-row {
   background: center / contain no-repeat; opacity: 0;
 }
 .review-mode .alternative-row.is-correct-choice::before {
-  background-image: url("https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6ae7dec91593f02f21b350f1_check-yellow.svg"); opacity: 1;
+  background-image: url("https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6ae7dec91593f02f21b350f1_fa56a2417c152fa4098f298340db6703_check-yellow.svg"); opacity: 1;
 }
 .review-mode .alternative-row.is-wrong-choice::before {
   background-image: url("https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6ac293760d510514d031cfb7_af61178e1ed8b34e8e2647d0f2f07a30_review-cross.svg"); opacity: 1;
