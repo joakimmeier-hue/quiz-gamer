@@ -41,7 +41,7 @@
 }
 
 /* Hide or fix scrollbar for some classes */
-.clipping,
+/* .clipping,
 .games-grid-clip,
 .mask-middle,
 .intro-overlay-grp {
@@ -53,7 +53,7 @@
 .mask-middle::-webkit-scrollbar,
 .intro-overlay-grp::-webkit-scrollbar {
   display: none;
-}
+} */
 
 /* Tvingar bort de blå linjerna på sidorna i Webflow-formulär */
   .w-input:focus, 

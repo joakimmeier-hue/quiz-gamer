@@ -2103,6 +2103,36 @@ document.addEventListener('click', async function(e) {
 });
 
 // ──────────── SCORE PAGE: DISPLAY RESULTS + LEVEL UP ────────────
+
+// Scorecard topic icons (score page + /scorecard landing page).
+// Key = topic as stored in the result (lowercase). Paste the Webflow CDN URL for each.
+// A topic missing here (or left empty) falls back to "default".
+const SCORECARD_TOPIC_ICONS = {
+  default: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c9f34122eecf3060d6149_default-topic2.svg',
+  science: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb1ad8ee8096ae83c30_science.svg',
+  history: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb335603f05ed4debed_history.svg',
+  movies: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb34da00a44b47d9ebc_movies.svg',
+  puzzle: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae90ac3e7836540833_puzzle.svg',
+  spring: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb093c7aac00319fb43_spring.svg',
+  summer: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bac9febe63301a358c3_summer.svg',
+  autumn: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2e4a46792798ac80c_autumn.svg',
+  winter: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb19ab7e8ea6729da76_winter.svg',
+  geoandtravel: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb25dec1073d6d918af_geo%26travel.svg',
+  music: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb44bbd03a0fc878ee3_music.svg',
+  animals: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb050339443cf8c4d9d_933056ce04d17a7a92dd2ce7393727c4_animals.svg',
+  pattern: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae581e4b854276be7d_pattern.svg',
+  maze: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb44bbd03a0fc878edf_maze.svg',
+  food: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3f2d53263f7a4ea9c_food.svg',
+  biology: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb25e3203951af5cceb_biology.svg',
+  math: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3746b52a7e786f1a0_3dae8a191243f5f62a17869668ce4c09_math.svg',
+  sports: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae7b298c4912e81d34_sports.svg',
+  cars: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2919a335fbf434044_cars.svg',
+  litterature: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb4919a335fbf4340a0_literature.svg',
+  gma: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c9b09952e90c049d692bc_GMA.svg',
+};
+
+window.getScorecardIcon = (topic) =>
+  SCORECARD_TOPIC_ICONS[String(topic || '').toLowerCase()] || SCORECARD_TOPIC_ICONS.default;
 // Move score-title animation helper
 const setTitleStart = () => {
   const title = document.querySelector('.score-title-3');
@@ -2272,7 +2302,7 @@ Webflow.push(function() {
     : '–');
   setText('list-time', data.timeStr);
   setText('list-tier-bonus', `Tier bonus: ${Number(data.tierMultiplier).toFixed(1)}x`);
-  setText('list-attempts', data.attemptCount - 1);
+  setText('list-attempts', data.attemptCount);   // total, this game included ("Attempts: 4" = 4th try)
   setText('list-lb-position', data.leaderboardPosition ? `#${data.leaderboardPosition}` : '–');
   // New personal best for this game: "(new!)" + yellow highscore row, and (fresh result only) the popup.
   // Older server responses have no newPB; a position is only sent on a new best, so use that instead.

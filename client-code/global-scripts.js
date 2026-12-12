@@ -2762,7 +2762,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ── CLIPPING MIN-WIDTH LOGIK ──────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+/* document.addEventListener('DOMContentLoaded', () => {
   const trigger = document.querySelector('.welcome-text-container');
   const target = document.querySelector('.clipping');
   if (!trigger || !target) return;
@@ -2777,7 +2777,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   window.addEventListener('resize', () => { if (hasClicked) applyMinWidth(); });
-});
+}); */
 
 // ─────────────────── GLOBAL CLICK DELAY prevents double-clicking and spamming buttons  ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
