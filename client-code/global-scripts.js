@@ -2757,20 +2757,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid = document.querySelector('.games-grid');
   if (!grid) return;
   const header = document.querySelector('.lobby-header');
-  let queued = false;
+  // Measured EVERY frame (not only on scroll): the intro shows/moves the grid and header
+  // (display, transforms) without any scroll, and a stale mask hides the grid.
+  // Writes only when a value changed, so an idle lobby costs ~nothing. rAF pauses in hidden tabs.
+  let lastY = null, lastTop = null;
   function updateMask() {
-    queued = false;
-    grid.style.setProperty('--mask-y', `${-grid.getBoundingClientRect().top}px`);
-    if (header) grid.style.setProperty('--fade-top', `${Math.max(0, header.getBoundingClientRect().bottom)}px`);
-  }
-  function queue() {
-    if (queued) return;
-    queued = true;
+    const y = Math.round(-grid.getBoundingClientRect().top);
+    const top = header ? Math.round(Math.max(0, header.getBoundingClientRect().bottom)) : 0;
+    if (y !== lastY) { grid.style.setProperty('--mask-y', `${y}px`); lastY = y; }
+    if (top !== lastTop) { grid.style.setProperty('--fade-top', `${top}px`); lastTop = top; }
     requestAnimationFrame(updateMask);
   }
-  // capture: also catches scroll inside an inner container (scroll events don't bubble)
-  window.addEventListener('scroll', queue, { passive: true, capture: true });
-  window.addEventListener('resize', queue);
   updateMask();
 });
 
