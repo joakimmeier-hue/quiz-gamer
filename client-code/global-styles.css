@@ -291,8 +291,9 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   7%, 22% { transform: translateY(calc(2 * var(--twitch-dist))); }
 }
 
-/* --- 3. MENY-CONTAINERS --- */
+/* --- NAVBAR - ROWS DROPDOWN--- */
 .burger-rows-clip {
+  display: flex;
   position: absolute;
   z-index: 99998;
   pointer-events: none !important;
