@@ -239,13 +239,13 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 
 /* MASK Lobby Games: top fade only, pinned to the SCREEN while the page scrolls.
    The mask is one screen tall and is moved by JS (--mask-y) so it stays still on screen;
-   --fade-top = bottom edge of .lobby-header (set by JS), the fade runs 80px below it.
-   Tune: FADE length = the 80px. */
+   --fade-top = bottom edge of .lobby-header (set by JS), the fade runs 150px below it.
+   Tune: FADE length = the 150px (also in the skewed rule below, keep them equal). */
 .games-grid {
   --mask-y: 0px;
   --fade-top: 0px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 80px));
-  mask-image: linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 80px));
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 90px));
+  mask-image: linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 90px));
   -webkit-mask-size: 100% 100lvh;
   mask-size: 100% 100lvh;
   -webkit-mask-repeat: no-repeat;
@@ -254,15 +254,15 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   mask-position: 0 var(--mask-y);
 }
 
-/* Lobby. Skewed mask for the open navbar*/
-body .games-grid.is-skewed,
-.games-grid {
+/* Lobby. Skewed mask for the open navbar: ONLY while .games-grid has the class is-skewed
+   (no comma + ".games-grid" here: that would make it apply always) */
+body .games-grid.is-skewed {
   -webkit-mask-image:
-    linear-gradient(50deg, black 30%, transparent 67%),
-    linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 80px));
+    linear-gradient(50deg, black 20%, transparent 67%),
+    linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 90px));
   mask-image:
-    linear-gradient(50deg, black 30%, transparent 67%),
-    linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 80px));
+    linear-gradient(50deg, black 20%, transparent 67%),
+    linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 90px));
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
