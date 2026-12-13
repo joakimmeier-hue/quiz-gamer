@@ -1725,25 +1725,14 @@ function initAudio() {
  // ── INTRO & VISIBILITETS-LOGIK ──
     if (toggleBtn) {
         const isLobby = currentTopicId === 'lobby';
-        const introOverlay = document.querySelector('.intro-overlay-grp');
-        const isIntroActive = introOverlay && introOverlay.style.display !== 'none';
-        if (isLobby && isIntroActive) {
-            toggleBtn.classList.remove('is-visible');
-            
-            // Hitta welcome-containern och starta timern först NÄR man interagerar (klick eller Enter/Space)
-            const welcomeTarget = document.querySelector(".welcome-text-container");
-            if (welcomeTarget) {
-                welcomeTarget.addEventListener('click', () => {
-                    setTimeout(() => {
-                        toggleBtn.classList.add('is-visible');
-                    }, 6800);
-                });
-            } else {
-                // Fallback om välkomsttexten inte hittas
-                setTimeout(() => {
-                    toggleBtn.classList.add('is-visible');
-                }, 6800);
-            }
+        if (isLobby) {
+            // Lobby: visible at once WITHOUT its own fade. The Webflow interaction
+            // "menu items" (fade on the parent .menu-items) is the single source of
+            // truth for when it appears, also after skip intro and keyboard start.
+            toggleBtn.style.setProperty('transition', 'none', 'important'); // CSS transition is !important
+            toggleBtn.classList.add('is-visible');
+            void toggleBtn.offsetWidth;            // apply before restoring the transition
+            toggleBtn.style.removeProperty('transition');
         } else {
             // En fördröjning på 50ms så att webbläsaren hinner starta opacity-transitionen på undersidor!
             setTimeout(() => {
