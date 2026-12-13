@@ -241,7 +241,7 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
    The mask is one screen tall and is moved by JS (--mask-y) so it stays still on screen;
    --fade-top = bottom edge of .lobby-header (set by JS), the fade runs 80px below it.
    Tune: FADE length = the 80px. */
-.games-grid {
+/* .games-grid {
   --mask-y: 0px;
   --fade-top: 0px;
   -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-top), black calc(var(--fade-top) + 80px));
@@ -252,9 +252,9 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   mask-repeat: no-repeat;
   -webkit-mask-position: 0 var(--mask-y);
   mask-position: 0 var(--mask-y);
-}
+} */
 
-/* Lobby. Den nya masken som aktiveras när nav menu är öppen (is-skewed on .games-grid, or on the old .games-grid-clip wrapper) */
+/* Lobby. Skewed mask for the open navbar*/
 body .games-grid.is-skewed,
 body .games-grid-clip.is-skewed .games-grid {
   -webkit-mask-image:
