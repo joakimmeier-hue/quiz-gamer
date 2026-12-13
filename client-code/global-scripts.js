@@ -2753,7 +2753,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── LOBBY GRID MASK: keep the top fade still on screen while the page scrolls ──
 // The mask on .games-grid is one screen tall; we move it by the grid's offset so it
 // stays pinned to the viewport. Works with normal page scroll AND with an inner scroller.
-/* document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
   const grid = document.querySelector('.games-grid');
   if (!grid) return;
   const header = document.querySelector('.lobby-header');
@@ -2769,7 +2769,7 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(updateMask);
   }
   updateMask();
-}); */
+});
 
 // ─────────────────── GLOBAL CLICK DELAY prevents double-clicking and spamming buttons  ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
