@@ -236,6 +236,118 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 } 
 
 
+/*  ────────────── NAVBAR ────────────── */
+/* --- 1. GLOBALA VARIABLER (Twitch-inställningar) --- */
+:root {
+  --twitch-dist: 0.4vmax;
+}
+@media (max-width: 991px) {
+  :root {
+    --twitch-dist: 0.6vmax;
+  }
+}
+/* --- 2. HAMBURGARE & LINJER --- */
+.hamburger {
+  display: flex !important;
+  flex-direction: column !important;
+  /* BORTTAGET: width och height. Du styr nu hela storleken i Webflow! */
+  cursor: pointer;
+  background: transparent;
+  gap: 25% !important;
+  transition: gap 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 150ms ease-out !important;
+  position: relative !important;
+  z-index: 99999 !important;
+  pointer-events: auto !important; 
+}
+
+/* Hover-skala GÄLLER BARA när hamburgaren INTE är aktiv (stängd meny) */
+.hamburger:not(.is-active):hover { 
+  transform: scale(1.25) !important; 
+}
+
+.line-top, .line-middle, .line-bottom {
+  width: 100% !important; /* Linjerna fyller alltid containerns bredd */
+  /* BORTTAGET: height. Sätt tjockleken på linjerna (t.ex. 0.3vw eller 3px) direkt i Webflow! */
+  background-color: white !important;
+  pointer-events: none;
+}
+.hamburger.is-active { gap: 50% !important; }
+
+/* Twitch-animationer */
+.hamburger:not(.is-active) .line-top { animation: top-twitch 3s infinite; }
+.hamburger:not(.is-active) .line-middle { animation: middle-twitch 3s infinite; }
+.hamburger:not(.is-active) .line-bottom { animation: bottom-twitch 3s infinite; }
+
+@keyframes top-twitch { 
+  0%, 15%, 30%, 100% { transform: translateY(0); } 
+  7%, 22% { transform: translateY(calc(-2 * var(--twitch-dist))); }
+}
+@keyframes middle-twitch { 
+  0%, 15%, 30%, 100% { transform: rotate(0deg); } 
+  7%, 22% { transform: rotate(10deg); } 
+}
+@keyframes bottom-twitch { 
+  0%, 15%, 30%, 100% { transform: translateY(0); } 
+  7%, 22% { transform: translateY(calc(2 * var(--twitch-dist))); }
+}
+
+/* --- 3. MENY-CONTAINERS --- */
+.burger-rows-clip {
+  position: absolute;
+  z-index: 99998;
+  pointer-events: none !important;
+  visibility: hidden;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 0.5rem);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 0.5rem);
+  transition: visibility 0s 400ms, opacity 400ms ease-in;
+}
+.burger-rows-clip.is-open {
+  pointer-events: auto !important;
+  visibility: visible;
+  opacity: 1;
+  transition: visibility 0s 0s, opacity 0s 0s;
+}
+.burger-rows {
+  transform: translateY(-100%);
+  transition: transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+  will-change: transform;
+}
+.burger-rows.is-animating {
+  transform: translateY(0%);
+}
+.sound-toggle {
+  transition: opacity 200ms ease, visibility 200ms ease !important;
+  will-change: opacity;
+}
+.sound-toggle.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+/* --- 4. BAKGRUNDS-LÅS (Pointer Events) --- */
+body.menu-is-open {
+  overflow: hidden; /* Hindrar scroll */
+}
+/* Keep the scrollbar's space reserved while the menu locks scrolling, so the page
+   doesn't jump sideways. Only on pages that scroll (lobby), so other pages get no empty strip. */
+html:has(.games-grid) {
+  scrollbar-gutter: stable;
+}
+body.menu-is-open *:not(.burger-rows-clip):not(.burger-rows-clip *):not(.hamburger):not(.hamburger *) {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+body.menu-is-open .burger-rows-clip,
+body.menu-is-open .burger-rows-clip *,
+body.menu-is-open .hamburger,
+body.menu-is-open .hamburger * {
+  pointer-events: auto !important;
+}
+body.menu-is-open .burger-rows a, 
+body.menu-is-open .hamburger {
+  cursor: pointer !important;
+}
 
 /* MASK Lobby Games: top fade only, pinned to the SCREEN while the page scrolls.
    The mask is one screen tall and is moved by JS (--mask-y) so it stays still on screen;

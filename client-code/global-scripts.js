@@ -1766,6 +1766,75 @@ toggleBtn.addEventListener('click', (e) => {
   }
 }
 
+// ────────────── NAVBAR ──────────────
+document.addEventListener('DOMContentLoaded', function() {
+  const myHamb = document.querySelector('.hamburger');
+  const myMenu = document.querySelector('.burger-rows');
+  const myClip = document.querySelector('.burger-rows-clip');
+  const body = document.body; // 1. Skapa en referens till body
+  
+  if (!myHamb) return;
+
+  const toggleAll = (open) => {
+    const soundBtn = document.querySelector('.sound-toggle'); 
+    const gamesClip = document.querySelector('.games-grid'); // gets is-skewed (the skewed mask) 
+    
+    if (open) {
+      body.classList.add('menu-is-open'); // 2. Lägg till klassen när menyn öppnas
+      myHamb.classList.add('is-active');
+      if (myClip) myClip.classList.add('is-open');
+      if (soundBtn) soundBtn.classList.add('is-hidden'); 
+      if (gamesClip) gamesClip.classList.add('is-skewed'); 
+      
+      setTimeout(() => {
+        if (myMenu) myMenu.classList.add('is-animating');
+      }, 10);
+    } else {
+      body.classList.remove('menu-is-open'); // 3. Ta bort klassen när menyn stängs
+      if (myMenu) myMenu.classList.remove('is-animating');
+      myHamb.classList.remove('is-active');
+      if (soundBtn) soundBtn.classList.remove('is-hidden'); 
+      if (gamesClip) gamesClip.classList.remove('is-skewed'); 
+
+      setTimeout(() => {
+        if (!myHamb.classList.contains('is-active')) {
+          if (myClip) myClip.classList.remove('is-open');
+        }
+      }, 400);
+    }
+  };
+
+  myHamb.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpening = !myHamb.classList.contains('is-active');
+    toggleAll(isOpening);
+  });
+
+  document.addEventListener('click', function(e) {
+    const isOpen = myHamb.classList.contains('is-active');
+    
+    if (isOpen) {
+      const clickedHamb = myHamb.contains(e.target);
+      const clickedMenu = myMenu && myMenu.contains(e.target);
+
+      // NYTT: Kolla om man klickade på Inventory eller ett spel i menyn
+      const clickedInteractive = e.target.closest('#lobby-inventory-btn') || e.target.closest('.games-link-block');
+
+      if (!clickedHamb && !clickedMenu) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleAll(false);
+      } 
+      // NYTT: Stäng menyn omedelbart, men låt klicket gå vidare till Gatekeepern!
+      else if (clickedInteractive) {
+        toggleAll(false);
+      }
+    }
+  }, true); 
+});
+
+
 // SKIP INTRO LOBBY
 (function() {
   if (currentSlug !== 'lobby') return; // this whole thing is Lobby-only behavior
@@ -1915,7 +1984,7 @@ window.addEventListener('pageshow', () => {
   
 window.addEventListener('DOMContentLoaded', initAudio);
 // Skottsäker bfcache-fix för BACK/FORWARD-knapparna!
-// ── BACK BUTTON: Skip intro on return to lobby ────────────────────
+// ──────── BACK BUTTON: Skip intro on return to lobby ────────────────────
 window.addEventListener('pageshow', (event) => {
     // Läs sparat mute-läge (translated: read the saved mute state) so icon and sound match after back/forward
     let storedMute = false;
