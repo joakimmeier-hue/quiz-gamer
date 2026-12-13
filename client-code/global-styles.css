@@ -29,7 +29,6 @@
 .body-1,
 .wrapper-score,
 .about-wrapper,
-/* .games-grid-clip, */
 .intro-overlay-grp {
   overflow-x: hidden;
 }
@@ -42,14 +41,14 @@
 
 /* Hide or fix scrollbar for some classes */
 /* .clipping,
-.games-grid-clip,
+.games-grid,
 .mask-middle,
 .intro-overlay-grp {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 .clipping::-webkit-scrollbar,
-.games-grid-clip::-webkit-scrollbar,
+.games-grid::-webkit-scrollbar,
 .mask-middle::-webkit-scrollbar,
 .intro-overlay-grp::-webkit-scrollbar {
   display: none;

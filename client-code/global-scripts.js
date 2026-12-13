@@ -3133,7 +3133,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const input = document.querySelector('.invisible-input');
     const display = document.querySelector('.text-input');
     const box = document.querySelector('.input-box');
-    const overlay = document.querySelector('.input-overlay-gma');
+    const overlay = document.querySelector('.input-overlay-password');
     
     if (!input || !display) return;
 
