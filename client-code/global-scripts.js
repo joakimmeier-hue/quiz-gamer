@@ -1786,7 +1786,7 @@ toggleBtn.addEventListener('click', (e) => {
     });
   }
 function isLobbyRevealed() {
-  const g = document.querySelector('.games-grid-clip, .games-grid');
+  const g = document.querySelector('.games-grid');
   return !g || parseFloat(getComputedStyle(g).opacity) > 0.5;
 }
 function fireSkip() {
@@ -1799,7 +1799,7 @@ function fireSkip() {
   if (window.gsap) gsap.globalTimeline.seek(9999, false);
 }
 function forceReveal() {
-  if (window.gsap) gsap.set('.games-grid-clip, .games-grid', { opacity: 1, clearProps: 'transform' });
+  if (window.gsap) gsap.set('.games-grid', { opacity: 1, clearProps: 'transform' });
 }
 function lobbySkipFinished() {
   window.lobbySkipDone = true;
@@ -2753,7 +2753,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── LOBBY GRID MASK: keep the top fade still on screen while the page scrolls ──
 // The mask on .games-grid is one screen tall; we move it by the grid's offset so it
 // stays pinned to the viewport. Works with normal page scroll AND with an inner scroller.
-document.addEventListener('DOMContentLoaded', () => {
+/* document.addEventListener('DOMContentLoaded', () => {
   const grid = document.querySelector('.games-grid');
   if (!grid) return;
   const header = document.querySelector('.lobby-header');
@@ -2769,24 +2769,6 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(updateMask);
   }
   updateMask();
-});
-
-// ── CLIPPING MIN-WIDTH LOGIK ──────────────────────────────────────────
-/* document.addEventListener('DOMContentLoaded', () => {
-  const trigger = document.querySelector('.welcome-text-container');
-  const target = document.querySelector('.clipping');
-  if (!trigger || !target) return;
-  function applyMinWidth() {
-    if (window.innerWidth > 991) { target.style.setProperty('min-width', '38rem', 'important'); } 
-    else { target.style.removeProperty('min-width'); }
-  }
-  let hasClicked = false;
-  if (window.innerWidth > 991) {
-    trigger.addEventListener('click', () => {
-      setTimeout(() => { hasClicked = true; applyMinWidth(); }, 2400);
-    });
-  }
-  window.addEventListener('resize', () => { if (hasClicked) applyMinWidth(); });
 }); */
 
 // ─────────────────── GLOBAL CLICK DELAY prevents double-clicking and spamming buttons  ────────────────────────────────────────────────
