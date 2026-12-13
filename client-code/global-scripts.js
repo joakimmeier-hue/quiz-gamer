@@ -1797,7 +1797,7 @@ toggleBtn.addEventListener('click', (e) => {
     });
   }
 function isLobbyRevealed() {
-  const g = document.querySelector('.games-grid-clip');
+  const g = document.querySelector('.games-grid-clip, .games-grid');
   return !g || parseFloat(getComputedStyle(g).opacity) > 0.5;
 }
 function fireSkip() {
@@ -1810,7 +1810,7 @@ function fireSkip() {
   if (window.gsap) gsap.globalTimeline.seek(9999, false);
 }
 function forceReveal() {
-  if (window.gsap) gsap.set('.games-grid-clip', { opacity: 1, clearProps: 'transform' });
+  if (window.gsap) gsap.set('.games-grid-clip, .games-grid', { opacity: 1, clearProps: 'transform' });
 }
 function lobbySkipFinished() {
   window.lobbySkipDone = true;
@@ -2759,6 +2759,30 @@ document.addEventListener('DOMContentLoaded', () => {
   (scrollContainer || window).addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   update();
+});
+
+// ── LOBBY GRID MASK: keep the top fade still on screen while the page scrolls ──
+// The mask on .games-grid is one screen tall; we move it by the grid's offset so it
+// stays pinned to the viewport. Works with normal page scroll AND with an inner scroller.
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.querySelector('.games-grid');
+  if (!grid) return;
+  const header = document.querySelector('.lobby-header');
+  let queued = false;
+  function updateMask() {
+    queued = false;
+    grid.style.setProperty('--mask-y', `${-grid.getBoundingClientRect().top}px`);
+    if (header) grid.style.setProperty('--fade-top', `${Math.max(0, header.getBoundingClientRect().bottom)}px`);
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(updateMask);
+  }
+  // capture: also catches scroll inside an inner container (scroll events don't bubble)
+  window.addEventListener('scroll', queue, { passive: true, capture: true });
+  window.addEventListener('resize', queue);
+  updateMask();
 });
 
 // ── CLIPPING MIN-WIDTH LOGIK ──────────────────────────────────────────
