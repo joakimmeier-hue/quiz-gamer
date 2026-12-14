@@ -51,6 +51,12 @@ html.overlay-is-open {
   overflow: hidden;
   scrollbar-gutter: stable;
 }
+/* When html gets its own overflow, body's overflow-x:hidden no longer passes up to the window:
+   body becomes a scroll box itself, with a second (hidden-behind-the-overlay) scrollbar that
+   narrows the page, and the page jumps back when it goes. html already clips here, so body can be visible. */
+html.overlay-is-open .body-1 {
+  overflow: visible;
+}
 
 
 
