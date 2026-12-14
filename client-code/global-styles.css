@@ -506,7 +506,7 @@ body .games-grid.is-skewed {
 }
 
 /* Special for wtc, transiton and scale same time */
-.welcome-text-container {
+/* .welcome-text-container {
     transition: translate 0.86s cubic-bezier(0.25, 0.46, 0.45, 0.94),
                 scale 0.2s cubic-bezier(0.25, 1, 0.5, 1);
     will-change: translate, scale;
@@ -515,7 +515,7 @@ body .games-grid.is-skewed {
     translate: 0 -22%;
     scale: 1 !important;
     pointer-events: none;
-}
+} */
 
 /* Special hover/press scale on lb Ppic/avatar */
 .lb-avatar-hover-preview {

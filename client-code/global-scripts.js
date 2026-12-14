@@ -405,7 +405,7 @@ document.addEventListener('keydown', function(e) {
     document.querySelectorAll('.button-wrapper .button, .button-wrapper .button-link')
   ).find(el => el.offsetParent !== null
     && !el.closest('.global-info')
-    && !(e.key === 'Escape' && el.closest('.intro-overlay-grp, .welcome-text-container')));
+    && !(e.key === 'Escape' && el.closest('.intro-overlay-grp, .button.intro-lobby')));
 
   if (visibleWrapperBtn) {
     // Esc is not a valid user gesture, so on a fresh visit it must not start the page (and the music).
@@ -1859,7 +1859,7 @@ function isLobbyRevealed() {
   return !g || parseFloat(getComputedStyle(g).opacity) > 0.5;
 }
 function fireSkip() {
-  const trigger = document.querySelector('.welcome-text-container');
+  const trigger = document.querySelector('.button.intro-lobby');
   if (trigger) {
     window.isSfxLocked = true;      // sätt precis innan
     trigger.click();
@@ -2384,7 +2384,7 @@ document.addEventListener("keydown", function(e) {
   if (document.getElementById('back-overlay')) return; 
   
   if (e.key === "Enter" || e.key === " ") {
-    const welcomeTarget = document.querySelector(".welcome-text-container");
+    const welcomeTarget = document.querySelector(".button.intro-lobby");
     if (!welcomeTarget) return;
     // Only while the intro is still showing, and never while typing in a field
     const intro = document.querySelector('.intro-overlay-grp');
@@ -2951,15 +2951,17 @@ const HOVER_SCALE_CLASSES_SM = [
     /* 'welcome-text-container' */
     
 ];
-// Hantera klick på wtc för att trigga Y-rörelsen och nollställa hover
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.welcome-text-container').forEach(el => {
-        el.addEventListener('click', () => {
+// Click on the intro button (.button.intro-lobby) moves the welcome box up (Y) and clears hover
+/* document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.querySelector('.button.intro-lobby');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.welcome-text-container').forEach(el => {
             el.classList.add('is-clicked');
             el.classList.remove('is-hovered'); // Tar bort eventuell kvarliggande hover-skalning direkt
         });
     });
-});
+}); */
 
 // Klasser som ska ändra scale vid press (pointerdown -> pointerup)
 const PRESS_SCALE_CLASSES = [

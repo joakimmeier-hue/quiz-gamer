@@ -1270,7 +1270,7 @@ if (option && !isGameSide) {
     if (seen) { show(); return; }
 
     // No welcome intro on this page: don't leave the arrow hidden
-    const trigger = document.querySelector('.welcome-text-container');
+    const trigger = document.querySelector('.button.intro-lobby');
     if (!trigger) { show(); return; }
 
     // First visit: same click that starts the Webflow interaction, then wait ~7.4 s
