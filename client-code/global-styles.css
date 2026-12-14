@@ -43,7 +43,13 @@
 .overlay-scroll { 
   overflow-x: hidden; 
   overflow-y: auto; 
-  overscroll-behavior: contain; 
+  overscroll-behavior: contain;
+}
+/* While an .overlay-scroll is visible (set by JS in global-scripts): lock the page behind it.
+   scrollbar-gutter keeps the page scrollbar's space, so nothing jumps sideways. */
+html.overlay-is-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 

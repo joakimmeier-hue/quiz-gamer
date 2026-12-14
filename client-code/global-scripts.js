@@ -2840,6 +2840,38 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMask();
 });
 
+// ── OVERLAY SCROLL LOCK: one scrollbar at a time ──
+// While any .overlay-scroll is visible, the page behind stops scrolling (html.overlay-is-open),
+// so only the overlay's own scrollbar shows. The CSS keeps the page scrollbar's space reserved,
+// so nothing jumps sideways. Only locks when the page actually scrolls; otherwise
+// the reserved space would show up as a new empty strip.
+document.addEventListener('DOMContentLoaded', () => {
+  const overlays = [...document.querySelectorAll('.overlay-scroll')];
+  if (!overlays.length) return;
+  const root = document.documentElement;
+  const isShown = (el) => {
+    if (!el.getClientRects().length) return false; // display:none on it or a parent
+    const s = getComputedStyle(el);
+    return s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05;
+  };
+  let queued = false;
+  function check() {
+    queued = false;
+    const open = overlays.some(isShown);
+    if (open === root.classList.contains('overlay-is-open')) return;
+    if (open && root.scrollHeight <= root.clientHeight) return; // page doesn't scroll: nothing to lock
+    root.classList.toggle('overlay-is-open', open);
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  // Webflow IX opens/closes overlays by writing style/class on the overlay or its parent
+  const mo = new MutationObserver(queue);
+  overlays.forEach(el => {
+    mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+    if (el.parentElement) mo.observe(el.parentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+  });
+  check();
+});
+
 // ─────────────────── GLOBAL CLICK DELAY prevents double-clicking and spamming buttons  ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   let locked = false;
