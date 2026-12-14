@@ -2912,12 +2912,12 @@ const HOVER_SCALE_CLASSES = [
 // ---- Small hover scale ---
 const HOVER_SCALE_CLASSES_SM = [
     'login-modal-btn',
-    'wtc-wrapper'
+    /* 'welcome-text-container' */
     
 ];
-// Hantera klick på wtc-wrapper för att trigga Y-rörelsen och nollställa hover
+// Hantera klick på wtc för att trigga Y-rörelsen och nollställa hover
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.wtc-wrapper').forEach(el => {
+    document.querySelectorAll('.welcome-text-container').forEach(el => {
         el.addEventListener('click', () => {
             el.classList.add('is-clicked');
             el.classList.remove('is-hovered'); // Tar bort eventuell kvarliggande hover-skalning direkt
