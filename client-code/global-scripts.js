@@ -2856,12 +2856,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // transition, whose computed opacity is still ~0 on the first frame and then never mutates again)
     const op = el.style.opacity !== '' ? parseFloat(el.style.opacity) : parseFloat(s.opacity);
     if (s.visibility === 'hidden' || op <= 0.05) return false;
-    // Must actually COVER the screen (at least half of it). On game pages the inventory is a
-    // side panel that is always display:flex. That one must not lock the page.
-    const r = el.getBoundingClientRect();
-    const w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0));
-    const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-    return w * h >= innerWidth * innerHeight * 0.5;
+    // Must actually BLOCK the middle of the screen: the overlay (or something in it) has to be
+    // hit at the screen center. On game pages the inventory is always display:flex, but it lets
+    // clicks through to the page (pointer-events none / slid aside), so it never locks the page.
+    const hits = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
+    return hits.some(h => el.contains(h));
   };
   let queued = false;
   function check() {
