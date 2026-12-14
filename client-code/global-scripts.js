@@ -2852,7 +2852,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const isShown = (el) => {
     if (!el.getClientRects().length) return false; // display:none on it or a parent
     const s = getComputedStyle(el);
-    return s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05;
+    // Inline opacity first = where a CSS transition is HEADING (inventory fades with a CSS
+    // transition, whose computed opacity is still ~0 on the first frame and then never mutates again)
+    const op = el.style.opacity !== '' ? parseFloat(el.style.opacity) : parseFloat(s.opacity);
+    return s.visibility !== 'hidden' && op > 0.05;
   };
   let queued = false;
   function check() {
@@ -2868,6 +2871,7 @@ document.addEventListener('DOMContentLoaded', () => {
   overlays.forEach(el => {
     mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
     if (el.parentElement) mo.observe(el.parentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+    el.addEventListener('transitionend', queue); // backup: re-check when a CSS fade finishes
   });
   check();
 });
