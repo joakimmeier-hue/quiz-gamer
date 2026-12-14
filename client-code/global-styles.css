@@ -39,6 +39,15 @@
   transition: none !important;
 }
 
+/* Combo Class to stop overflow */
+.overlay-scroll { 
+  overflow-x: hidden; 
+  overflow-y: auto; 
+  overscroll-behavior: contain; 
+}
+
+
+
 /* Hide or fix scrollbar for some classes */
 /* .clipping,
 .games-grid,
