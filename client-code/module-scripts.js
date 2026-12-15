@@ -1276,7 +1276,7 @@ if (option && !isGameSide) {
     // First visit: same click that starts the Webflow interaction, then wait ~7.4 s
     trigger.addEventListener('click', () => {
       try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
-      setTimeout(show, 7400);
+      setTimeout(show, 4790);
     }, { once: true });
   };
 
