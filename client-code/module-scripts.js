@@ -1269,15 +1269,29 @@ if (option && !isGameSide) {
     try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
     if (seen) { show(); return; }
 
-    // No welcome intro on this page: don't leave the arrow hidden
-    const trigger = document.querySelector('.button.intro-lobby');
-    if (!trigger) { show(); return; }
+    // Returning from a game (skip intro): the lobby appears at once, so the arrow does too.
+    // (skipIntro is still set here: the skip removes it only at page load.)
+    let skipping = false;
+    try { skipping = sessionStorage.getItem('skipIntro') === 'true'; } catch (e) {}
+    if (skipping) { show(); return; }
+    document.addEventListener('lobbySkipDone', show, { once: true }); // backup: any skip that finishes
 
-    // First visit: same click that starts the Webflow interaction, then wait ~7.4 s
-    trigger.addEventListener('click', () => {
+    // No welcome intro on this page: don't leave the arrow hidden
+    if (!document.querySelector('.button.intro-lobby')) { show(); return; }
+
+    // First visit: same click that starts the Webflow interaction, then wait for the intro.
+    // Listened on WINDOW in capture phase, so it runs before any other click handler
+    // (e.g. the global click delay) can stop the click on its way to the button.
+    let started = false;
+    const onStart = (e) => {
+      if (started || !e.target.closest || !e.target.closest('.button.intro-lobby')) return;
+      started = true;
+      window.removeEventListener('click', onStart, true);
       try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
+      if (window.lobbySkipDone) { show(); return; }  // a script click from the skip: no wait
       setTimeout(show, 4790);
-    }, { once: true });
+    };
+    window.addEventListener('click', onStart, true);
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
