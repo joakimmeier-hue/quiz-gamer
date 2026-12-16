@@ -12,8 +12,6 @@
   --dark-grey: #181717;
 }
 
-
-
 /* ————————— UNIVERSAL ANTI-FOUC CLASS ———————— */
 .fouc-reveal {
   visibility: hidden;
