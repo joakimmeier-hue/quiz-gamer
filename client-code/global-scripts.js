@@ -1338,31 +1338,31 @@ const TOPICS = {
         fadeColor: '#000000'
     },
     spring: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
         volume: 0.6, 
         startTime: 0,
         fadeColor: '#000000'
     },
     summer: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
         volume: 0.6, 
         startTime: 0,
         fadeColor: '#000000'
     },
     autumn: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
         volume: 0.6, 
         startTime: 0,
         fadeColor: '#000000'
     },            
     winter: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
         volume: 0.6, 
         startTime: 0,
         fadeColor: '#ffffff'
     },
     gma: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a184d4a7db7a603d72f42db_gma-music.mp3',
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
         volume: 0.6, 
         startTime: 0,
         fadeColor: '#ffffff'
@@ -1394,7 +1394,7 @@ const TOPICS = {
     lobby: { 
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/69b08a22396c27a611026d0c_The%20end%20of%20tyreen%20remix.mp3',
         volume: 0.6, 
-        startTime: 19.64,
+        startTime: 18.75,
         fadeColor: '#000000'
     },
     terms: { 
@@ -1703,8 +1703,8 @@ function initAudio() {
     }
     // TIDSHANTERING VID VANLIG PAGE LOAD (Från början)
     if (currentTopicId === 'lobby' || currentTopicId === 'uc') {
-        // Första gången sidan laddas -> Kör vanliga startTime (19.64s)
-        seekWhenReady(currentConfig.startTime || 19.64);
+        // First load: start at this page's startTime from TOPICS (0 if missing)
+        seekWhenReady(currentConfig.startTime || 0);
     } else {
         const isInternalNavigation = savedTime && (!fromTopic || fromTopic === currentTopicId);
         if (isInternalNavigation) {
@@ -2002,9 +2002,10 @@ window.addEventListener('pageshow', (event) => {
         return; // Skip audio timing logic below
     }
     
-    // Hantera tider när man navigerar runt (länk eller backa) — ONLY for non-lobby or when NOT skipping
+    // Lobby (and uc) song: where to start playing. startTime is set per page in TOPICS.
+    // Coming back from inside the site starts 8s further in, so it doesn't replay the same bit.
     if (currentTopicId === 'lobby' || currentTopicId === 'uc') {
-        const baseStart = currentConfig.startTime || 19.64;
+        const baseStart = currentConfig.startTime || 0;
 
         // Extra skip only when returning from inside the site, never on a fresh visit
         const isInternalReturn =
