@@ -1683,7 +1683,7 @@ document.addEventListener('click', (e) => {
 
 // ── HUVUDFUNKTION FÖR LJUD-INITIALISERING ──────────────────────
 function initAudio() {
-    const enterBtn  = document.getElementById('enter-btn-lobby');
+    const enterBtn  = document.querySelector('.button.intro-lobby'); // lobby intro button: its click starts the music
     const startBtnTopic = document.getElementById('start-btn-' + currentTopicId) || document.getElementById('start-btn-gma');
     const toggleBtn = document.getElementById('toggle-audio-lobby');
     
@@ -2362,9 +2362,12 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// ── KEYBOARD LISTENER FÖR INTRO (ENTER/SPACE) ─────────────────────────
+// ── KEYBOARD START FOR THE LOBBY INTRO (ENTER / SPACE) ─────────────────────────
+// The only key path into the intro: Enter and Space both click .button.intro-lobby, exactly like a
+// mouse click (that click starts the Webflow interaction and, via initAudio, the music).
+// On WINDOW in capture phase, so it runs before the general Enter/Esc button handler.
 let triggered = false;
-document.addEventListener("keydown", function(e) {
+window.addEventListener("keydown", function(e) {
   if (triggered) return;
   if (getVisibleCreateProfileModal()) return;
   
@@ -2393,12 +2396,13 @@ document.addEventListener("keydown", function(e) {
     if (window.lobbySkipDone) return;
     if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
     
+    if (e.repeat) return;
     triggered = true;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e.preventDefault();            // Space would otherwise scroll the page
+    e.stopImmediatePropagation();  // nothing else handles this key press
     welcomeTarget.click();
   }
-});
+}, true);
 
 // ───────── FOCUS OVERLAYS ON LOBBY ─────────
 (function() {
