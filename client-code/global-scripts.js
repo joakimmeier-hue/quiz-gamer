@@ -1715,7 +1715,12 @@ function initAudio() {
     }
     // Lobby intro button starts the music. (Topic pages start it on page show instead, see the pageshow handler.)
     if (enterBtn && !isTopicPage) {
+        // click = keys and script clicks; pointerup = mouse/touch release on the button. A real press
+        // doesn't always end in a 'click' on the button (if the press effect or the intro changes what is
+        // under the pointer, the click lands on a parent instead), but the select SFX already uses pointerup.
+        // startMusic ignores a second call while the music is already playing.
         enterBtn.addEventListener('click', () => window.startMusic(false));
+        enterBtn.addEventListener('pointerup', (e) => { if (e.button === 0) window.startMusic(false); });
     }
 
  // ── INTRO & VISIBILITETS-LOGIK ──
