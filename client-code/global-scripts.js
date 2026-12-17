@@ -3251,7 +3251,7 @@ document.addEventListener("DOMContentLoaded", function() {
     if (overlay) {
         overlay.addEventListener('pointerup', (e) => {
             if (!e.target.closest('.input-box')) {
-                if (typeof playSFX === 'function') playSFX('back', 0.95);
+                /* if (typeof playSFX === 'function') playSFX('back', 0.95); */
                 forceCloseAndClear();
             }
         });
@@ -3263,7 +3263,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const style = window.getComputedStyle(overlay);
             const isOpen = style.display !== 'none' && parseFloat(style.opacity) > 0.1;
             if (!isOpen) return;
-            if (typeof playSFX === 'function') playSFX('back', 0.95);
+            /* if (typeof playSFX === 'function') playSFX('back', 0.95); */
             forceCloseAndClear();
         }
     });
