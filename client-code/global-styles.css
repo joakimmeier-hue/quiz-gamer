@@ -285,7 +285,7 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 
 .line-top, .line-middle, .line-bottom {
   width: 100% !important; /* Linjerna fyller alltid containerns bredd */
-  /* BORTTAGET: height. Sätt tjockleken på linjerna (t.ex. 0.3vw eller 3px) direkt i Webflow! */
+  /* BORTTAGET: height. Sätt tjockleken på linjerna (t.ex. 0.15rem) direkt i Webflow! */
   background-color: white !important;
   pointer-events: none;
 }
