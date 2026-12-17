@@ -1334,7 +1334,7 @@ const TOPICS = {
     lobby: { 
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/69b08a22396c27a611026d0c_The%20end%20of%20tyreen%20remix.mp3',
         volume: 0.6, 
-        startTime: 18.85,
+        startTime: 18.75,
         fadeColor: '#000000'
     },  
     'quiz-game': {
