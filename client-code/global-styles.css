@@ -257,13 +257,12 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 
 /*  ────────────── NAVBAR ────────────── */
 /* --- 1. GLOBALA VARIABLER (Twitch-inställningar) --- */
+/* All hamburger distances in rem, like the hamburger's own 2.3rem size, so they scale together on zoom.
+   (vmax / % followed the window or the box height instead, and drifted out of proportion.) */
 :root {
-  --twitch-dist: 0.4vmax;
-}
-@media (max-width: 991px) {
-  :root {
-    --twitch-dist: 0.6vmax;
-  }
+  --twitch-dist: 0.3rem;      /* how far top/bottom line jump while idle */
+  --burger-gap: 0.45rem;      /* space between the lines, closed */
+  --burger-gap-open: 0.9rem;  /* space between the lines, open */
 }
 /* --- 2. HAMBURGARE & LINJER --- */
 .hamburger {
@@ -272,7 +271,7 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   /* BORTTAGET: width och height. Du styr nu hela storleken i Webflow! */
   cursor: pointer;
   background: transparent;
-  gap: 25% !important;
+  gap: var(--burger-gap) !important;
   transition: gap 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 150ms ease-out !important;
   position: relative !important;
   z-index: 99999 !important;
@@ -290,7 +289,7 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   background-color: white !important;
   pointer-events: none;
 }
-.hamburger.is-active { gap: 50% !important; }
+.hamburger.is-active { gap: var(--burger-gap-open) !important; }
 
 /* Twitch-animationer */
 .hamburger:not(.is-active) .line-top { animation: top-twitch 3s infinite; }
