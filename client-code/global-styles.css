@@ -261,8 +261,8 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
    (vmax / % followed the window or the box height instead, and drifted out of proportion.) */
 :root {
   --twitch-dist: 0.3rem;      /* how far top/bottom line jump while idle */
-  --burger-gap: 0.45rem;      /* space between the lines, closed */
-  --burger-gap-open: 0.9rem;  /* space between the lines, open */
+  --burger-gap: 0.6rem;      /* space between the lines, closed */
+  --burger-gap-open: 1rem;  /* space between the lines, open */
 }
 /* --- 2. HAMBURGARE & LINJER --- */
 .hamburger {
