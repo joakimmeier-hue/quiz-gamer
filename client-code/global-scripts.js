@@ -1683,7 +1683,6 @@ document.addEventListener('click', (e) => {
 
 // ── HUVUDFUNKTION FÖR LJUD-INITIALISERING ──────────────────────
 function initAudio() {
-    const enterBtn  = document.querySelector('.button.intro-lobby'); // lobby intro button: its click starts the music
     const toggleBtn = document.getElementById('toggle-audio-lobby');
     
     const fromTopic = sessionStorage.getItem('fromTopic');
@@ -1714,13 +1713,18 @@ function initAudio() {
         }
     }
     // Lobby intro button starts the music. (Topic pages start it on page show instead, see the pageshow handler.)
-    if (enterBtn && !isTopicPage) {
-        // click = keys and script clicks; pointerup = mouse/touch release on the button. A real press
-        // doesn't always end in a 'click' on the button (if the press effect or the intro changes what is
-        // under the pointer, the click lands on a parent instead), but the select SFX already uses pointerup.
+    if (!isTopicPage) {
+        // Lobby intro button starts the music. Listened on WINDOW, not on one element: the button
+        // component holds several buttons (hidden variants), so there can be more than one
+        // .button.intro-lobby, and this catches a press on any of them.
+        // click = keys and script clicks; pointerup = mouse/touch release (same moment as the select SFX).
         // startMusic ignores a second call while the music is already playing.
-        enterBtn.addEventListener('click', () => window.startMusic(false));
-        enterBtn.addEventListener('pointerup', (e) => { if (e.button === 0) window.startMusic(false); });
+        const onIntroPress = (e) => {
+            if (e.type === 'pointerup' && e.button !== 0) return;
+            if (e.target.closest && e.target.closest('.button.intro-lobby')) window.startMusic(false);
+        };
+        window.addEventListener('click', onIntroPress, true);
+        window.addEventListener('pointerup', onIntroPress, true);
     }
 
  // ── INTRO & VISIBILITETS-LOGIK ──
