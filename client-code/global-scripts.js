@@ -1684,7 +1684,6 @@ document.addEventListener('click', (e) => {
 // ── HUVUDFUNKTION FÖR LJUD-INITIALISERING ──────────────────────
 function initAudio() {
     const enterBtn  = document.querySelector('.button.intro-lobby'); // lobby intro button: its click starts the music
-    const startBtnTopic = document.getElementById('start-btn-' + currentTopicId) || document.getElementById('start-btn-gma');
     const toggleBtn = document.getElementById('toggle-audio-lobby');
     
     const fromTopic = sessionStorage.getItem('fromTopic');
@@ -1714,10 +1713,7 @@ function initAudio() {
             audio.currentTime = currentConfig.startTime || 0;
         }
     }
-    // Startknappar
-    if (isTopicPage && startBtnTopic) {
-        startBtnTopic.addEventListener('click', () => window.startMusic(false));
-    }
+    // Lobby intro button starts the music. (Topic pages start it on page show instead, see the pageshow handler.)
     if (enterBtn && !isTopicPage) {
         enterBtn.addEventListener('click', () => window.startMusic(false));
     }
