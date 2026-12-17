@@ -1331,6 +1331,12 @@ window.addEventListener('wheel', function(e) {
 
 // ── KATEGORI / ÄMNES-SYSTEM FÖR MUSIK & FÄRGER ────────────────────────
 const TOPICS = {
+    lobby: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/69b08a22396c27a611026d0c_The%20end%20of%20tyreen%20remix.mp3',
+        volume: 0.6, 
+        startTime: 18.8,
+        fadeColor: '#000000'
+    },  
     'quiz-game': {
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a9ca192f2ca5d16042302f8_SunoAI-chrome-lotus-run.mp3', 
         volume: 0.6,
@@ -1361,12 +1367,6 @@ const TOPICS = {
         startTime: 0,
         fadeColor: '#ffffff'
     },
-    gma: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
-        volume: 0.6, 
-        startTime: 0,
-        fadeColor: '#ffffff'
-    },
     science: {
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a9ca192f2ca5d16042302f8_SunoAI-chrome-lotus-run.mp3', 
         volume: 0.6,
@@ -1385,16 +1385,16 @@ const TOPICS = {
         startTime: 0,
         fadeColor: '#000000'
     },
+    gma: { 
+        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b244b6a320bc40dfd520168_winter-music.mp3',
+        volume: 0.6, 
+        startTime: 0,
+        fadeColor: '#ffffff'
+    },    
     uc: { 
         url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/69b08a22396c27a611026d0c_The%20end%20of%20tyreen%20remix.mp3',
         volume: 0.6, 
         startTime: 19.64,
-        fadeColor: '#000000'
-    },
-    lobby: { 
-        url: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/69b08a22396c27a611026d0c_The%20end%20of%20tyreen%20remix.mp3',
-        volume: 0.6, 
-        startTime: 18.75,
         fadeColor: '#000000'
     },
     terms: { 
