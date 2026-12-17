@@ -399,7 +399,7 @@ body .games-grid.is-skewed {
 }
 
 /* ── Lobby Audio toggle ─── */
-#toggle-audio-lobby {
+#audio-toggle {
   position: relative; 
   display: flex !important;
   justify-content: center;
@@ -413,17 +413,17 @@ body .games-grid.is-skewed {
   pointer-events: none !important;
 }
 
-#toggle-audio-lobby.is-visible {
+#audio-toggle.is-visible {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
 
 /* ── Lobby Audio HOVER (Nu använder vi 'scale' egenskapen, inte transform) ── */
-#toggle-audio-lobby:hover {
+#audio-toggle:hover {
   scale: 1.2;
 }
 
-#toggle-audio-lobby.is-clicked {
+#audio-toggle.is-clicked {
   /* Här kör vi animationen. Den kommer att "stretchas" utöver din hover-skala */
   animation: clickStretch 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
@@ -452,7 +452,7 @@ body .games-grid.is-skewed {
   transform-origin: center center;
 }
 /* ── Lobby Audio LOGIK ── */
-#toggle-audio-lobby:not(.is-muted) .sound-icon-on {
+#audio-toggle:not(.is-muted) .sound-icon-on {
   opacity: 1 !important;
   pointer-events: auto;
   /* Här kör vi två oberoende animationer. De krockar inte med något annat! */
@@ -461,9 +461,9 @@ body .games-grid.is-skewed {
     iconSwing 4s ease-in-out infinite;
 }
 
-#toggle-audio-lobby.is-muted .sound-icon-on { opacity: 0 !important; pointer-events: none; animation: none; }
-#toggle-audio-lobby.is-muted .sound-icon-off { opacity: 1 !important; pointer-events: auto; }
-#toggle-audio-lobby:not(.is-muted) .sound-icon-off { opacity: 0 !important; pointer-events: none; }
+#audio-toggle.is-muted .sound-icon-on { opacity: 0 !important; pointer-events: none; animation: none; }
+#audio-toggle.is-muted .sound-icon-off { opacity: 1 !important; pointer-events: auto; }
+#audio-toggle:not(.is-muted) .sound-icon-off { opacity: 0 !important; pointer-events: none; }
 
   /* ── Lobby Audio toggle noise effect (Gör dem osynliga och absolut positionerade) ── */
 .noise-big, 
@@ -479,10 +479,10 @@ body .games-grid.is-skewed {
   50% { opacity: 1; }
   100% { opacity: 0; }
 }
-#toggle-audio-lobby.is-animating .noise-big { 
+#audio-toggle.is-animating .noise-big { 
   animation: noiseFlash 0.2s ease-in-out 0.1s forwards; 
 }
-#toggle-audio-lobby.is-animating .noise-small { 
+#audio-toggle.is-animating .noise-small { 
   animation: noiseFlash 0.2s ease-in-out 0.3s forwards; 
 }
 

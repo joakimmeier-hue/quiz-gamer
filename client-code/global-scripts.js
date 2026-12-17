@@ -1440,7 +1440,7 @@ let isMuted = false;
 // ── FADE LOGIK ────────────────────────────────────────────────────────
 window.forceAudioUnmute = function() {
     if (isMuted) {
-        const toggleBtn = document.getElementById('toggle-audio-lobby');
+        const toggleBtn = document.getElementById('audio-toggle');
         if (toggleBtn) toggleBtn.click(); 
     }
 };
@@ -1516,7 +1516,7 @@ function applyMuteState(muted, save = true, sfxDelayMs = 0) {
     if (muted && sfxDelayMs > 0) muteTimer = setTimeout(setSfx, sfxDelayMs);
     else setSfx();
     if (save) { try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {} }
-    const toggleBtn = document.getElementById('toggle-audio-lobby');
+    const toggleBtn = document.getElementById('audio-toggle');
     if (toggleBtn) toggleBtn.classList.toggle('is-muted', muted);
 }
 
@@ -1683,7 +1683,7 @@ document.addEventListener('click', (e) => {
 
 // ── HUVUDFUNKTION FÖR LJUD-INITIALISERING ──────────────────────
 function initAudio() {
-    const toggleBtn = document.getElementById('toggle-audio-lobby');
+    const toggleBtn = document.getElementById('audio-toggle');
     
     const fromTopic = sessionStorage.getItem('fromTopic');
     sessionStorage.removeItem('fromTopic');
