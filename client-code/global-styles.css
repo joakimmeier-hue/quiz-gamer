@@ -56,23 +56,6 @@ html.overlay-is-open .body-1 {
   overflow: visible;
 }
 
-
-
-/* Hide or fix scrollbar for some classes */
-/* .clipping,
-.games-grid,
-.mask-middle,
-.intro-overlay-grp {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.clipping::-webkit-scrollbar,
-.games-grid::-webkit-scrollbar,
-.mask-middle::-webkit-scrollbar,
-.intro-overlay-grp::-webkit-scrollbar {
-  display: none;
-} */
-
 /* Tvingar bort de blå linjerna på sidorna i Webflow-formulär */
   .w-input:focus, 
   .w-input[data-name]:focus,

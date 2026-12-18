@@ -2881,10 +2881,12 @@ document.addEventListener('DOMContentLoaded', () => {
     root.classList.toggle('overlay-is-open', open);
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
-  // Webflow IX opens/closes overlays by writing style/class on the overlay or its parent
+  // Webflow IX opens/closes overlays by writing style/class on the overlay, its parent, OR inside it:
+  // on game pages the inventory overlay stays displayed and only .inventory-slider slides, so the
+  // children are watched too (subtree). check() runs at most once per frame, so this stays cheap.
   const mo = new MutationObserver(queue);
   overlays.forEach(el => {
-    mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+    mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
     if (el.parentElement) mo.observe(el.parentElement, { attributes: true, attributeFilter: ['style', 'class'] });
     el.addEventListener('transitionend', queue); // backup: re-check when a CSS fade finishes
   });
