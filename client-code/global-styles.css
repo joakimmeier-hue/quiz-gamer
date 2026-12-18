@@ -693,6 +693,15 @@ a.button-link:hover {
 }
 
 /* --------- MASK-TOP-CLONE ------------- */
+/* Start pages: no visible scrollbar on the scroll area (the bouncing arrow shows there is more).
+   It still scrolls with wheel, touch and keys. A visible scrollbar here would also narrow
+   .mask-middle, so the real content would sit ~8px left of its clone in .mask-top. */
+.mask-middle {
+  scrollbar-width: none;            /* Firefox, new Chrome/Edge */
+}
+.mask-middle::-webkit-scrollbar {
+  display: none;                    /* older Chrome/Edge, Safari */
+}
 /* Mask Top - Disable pointer events and CSS transition delays */
 .mask-top,
 .mask-top * {
