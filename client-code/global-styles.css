@@ -335,11 +335,11 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 .burger-rows.is-animating {
   transform: translateY(0%);
 }
-.sound-toggle {
+.audio-toggle {
   transition: opacity 200ms ease, visibility 200ms ease !important;
   will-change: opacity;
 }
-.sound-toggle.is-hidden {
+.audio-toggle.is-hidden {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden;

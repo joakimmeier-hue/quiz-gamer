@@ -1781,7 +1781,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (!myHamb) return;
 
   const toggleAll = (open) => {
-    const soundBtn = document.querySelector('.sound-toggle'); 
+    const soundBtn = document.querySelector('.audio-toggle'); 
     const gamesClip = document.querySelector('.games-grid'); // gets is-skewed (the skewed mask) 
     
     if (open) {
