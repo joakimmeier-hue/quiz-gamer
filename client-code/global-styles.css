@@ -653,6 +653,18 @@ a.button-link:hover {
     object-position: -99999px -99999px !important;
   }
 
+/* LOTTIE FULLSCREEN FIX. Always COVER the screen (like background-size: cover).
+   The box is kept 2:1 (same as the Lottie) and at least as big as the screen in both directions,
+   then centered. A Lottie inside a box with its own ratio fills it exactly, so no black bars. */
+.snowfall {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 200lvh);   /* wide enough: screen width, or 2x screen height on tall screens */
+  height: max(100lvh, 50vw);   /* tall enough: screen height, or half the width on wide screens */
+  transform: translate(-50%, -50%);
+}
+
 /*  ARROW SCROLL ANCHOR */
 .arrow-anchor-wrapper {
   opacity: 0;
