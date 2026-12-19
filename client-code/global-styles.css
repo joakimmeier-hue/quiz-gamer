@@ -10,6 +10,7 @@
   --grey-stroke: #8d8d8d;
   --grey: #464443;
   --dark-grey: #181717;
+  --light-mode: #826c7a; /* if changed: recalc audio icon filter */
 }
 
 /* ————————— UNIVERSAL ANTI-FOUC CLASS ———————— */
@@ -239,8 +240,8 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 
 /*  ─────────────────── BANNER COLOR CHANGE ─────────────────── */
 [data-wf--logo--variant="light-mode"] .logo svg path {
-  fill: #826c7a;
-  stroke: #826c7a;
+  fill: var(--light-mode);
+  stroke: var(--light-mode);
   stroke-width: 3;
   stroke-linejoin: miter;
   stroke-miterlimit: 7;
@@ -249,8 +250,8 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 /* audio icons are <img>, so recolor with a filter (white → #826c7a) */
 [data-wf--audio-toggle--variant="light-mode"] img {
   filter: brightness(0) saturate(100%) invert(49%) sepia(7%) saturate(893%) hue-rotate(269deg) brightness(88%) contrast(82%)
-  drop-shadow(0.2px 0 0 #826c7a) drop-shadow(-0.2px 0 0 #826c7a)
-  drop-shadow(0 0.2px 0 #826c7a) drop-shadow(0 -0.2px 0 #826c7a);
+  drop-shadow(0.2px 0 0 var(--light-mode)) drop-shadow(-0.2px 0 0 var(--light-mode))
+  drop-shadow(0 0.2px 0 var(--light-mode)) drop-shadow(0 -0.2px 0 var(--light-mode));
 }
 
 /*  ────────────── NAVBAR ────────────── */
