@@ -2949,7 +2949,7 @@ const HOVER_SCALE_CLASSES = [
     'gamelevel-btn',
     'games-link-block',
     'inv-arrow-lobby',
-    'inventory-btn-wrapper',
+    'i-btn-arrow',
     'link-score',
     'link-to-lobby',
     'logout-btn',
@@ -3003,7 +3003,7 @@ const PRESS_SCALE_CLASSES = [
     'gamelevel-btn',
     'games-link-block',
     'inv-arrow-lobby',
-    'inventory-btn-wrapper',
+    'i-btn-arrow',
     'link-score',
     'link-to-lobby',
     'login-modal-btn',
@@ -3479,3 +3479,29 @@ document.addEventListener("DOMContentLoaded", function() {
   // Starta motorn!
   requestAnimationFrame(renderLoop);
 });
+
+// ── WAKE STUCK LOTTIE ──────────────────────────────────────────
+// After a sleeping/frozen tab comes back, a looping Lottie (looped by a Webflow interaction,
+// so its own Loop setting is off) can stay frozen mid-animation.
+// On return: if it hasn't moved within 400ms, restart it and let it loop by itself.
+// If the interaction wakes up later it simply takes over again.
+// Only list Lotties that should ALWAYS be moving (not ones stopped on a frame on purpose).
+(function () {
+  const WAKE_SELECTOR = '.logo';   // add more looping Lotties here, e.g. '.logo, .intro-icon'
+  function wakeLottie() {
+    if (document.hidden) return;
+    const lot = window.Webflow?.require?.('lottie')?.lottie;
+    const anims = (lot?.getRegisteredAnimations?.() || [])
+      .filter(a => a.wrapper?.closest?.(WAKE_SELECTOR));
+    anims.forEach((a) => {
+      const before = a.currentFrame;
+      setTimeout(() => {
+        if (a.currentFrame !== before) return;   // it's moving: leave it alone
+        a.loop = true;
+        a.goToAndPlay(0, true);
+      }, 400);
+    });
+  }
+  document.addEventListener('visibilitychange', wakeLottie);
+  document.addEventListener('resume', wakeLottie);   // tab un-frozen (Chrome/Edge sleeping tabs)
+})();
