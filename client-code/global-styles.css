@@ -242,9 +242,9 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 [data-wf--logo--variant="light-mode"] svg path {
   fill: var(--light-mode);
   stroke: var(--light-mode);
-/*   stroke-width: 3;
+  stroke-width: 4;
   stroke-linejoin: miter;
-  stroke-miterlimit: 7; */
+  stroke-miterlimit: 7;
 }
   
 /* audio icons are <img>, so recolor with a filter (white → #826c7a) */
