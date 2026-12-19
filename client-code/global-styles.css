@@ -239,7 +239,7 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 } 
 
 /*  ─────────────────── BANNER COLOR CHANGE ─────────────────── */
-[data-wf--logo--variant="light-mode"] .logo svg path {
+[data-wf--logo--variant="light-mode"] svg path {
   fill: var(--light-mode);
   stroke: var(--light-mode);
   stroke-width: 3;
@@ -248,11 +248,11 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 }
   
 /* audio icons are <img>, so recolor with a filter (white → #826c7a) */
-[data-wf--audio-toggle--variant="light-mode"] img {
+/* [data-wf--audio-toggle--variant="light-mode"] img {
   filter: brightness(0) saturate(100%) invert(49%) sepia(7%) saturate(893%) hue-rotate(269deg) brightness(88%) contrast(82%);
-/*   drop-shadow(0.2px 0 0 var(--light-mode)) drop-shadow(-0.2px 0 0 var(--light-mode))
-  drop-shadow(0 0.2px 0 var(--light-mode)) drop-shadow(0 -0.2px 0 var(--light-mode)); */
-}
+  drop-shadow(0.2px 0 0 var(--light-mode)) drop-shadow(-0.2px 0 0 var(--light-mode))
+  drop-shadow(0 0.2px 0 var(--light-mode)) drop-shadow(0 -0.2px 0 var(--light-mode)); 
+} */
 
 /*  ────────────── NAVBAR ────────────── */
 /* --- 1. GLOBALA VARIABLER (Twitch-inställningar) --- */
