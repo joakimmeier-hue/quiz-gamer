@@ -3417,11 +3417,11 @@ document.addEventListener("DOMContentLoaded", function() {
   const banner = document.querySelector('.banner-winter');
   if(!banner) return;
 
-  // 1. Scroll scrub: the banner position is tied directly to the scroll position,
-  //    so it's the same on every page and never drifts.
+  // 1. Scroll scrub: scrolling down slides the banner up, scrolling up brings it back.
+  //    At the top of the page it is always fully down.
   //    Distances are % of the ICICLE IMAGE's height (not the whole banner), because the
   //    banner's own height changes with what's inside it (e.g. the timer on game pages).
-  const scrollTravel = 50;          // how far up the banner slides, in % of the icicle image height
+  const scrollTravel = 46;          // how far up the banner slides, in % of the icicle image height
   const scrubDistanceFactor = 0.17; // ...over this much scrolling (% of the screen height)
   let baseY = 0; // 0 → -scrollTravel
   const sizeRef = banner.querySelector('.banner-winter-img') || banner;
@@ -3432,18 +3432,46 @@ document.addEventListener("DOMContentLoaded", function() {
   const ambientAmplitude = 2;   // max 2% of the icicle image height
   const startTime = performance.now() + ambientDelayMs;
 
-  // Scroll position → banner position (absolute, not added up per scroll step).
+  // Scrolling down slides the banner up. Scrolling UP brings it back from anywhere on the
+  // page (after a small deadzone), so the navbar is reachable without going to the very top.
+  // Near the top it's always tied to the scroll position, so at scroll 0 it's fully down.
   // On a short page that can't scroll the full distance, the distance shrinks to what
   // the page can scroll, so the banner still reaches its end position.
-  function updateBaseY() {
+  const deadzoneFactor = 0.10; // upward scroll ignored before it reverses, in % of the icicle image height
+  let progress = 0;            // 0 = banner down, 1 = fully slid up
+  let lastScrollY = window.scrollY;
+  let upAccum = 0;             // upward scroll collected toward the deadzone
+
+  function scrubDistance() {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const scrubDistance = Math.min(window.innerHeight * scrubDistanceFactor, Math.max(maxScroll, 1));
-      const progress = Math.min(Math.max(window.scrollY / scrubDistance, 0), 1);
+      return Math.min(window.innerHeight * scrubDistanceFactor, Math.max(maxScroll, 1));
+  }
+
+  function updateBaseY() {
+      const y = Math.max(window.scrollY, 0);
+      const delta = y - lastScrollY;
+      lastScrollY = y;
+      const dist = scrubDistance();
+
+      if (delta > 0) {                       // scrolling down
+          upAccum = 0;
+          progress += delta / dist;
+      } else if (delta < 0) {                // scrolling up
+          const deadzone = sizeRef.offsetHeight * deadzoneFactor;
+          upAccum += -delta;
+          if (upAccum > deadzone) {
+              progress -= (upAccum - deadzone) / dist;
+              upAccum = deadzone;
+          }
+      }
+      // never more hidden than the scroll position allows → fully down at the top
+      progress = Math.min(Math.max(progress, 0), 1, y / dist);
       baseY = -progress * scrollTravel;
   }
   window.addEventListener('scroll', updateBaseY, { passive: true });
   window.addEventListener('resize', updateBaseY);
-  updateBaseY(); // page may load already scrolled (back button, reload)
+  progress = Math.min(1, Math.max(window.scrollY, 0) / scrubDistance()); // page may load already scrolled
+  updateBaseY();
 
   // Själva "Motorn" som uppdaterar skärmen (Render Loop)
   function renderLoop(currentTime) {
