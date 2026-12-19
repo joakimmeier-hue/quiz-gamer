@@ -249,8 +249,8 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
 /* audio icons are <img>, so recolor with a filter (white → #826c7a) */
 [data-wf--audio-toggle--variant="light-mode"] img {
   filter: brightness(0) saturate(100%) invert(49%) sepia(7%) saturate(893%) hue-rotate(269deg) brightness(88%) contrast(82%)
-  drop-shadow(0.5px 0 0 #826c7a) drop-shadow(-0.5px 0 0 #826c7a)
-  drop-shadow(0 0.5px 0 #826c7a) drop-shadow(0 -0.5px 0 #826c7a);
+  drop-shadow(0.2px 0 0 #826c7a) drop-shadow(-0.2px 0 0 #826c7a)
+  drop-shadow(0 0.2px 0 #826c7a) drop-shadow(0 -0.2px 0 #826c7a);
 }
 
 /*  ────────────── NAVBAR ────────────── */
