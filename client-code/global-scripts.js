@@ -3419,14 +3419,17 @@ document.addEventListener("DOMContentLoaded", function() {
 
   // 1. Scroll scrub: the banner position is tied directly to the scroll position,
   //    so it's the same on every page and never drifts.
-  const scrollTravel = 85;          // how far up the banner slides, in % of its own height
+  //    Distances are % of the ICICLE IMAGE's height (not the whole banner), because the
+  //    banner's own height changes with what's inside it (e.g. the timer on game pages).
+  const scrollTravel = 85;          // how far up the banner slides, in % of the icicle image height
   const scrubDistanceFactor = 0.17; // ...over this much scrolling (% of the screen height)
   let baseY = 0; // 0 → -scrollTravel
-  
-  // 2. Variabler för Ambient Animation
-  const ambientDelayMs = 1500; // Väntar 2 sekunder (2000ms)
-  const cycleDurationMs = 3000; // En full loop upp och ner tar 4 sekunder (4000ms)
-  const ambientAmplitude = 2; // Rör sig max 2%
+  const sizeRef = banner.querySelector('.banner-winter-img') || banner;
+
+  // 2. Ambient float
+  const ambientDelayMs = 1500;  // wait before it starts
+  const cycleDurationMs = 3000; // one full up-and-down loop
+  const ambientAmplitude = 2;   // max 2% of the icicle image height
   const startTime = performance.now() + ambientDelayMs;
 
   // Scroll position → banner position (absolute, not added up per scroll step).
@@ -3459,11 +3462,10 @@ document.addEventListener("DOMContentLoaded", function() {
           ambientY = waveFactor * -ambientAmplitude; 
       }
 
-      // Slå ihop skrollets position med den flytande animationen
+      // Scroll position + ambient float, as % of the icicle image height → px
       let totalY = baseY + ambientY;
-      
-      // Applicera på bannern
-      banner.style.transform = `translateY(${totalY}%)`;
+      const px = (totalY / 100) * sizeRef.offsetHeight;
+      banner.style.transform = `translateY(${px}px)`;
 
       // Be webbläsaren köra loopen igen inför nästa bildruta
       requestAnimationFrame(renderLoop);
