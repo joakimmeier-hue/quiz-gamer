@@ -3421,7 +3421,7 @@ document.addEventListener("DOMContentLoaded", function() {
   //    so it's the same on every page and never drifts.
   //    Distances are % of the ICICLE IMAGE's height (not the whole banner), because the
   //    banner's own height changes with what's inside it (e.g. the timer on game pages).
-  const scrollTravel = 67;          // how far up the banner slides, in % of the icicle image height
+  const scrollTravel = 50;          // how far up the banner slides, in % of the icicle image height
   const scrubDistanceFactor = 0.17; // ...over this much scrolling (% of the screen height)
   let baseY = 0; // 0 → -scrollTravel
   const sizeRef = banner.querySelector('.banner-winter-img') || banner;
