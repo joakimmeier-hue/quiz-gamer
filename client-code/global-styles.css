@@ -26,10 +26,15 @@
 
 /* —————— Global overflow-stopper —————— */
 .body-1,
-.wrapper-score,
-.about-wrapper,
 .intro-overlay-grp {
   overflow-x: hidden;
+}
+/* clip (not hidden): hidden on a wrapper turns it into its own scroll box, with its own
+   scrollbar that the fixed inventory slider then overlaps (score page). clip cuts the
+   sideways overflow but leaves the scrolling to the page. */
+.wrapper-score,
+.about-wrapper {
+  overflow-x: clip;
 }
 
 .intro-overlay-grp {
@@ -123,13 +128,6 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-
-
-/* —————————— Gömmer enbart inventory-overlay i lobby-varianten vid start */
-/*   .lobby .inventory-overlay,
-  {
-    display: none;
-  } */
 
 /* Interpolate-size, try to autosize animations, for whole site */
 :root { interpolate-size: allow-keywords; }
@@ -390,7 +388,7 @@ body .games-grid.is-skewed {
   mask-composite: intersect;
 }
 
-/* ── Lobby Audio toggle ─── */
+/* ──────────────────────────────── Audio toggle ──────────────────────── */
 #audio-toggle {
   position: relative; 
   display: flex !important;
