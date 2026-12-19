@@ -1710,6 +1710,11 @@ var Webflow = window.Webflow || [];
 Webflow.push(function () {
   const link = document.getElementById('season-game');
   if (!link) return;
+  // Set the link right away from the month (Swedish time, same table as the server),
+  // so it works even before getSeason answers. The server answer then wins (SEASON_OVERRIDE).
+  const SEASON_BY_MONTH = ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'];
+  const month = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', month: 'numeric' }).format(new Date()));
+  link.setAttribute('href', `/${SEASON_BY_MONTH[month - 1]}-start`);
   getSeasonFn()
     .then((r) => link.setAttribute('href', `/${r.data.season}-start`))
     .catch((e) => console.error('getSeason failed:', e.message));
