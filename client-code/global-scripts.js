@@ -3419,7 +3419,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   // 1. Scroll scrub: the banner position is tied directly to the scroll position,
   //    so it's the same on every page and never drifts.
-  const scrollTravel = 80;          // how far up the banner slides, in % of its own height
+  const scrollTravel = 85;          // how far up the banner slides, in % of its own height
   const scrubDistanceFactor = 0.17; // ...over this much scrolling (% of the screen height)
   let baseY = 0; // 0 → -scrollTravel
   
