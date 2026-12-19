@@ -10,7 +10,7 @@
   --grey-stroke: #8d8d8d;
   --grey: #464443;
   --dark-grey: #181717;
-  --light-mode: #826c7a; /* if changed: recalc audio icon filter */
+  --light-mode: #695863; /* if changed: recalc audio icon filter */
 }
 
 /* ————————— UNIVERSAL ANTI-FOUC CLASS ———————— */
