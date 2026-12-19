@@ -3417,11 +3417,11 @@ document.addEventListener("DOMContentLoaded", function() {
   const banner = document.querySelector('.banner-winter');
   if(!banner) return;
 
-  // 1. Variabler för skroll (Scrub)
-  const scrollTravel = 60;        // how far up the banner slides on scroll, in % of its own height (was 29)
-  const scrubDistanceFactor = 0.20; // ...over this much scrolling (0.20 = 20% of the screen height)
-  let lastScrollY = window.scrollY;
-  let baseY = 0; // Skrollens position (0 till -scrollTravel)
+  // 1. Scroll scrub: the banner position is tied directly to the scroll position,
+  //    so it's the same on every page and never drifts.
+  const scrollTravel = 60;          // how far up the banner slides, in % of its own height
+  const scrubDistanceFactor = 0.25; // ...over this much scrolling (% of the screen height)
+  let baseY = 0; // 0 → -scrollTravel
   
   // 2. Variabler för Ambient Animation
   const ambientDelayMs = 1500; // Väntar 2 sekunder (2000ms)
@@ -3429,25 +3429,18 @@ document.addEventListener("DOMContentLoaded", function() {
   const ambientAmplitude = 2; // Rör sig max 2%
   const startTime = performance.now() + ambientDelayMs;
 
-  // Lyssna på skroll-hjulet och räkna ut "Base Y"
-  window.addEventListener('scroll', () => {
-      let currentScrollY = window.scrollY;
-      let scrollDelta = currentScrollY - lastScrollY;
-      
-      if (currentScrollY <= 0) {
-          baseY = 0;
-      } else {
-          let scrubDistance = window.innerHeight * scrubDistanceFactor;
-          let percentPerPixel = scrollTravel / scrubDistance;
-
-          baseY -= (scrollDelta * percentPerPixel);
-
-          // Kläm fast skrollet mellan -scrollTravel% och 0%
-          if (baseY < -scrollTravel) baseY = -scrollTravel;
-          if (baseY > 0) baseY = 0;
-      }
-      lastScrollY = currentScrollY;
-  });
+  // Scroll position → banner position (absolute, not added up per scroll step).
+  // On a short page that can't scroll the full distance, the distance shrinks to what
+  // the page can scroll, so the banner still reaches its end position.
+  function updateBaseY() {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const scrubDistance = Math.min(window.innerHeight * scrubDistanceFactor, Math.max(maxScroll, 1));
+      const progress = Math.min(Math.max(window.scrollY / scrubDistance, 0), 1);
+      baseY = -progress * scrollTravel;
+  }
+  window.addEventListener('scroll', updateBaseY, { passive: true });
+  window.addEventListener('resize', updateBaseY);
+  updateBaseY(); // page may load already scrolled (back button, reload)
 
   // Själva "Motorn" som uppdaterar skärmen (Render Loop)
   function renderLoop(currentTime) {
