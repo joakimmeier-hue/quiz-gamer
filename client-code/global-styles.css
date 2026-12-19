@@ -437,14 +437,14 @@ body .games-grid.is-skewed {
   0%, 100% { rotate: -7deg; }
   50% { rotate: 7deg; }
 }
-.sound-icon-on {
+.speaker-on {
   position: absolute;
   /* Vi använder EGENSKAPERNA scale/rotate, inte transform */
   transition: opacity 0.3s ease;
   transform-origin: center center;
 }
 /* ── Lobby Audio LOGIK ── */
-#audio-toggle:not(.is-muted) .sound-icon-on {
+#audio-toggle:not(.is-muted) .speaker-on {
   opacity: 1 !important;
   pointer-events: auto;
   /* Här kör vi två oberoende animationer. De krockar inte med något annat! */
@@ -453,9 +453,9 @@ body .games-grid.is-skewed {
     iconSwing 4s ease-in-out infinite;
 }
 
-#audio-toggle.is-muted .sound-icon-on { opacity: 0 !important; pointer-events: none; animation: none; }
-#audio-toggle.is-muted .sound-icon-off { opacity: 1 !important; pointer-events: auto; }
-#audio-toggle:not(.is-muted) .sound-icon-off { opacity: 0 !important; pointer-events: none; }
+#audio-toggle.is-muted .speaker-on { opacity: 0 !important; pointer-events: none; animation: none; }
+#audio-toggle.is-muted .speaker-off { opacity: 1 !important; pointer-events: auto; }
+#audio-toggle:not(.is-muted) .speaker-off { opacity: 0 !important; pointer-events: none; }
 
   /* ── Lobby Audio toggle noise effect (Gör dem osynliga och absolut positionerade) ── */
 .noise-big, 
