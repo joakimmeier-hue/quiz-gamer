@@ -237,6 +237,19 @@ input, textarea, button, .w-button, #submit-btn-vanilla {
     cursor: pointer; /* Acts as a failsafe for iOS Safari to register tap events */
 } 
 
+/*  ─────────────────── BANNER COLOR CHANGE ─────────────────── */
+[data-wf--logo--variant="light-mode"] .logo svg path {
+  fill: #826c7a;
+  stroke: #826c7a;
+  stroke-width: 3;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 7;
+}
+  
+/* audio icons are <img>, so recolor with a filter (white → #826c7a) */
+[data-wf--audio-toggle--variant="light-mode"] img {
+  filter: brightness(0) saturate(100%) invert(49%) sepia(7%) saturate(893%) hue-rotate(269deg) brightness(88%) contrast(82%);
+}
 
 /*  ────────────── NAVBAR ────────────── */
 /* --- 1. GLOBALA VARIABLER (Twitch-inställningar) --- */
