@@ -1026,7 +1026,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Variabler för skroll (Scrub)
   let lastScrollY = window.scrollY;
   let baseY = 0; // Skrollens position (0 till -80)
-  const maxScrub = 80; // Max scrub percentage. How far the banner can move up (in % of its height) when scrolling down.
+  const maxScrub = 90; // Max scrub percentage. How far the banner can move up (in % of its height) when scrolling down.
   
   // 2. Variabler för Border Fade
   // Sätt RGB-värdet för din 'grey' färg (t.ex. 128, 128, 128 för grå eller 255, 255, 255 för vit)
@@ -1036,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Content fade (the banner's children), as share of the full move up (0 = resting, 1 = fully up)
   const contentFadeStart = 0.80; // starts fading here
-  const contentFadeEnd = 0.98;   // fully invisible here
+  const contentFadeEnd = 0.96;   // fully invisible here
   let lastContentAlpha = 1;
   // Only these fade; everything else (e.g. .timer-wrapper) stays visible
   const contentFadeTargets = '.audio-toggle, .link-to-lobby';
