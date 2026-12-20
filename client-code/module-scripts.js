@@ -1416,7 +1416,8 @@ window.currentUserData = null; // <-- ADDED 1: Initialize global variable
 
   try {
     const userDocRef = doc(db, "users", user.uid);
-    const userDoc = await getDoc(userDocRef);
+    const userDoc = await getUserDocWithRetry(userDocRef);
+    if (auth.currentUser?.uid !== user.uid) return; // signed out or switched while waiting
 
     if (!userDoc.exists()) {
       console.log("🔴 NEW USER - Showing create profile");
@@ -1461,12 +1462,27 @@ window.currentUserData = null; // <-- ADDED 1: Initialize global variable
     }
     
   } catch (err) {
-    console.warn("Firestore error:", err.message || err);
-    showCreateProfile();
-    updateTierLocks(1);
-    routeGuard(false);
+    // Could not read the user doc (offline, waking tab, network hiccup). That says nothing
+    // about whether the profile exists, so never show Create profile here: an existing user
+    // would be asked to make a profile they already have. Tell them, and reload once back online.
+    console.warn("Firestore error (user doc):", err.message || err);
+    window.showGlobalInfo?.("Connection problem. Check your internet, or reload the page.");
+    window.addEventListener("online", () => location.reload(), { once: true });
   }
 });
+
+// Read the user doc, retrying a few times: right after a phone wakes a sleeping tab,
+// the first reads often fail ("client is offline") before the network is back.
+async function getUserDocWithRetry(ref, delays = [800, 2000, 4000]) {
+  for (let i = 0; ; i++) {
+    try {
+      return await getDoc(ref);
+    } catch (err) {
+      if (i >= delays.length) throw err;
+      await new Promise((r) => setTimeout(r, delays[i]));
+    }
+  }
+}
 
 // ── ROUTE GUARD SYSTEM ──────────────────────────────────────────────
 let routeGuardHasRun = false;
