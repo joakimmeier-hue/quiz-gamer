@@ -702,7 +702,7 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 /* ------------------------------------------------------- */
 
 
-/* ---- COMPONENT .dropdown-gamelevel ---- */
+/* ---- DROPDOWN-GAMELEVEL ---- */
 .dropdown-gamelevel {
   opacity: 0;
   pointer-events: none;
@@ -999,11 +999,11 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 /* Base state (Hidden) -> Delays hiding until the 0.31s fade/move is done */
 .game-start-btn-wrapper {
   opacity: 0;
-  transform: translateY(-350%);
+  transform: translateY(-300%);
   visibility: hidden; 
-  transition: opacity 0.31s cubic-bezier(0.25, 1, 0.5, 1),
-              transform 0.31s cubic-bezier(0.25, 1, 0.5, 1),
-              visibility 0s 0.31s; /* 👈 The 0.31s delay is the key */
+  transition: opacity 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+              visibility 0s 0.44s; /* 👈 The 0.31s delay is the key */
 }
 
 /* Active state (Visible) -> Becomes visible instantly (0s delay) so you see the fade-in */
@@ -1011,8 +1011,8 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
   opacity: 1;
   transform: translateY(0%);
   visibility: visible; 
-  transition: opacity 0.31s cubic-bezier(0.25, 1, 0.5, 1),
-              transform 0.31s cubic-bezier(0.25, 1, 0.5, 1),
+  transition: opacity 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.44s cubic-bezier(0.25, 1, 0.5, 1),
               visibility 0s 0s; /* 👈 Instantly visible */
 }
 /* Inner button link */
@@ -1152,9 +1152,9 @@ body.game-finished .alternative-row {
   touch-action: auto !important;    /* normal touch scroll again */
 }
 
-/* ────── CORRECT OR WRONG ANSWER SYMBOLS ON ALTERNATIVE ROW ────── */
+/* ────── CORRECTION SYMBOLS ON ALTERNATIVE ROW. CORRECT OR WRONG ANSWER  ────── */
 .review-mode .alternative-row::before {
-  content: ""; position: absolute; left: -0.6rem; top: 50%;
+  content: ""; position: absolute; left: -0.4rem; top: 50%;
   width: 1.4rem; height: 1.4rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }
