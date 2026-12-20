@@ -1025,14 +1025,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 1. Variabler för skroll (Scrub)
   let lastScrollY = window.scrollY;
-  let baseY = 0; // Skrollens position (0 till -77)
-  const maxScrub = 83; // Max scrub percentage . was 77
+  let baseY = 0; // Skrollens position (0 till -80)
+  const maxScrub = 80; // Max scrub percentage. How far the banner can move up (in % of its height) when scrolling down.
   
   // 2. Variabler för Border Fade
   // Sätt RGB-värdet för din 'grey' färg (t.ex. 128, 128, 128 för grå eller 255, 255, 255 för vit)
   const borderRGB = '128, 128, 128'; 
   const startAlpha = 1.0; // Fullt synlig vid scroll 0
-  const endAlpha = 0.0;   // Helt osynlig när den når -77%
+  const endAlpha = 0.0;   // Helt osynlig när den når -80%
+
+  // Content fade (the banner's children), as share of the full move up (0 = resting, 1 = fully up)
+  const contentFadeStart = 0.80; // starts fading here
+  const contentFadeEnd = 0.98;   // fully invisible here
+  let lastContentAlpha = 1;
 
   // 3. Variabler för Ambient Animation
   const ambientDelayMs = 1500;
@@ -1079,6 +1084,20 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Applicera färg och alpha på kanten
       banner.style.borderColor = `rgba(${borderRGB}, ${currentAlpha})`;
+
+      // 3. Content fade: fully visible until contentFadeStart of the way up,
+      //    then fades to 0 at contentFadeEnd. Written only when it changes.
+      let contentAlpha = 1 - (progress - contentFadeStart) / (contentFadeEnd - contentFadeStart);
+      contentAlpha = Math.round(Math.min(1, Math.max(0, contentAlpha)) * 100) / 100;
+      if (contentAlpha !== lastContentAlpha) {
+          lastContentAlpha = contentAlpha;
+          for (const child of banner.children) {
+              // '' at full alpha hands opacity back to Webflow/CSS
+              child.style.opacity = contentAlpha >= 1 ? '' : contentAlpha;
+              // invisible content must not catch clicks (logo link, buttons)
+              child.style.pointerEvents = contentAlpha <= 0 ? 'none' : '';
+          }
+      }
 
       requestAnimationFrame(renderLoop);
   }
