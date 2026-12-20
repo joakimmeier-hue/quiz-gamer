@@ -1057,7 +1057,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentScrollY <= 0) {
           baseY = 0;
       } else {
-          let scrubDistance = window.innerHeight * 0.20; 
+          let scrubDistance = window.innerHeight * 0.11; // % of viewport height
           let percentPerPixel = maxScrub / scrubDistance; 
           baseY -= (scrollDelta * percentPerPixel);
           
