@@ -548,12 +548,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 2 COMPONENT .dropdown-gamelevel
 document.addEventListener('DOMContentLoaded', () => {
-  const dropdownComponent = document.querySelector('.mask-middle .dropdown-gamelevel');
-  const dropdownToggle = document.querySelector('.mask-middle .dropdown-toggle-lvl');
-  const dropdownList = document.querySelector('.mask-middle .dropdown-gllist');
-  const gamelvlBtn = document.querySelector('.mask-middle .gamelevel-btn');
-  const levelRows = Array.from(document.querySelectorAll('.mask-middle .game-level-option'));
-  const startBtn = document.querySelector('.mask-middle .game-start-btn');
+  // Old page: .mask-middle (its clone in .mask-top must be skipped). New pages: whole page.
+  const gsRoot = document.querySelector('.mask-middle') || document;
+  const dropdownComponent = gsRoot.querySelector('.dropdown-gamelevel');
+  const dropdownToggle = gsRoot.querySelector('.dropdown-toggle-lvl');
+  const dropdownList = gsRoot.querySelector('.dropdown-gllist');
+  const gamelvlBtn = gsRoot.querySelector('.gamelevel-btn');
+  const levelRows = Array.from(gsRoot.querySelectorAll('.game-level-option'));
+  const startBtn = gsRoot.querySelector('.game-start-btn');
 
   // ──────────── ADD THIS: Observer.. re-syncs the clone when w--open changes ──
   if (dropdownToggle) {
@@ -680,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.repeat || !startBtn) return;
     if (getVisibleCreateProfileModal()) return;
-    if (!document.querySelector('.mask-middle .game-level-option.is-selected')) return;
+    if (!gsRoot.querySelector('.game-level-option.is-selected')) return;
     if (dropdownToggle.classList.contains('w--open')) return;   // dropdown open: Enter belongs to it
     if (getOpenGlobalInfo()) return;   // popup open: its own Enter handler
     e.preventDefault();
@@ -824,8 +826,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
 
         // 1. Identify selected tier (DITT VANLIGA SYSTEM)
-        const activeOption = document.querySelector('.mask-middle .game-level-option.is-selected') 
-                           || document.querySelector('.mask-middle .gamelevel-btn');
+        const activeOption = gsRoot.querySelector('.game-level-option.is-selected') 
+                           || gsRoot.querySelector('.gamelevel-btn');
                 if (activeOption) {
           const dataLvl = activeOption.getAttribute('data-level');
           if (dataLvl) {

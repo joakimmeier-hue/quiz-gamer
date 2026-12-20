@@ -747,7 +747,8 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
     enableClicks 0s 0.1s forwards;
 }
 /* Only game-start fade in delay */
-.mask-middle .dropdown-gamelevel {
+.mask-middle .dropdown-gamelevel,
+.gamestart-wrapper .dropdown-gamelevel {
  animation:
     fadeIn 0.2s 0.75s ease-in forwards,
     enableClicks 0s 0.8s forwards;
