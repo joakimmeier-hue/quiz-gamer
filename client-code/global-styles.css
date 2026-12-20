@@ -344,7 +344,7 @@ body.menu-is-open {
 }
 /* Keep the scrollbar's space reserved while the menu locks scrolling, so the page
    doesn't jump sideways. Only on pages that scroll (lobby), so other pages get no empty strip. */
-html:has(.games-grid) {
+html:has(.game-grid) {
   scrollbar-gutter: stable;
 }
 body.menu-is-open *:not(.burger-rows-clip):not(.burger-rows-clip *):not(.hamburger):not(.hamburger *) {
@@ -362,15 +362,20 @@ body.menu-is-open .hamburger {
   cursor: pointer !important;
 }
 
-/* MASK Lobby Games: top fade only, pinned to the SCREEN while the page scrolls.
+/* FADE UNDER BANNER: content fades out where it scrolls under the header/banner.
+   Lobby: .game-grid under .lobby-header. Other pages: .game-wrapper under .banner-responsive.
    The mask is one screen tall and is moved by JS (--mask-y) so it stays still on screen;
-   --fade-top = bottom edge of .lobby-header (set by JS), the fade runs 150px below it.
-   Tune: FADE length = the 150px (also in the skewed rule below, keep them equal). */
-.games-grid {
+   --fade-top = bottom edge of the banner (set by JS, "FADE UNDER BANNER" in global-scripts).
+   Tune per wrapper: --fade-in (fully hidden down to here, relative to the banner's bottom edge)
+   and --fade-out (fully visible from here). */
+.game-grid,
+.game-wrapper {
   --mask-y: 0px;
   --fade-top: 0px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--fade-top) - 37px), black calc(var(--fade-top) + 70px));
-  mask-image: linear-gradient(to bottom, transparent calc(var(--fade-top) - 37px), black calc(var(--fade-top) + 70px));
+  --fade-in: -37px;
+  --fade-out: 70px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--fade-top) + var(--fade-in)), black calc(var(--fade-top) + var(--fade-out)));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--fade-top) + var(--fade-in)), black calc(var(--fade-top) + var(--fade-out)));
   -webkit-mask-size: 100% 100lvh;
   mask-size: 100% 100lvh;
   -webkit-mask-repeat: no-repeat;
@@ -379,15 +384,15 @@ body.menu-is-open .hamburger {
   mask-position: 0 var(--mask-y);
 }
 
-/* SKEWED MASK for the open navbar: ONLY while .games-grid has the class is-skewed
-   (no comma + ".games-grid" here: that would make it apply always) */
-body .games-grid.is-skewed {
+/* SKEWED MASK for the open navbar: ONLY while .game-grid has the class is-skewed
+   (no comma + ".game-grid" here: that would make it apply always) */
+body .game-grid.is-skewed {
   -webkit-mask-image:
     linear-gradient(50deg, black 20%, transparent 75%),
-    linear-gradient(to bottom, transparent calc(var(--fade-top) - 37px), black calc(var(--fade-top) + 70px));
+    linear-gradient(to bottom, transparent calc(var(--fade-top) + var(--fade-in)), black calc(var(--fade-top) + var(--fade-out)));
   mask-image:
     linear-gradient(50deg, black 20%, transparent 75%),
-    linear-gradient(to bottom, transparent calc(var(--fade-top) - 37px), black calc(var(--fade-top) + 70px));
+    linear-gradient(to bottom, transparent calc(var(--fade-top) + var(--fade-in)), black calc(var(--fade-top) + var(--fade-out)));
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -748,7 +753,7 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 }
 /* Only game-start fade in delay */
 .mask-middle .dropdown-gamelevel,
-.gamestart-wrapper .dropdown-gamelevel {
+.game-wrapper .dropdown-gamelevel {
  animation:
     fadeIn 0.2s 0.75s ease-in forwards,
     enableClicks 0s 0.8s forwards;
@@ -761,9 +766,9 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 }
 
 .mask-middle,
-.gamestart-wrapper { transition: z-index 0s 0.3s; }
+.game-wrapper { transition: z-index 0s 0.3s; }
 .mask-middle:has(.w--open),
-.gamestart-wrapper:has(.w--open) { transition: z-index 0s; }
+.game-wrapper:has(.w--open) { transition: z-index 0s; }
 
 
 .dropdown-gllist .game-level-option *,
@@ -906,9 +911,9 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
   z-index: 100;
 }
 /* Lift the game-start area above what follows while the tier dropdown is open */
-.gamestart-wrapper { position: relative; }
+.game-wrapper { position: relative; }
 .mask-middle:has(.w--open),
-.gamestart-wrapper:has(.w--open) {
+.game-wrapper:has(.w--open) {
   z-index: 700;
 }
 

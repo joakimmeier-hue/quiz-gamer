@@ -1081,6 +1081,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // 1. Beräkna Y-position
       let totalY = baseY + ambientY;
       banner.style.transform = `translateY(${totalY}%)`;
+      // the float part in px, so FADE UNDER BANNER can ignore it (only follows the scroll part)
+      banner.__ambientPx = (ambientY / 100) * banner.offsetHeight;
 
       // 2. Beräkna synkad Border Alpha utifrån skroll-progress (0 till 1)
       let progress = Math.abs(baseY) / maxScrub; // 0 i toppen, 1 vid full scrub
@@ -1808,7 +1810,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const toggleAll = (open) => {
     const soundBtn = document.querySelector('.audio-toggle'); 
-    const gamesClip = document.querySelector('.games-grid'); // gets is-skewed (the skewed mask) 
+    const gamesClip = document.querySelector('.game-grid'); // gets is-skewed (the skewed mask) 
     
     if (open) {
       body.classList.add('menu-is-open'); // 2. Lägg till klassen när menyn öppnas
@@ -1886,7 +1888,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 function isLobbyRevealed() {
-  const g = document.querySelector('.games-grid');
+  const g = document.querySelector('.game-grid');
   return !g || parseFloat(getComputedStyle(g).opacity) > 0.5;
 }
 function fireSkip() {
@@ -1899,7 +1901,7 @@ function fireSkip() {
   if (window.gsap) gsap.globalTimeline.seek(9999, false);
 }
 function forceReveal() {
-  if (window.gsap) gsap.set('.games-grid', { opacity: 1, clearProps: 'transform' });
+  if (window.gsap) gsap.set('.game-grid', { opacity: 1, clearProps: 'transform' });
 }
 function lobbySkipFinished() {
   window.lobbySkipDone = true;
@@ -2856,25 +2858,44 @@ document.addEventListener('DOMContentLoaded', () => {
   update();
 });
 
-// ── LOBBY GRID MASK: keep the top fade still on screen while the page scrolls ──
-// The mask on .games-grid is one screen tall; we move it by the grid's offset so it
-// stays pinned to the viewport. Works with normal page scroll AND with an inner scroller.
+// ── FADE UNDER BANNER: content fades out where it scrolls under the header/banner ──
+// Pairs: [content that fades, banner it fades under]. The CSS mask on the content is one
+// screen tall; --mask-y keeps it pinned to the screen while the page scrolls, and
+// --fade-top follows the banner's bottom edge, so the fade moves away when the banner does.
+// Add a page by putting the content class on its scrolling wrapper (or a new pair here + in the CSS).
 document.addEventListener('DOMContentLoaded', () => {
-  const grid = document.querySelector('.games-grid');
-  if (!grid) return;
-  const header = document.querySelector('.lobby-header');
-  // Measured EVERY frame (not only on scroll): the intro shows/moves the grid and header
-  // (display, transforms) without any scroll, and a stale mask hides the grid.
-  // Writes only when a value changed, so an idle lobby costs ~nothing. rAF pauses in hidden tabs.
-  let lastY = null, lastTop = null;
-  function updateMask() {
-    const y = Math.round(-grid.getBoundingClientRect().top);
-    const top = header ? Math.round(Math.max(0, header.getBoundingClientRect().bottom)) : 0;
-    if (y !== lastY) { grid.style.setProperty('--mask-y', `${y}px`); lastY = y; }
-    if (top !== lastTop) { grid.style.setProperty('--fade-top', `${top}px`); lastTop = top; }
-    requestAnimationFrame(updateMask);
+  const PAIRS = [
+    ['.game-grid', '.lobby-header'],         // lobby
+    ['.game-wrapper', '.banner-responsive'], // start pages and others
+  ];
+  const items = PAIRS
+    .map(([contentSel, bannerSel]) => ({
+      el: document.querySelector(contentSel),
+      banner: document.querySelector(bannerSel),
+      lastY: null,
+      lastTop: null,
+    }))
+    .filter((it) => it.el);
+  if (!items.length) return;
+
+  // Measured EVERY frame (not only on scroll): intros and the banner's own movement change
+  // positions without any scroll, and a stale mask hides content.
+  // Writes only when a value changed, so an idle page costs ~nothing. rAF pauses in hidden tabs.
+  function updateMasks() {
+    for (const it of items) {
+      const y = Math.round(-it.el.getBoundingClientRect().top);
+      // .banner-responsive also floats gently up and down; that part (__ambientPx, set by the
+      // banner code) is subtracted so the fade only follows the scroll movement and doesn't
+      // repaint the content every frame.
+      const top = it.banner
+        ? Math.round(Math.max(0, it.banner.getBoundingClientRect().bottom - (it.banner.__ambientPx || 0)))
+        : 0;
+      if (y !== it.lastY) { it.el.style.setProperty('--mask-y', `${y}px`); it.lastY = y; }
+      if (top !== it.lastTop) { it.el.style.setProperty('--fade-top', `${top}px`); it.lastTop = top; }
+    }
+    requestAnimationFrame(updateMasks);
   }
-  updateMask();
+  updateMasks();
 });
 
 // ── OVERLAY SCROLL LOCK: one scrollbar at a time ──
