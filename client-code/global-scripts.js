@@ -1094,10 +1094,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (contentAlpha !== lastContentAlpha) {
           lastContentAlpha = contentAlpha;
           for (const child of banner.querySelectorAll(contentFadeTargets)) {
-              // '' at full alpha hands opacity back to Webflow/CSS
-              child.style.opacity = contentAlpha >= 1 ? '' : contentAlpha;
+              // 'important' so it beats CSS like #audio-toggle.is-visible { opacity: 1 !important }.
+              // At full alpha the property is removed, handing control back to Webflow/CSS.
+              if (contentAlpha >= 1) child.style.removeProperty('opacity');
+              else child.style.setProperty('opacity', contentAlpha, 'important');
               // invisible content must not catch clicks (logo link, buttons)
-              child.style.pointerEvents = contentAlpha <= 0 ? 'none' : '';
+              if (contentAlpha <= 0) child.style.setProperty('pointer-events', 'none', 'important');
+              else child.style.removeProperty('pointer-events');
           }
       }
 
