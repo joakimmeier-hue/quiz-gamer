@@ -201,8 +201,7 @@ function smoothScrollToId(targetId, opts = {}) {
         topOffsetPercent: window.innerWidth < 600
           ? (this.classList.contains('arrow-anchor-wrapper') ? 0.66 : 0.12)
           : 0.20
-        // no containerSelector needed — auto-detects .mask-middle here,
-        // falls back to window on normal pages
+        // no containerSelector needed: auto-detects the scroll parent, else window
       });
     });
   });
@@ -454,126 +453,16 @@ function updateTierLocks(playerLevel = 1) {
     }
   });
 
-  // Re-sync top header clone so it reflects updated lock visibility
-  if (typeof window.syncTopClone === 'function') {
-    window.syncTopClone();
-  }
 }
-
-// 1 BLUR TOP OF PAGE - WITH CLONE
-window.syncTopClone = window.syncClone = function() {
-  const real = document.querySelector('.mask-middle .vertical-center');
-  const dummySlot = document.querySelector('.mask-top .game-v-clone');
-
-  if (!real || !dummySlot) return;
-
-  dummySlot.innerHTML = '';
-  const clone = real.cloneNode(true);
-
-  // Strip duplicate IDs
-  clone.removeAttribute('id');
-  clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-
-  // Force link colors inside clone
-  clone.querySelectorAll('a').forEach(el => { el.style.color = 'white'; });
-    // Lotties in the clone: empty + hide from Webflow, module paints them later
-  clone.querySelectorAll('.game-rating-diff, .game-rating-timepenalty').forEach(el => {
-    el.innerHTML = '';
-    ['data-animation-type', 'data-src', 'data-loading', 'data-autoplay']
-      .forEach(a => el.removeAttribute(a));
-  });
-
-  // Strip hover/interactive classes
-  const interactiveClasses = ['hover-scale', 'js-press-scale', 'is-hovered'];
-  interactiveClasses.forEach(cls => {
-    clone.classList.remove(cls);
-    clone.querySelectorAll('.' + cls).forEach(el => el.classList.remove(cls));
-  });
-
-// 1. Force game-info elements to opacity 1 so they show up in the clone
-  const gameInfoEls = clone.querySelectorAll('.game-info, .game-info *');
-  gameInfoEls.forEach(el => {
-    if (el.closest('.game-rating-diff, .game-rating-timepenalty')) return;
-    if (el.classList.contains('small-square')) return;
-    el.style.opacity = '1';
-    el.style.transform = 'translateY(0%)'; 
-    el.style.transition = 'none';
-    el.style.animation = 'none';
-  });
-
-  // 2. Handle dropdowns separately WITHOUT touching their opacity or animation,
-  // allowing your CSS fadeIn animation to work smoothly!
-  const dropdownEls = clone.querySelectorAll('.dropdown-gamelevel, .dropdown-gamelevel *, .dropdown-gllist, .dropdown-toggle-lvl, .w-dropdown-list, .w-dropdown-toggle');
-  dropdownEls.forEach(el => {
-    if (el.classList.contains('small-square')) return;
-    el.style.transform = 'translateY(0%)'; 
-    el.style.transition = 'none';
-    // Notice we DO NOT touch opacity or animation here!
-  });
-
-  dummySlot.appendChild(clone);
-    if (typeof window.paintCloneRatings === 'function') window.paintCloneRatings();
-};
-
-// DOM listener for initial layout setup & scroll sync
-document.addEventListener('DOMContentLoaded', () => {
-  const scrollSource = document.querySelector('.mask-middle');
-  const scrollSlave = document.querySelector('.mask-top');
-
-  var Webflow = window.Webflow || [];
-  Webflow.push(function () {
-    if (typeof window.syncTopClone === 'function') {
-      window.syncTopClone();
-    }
-  });
-
-  if (scrollSource && scrollSlave) {
-    scrollSource.addEventListener('scroll', () => {
-      requestAnimationFrame(() => {
-        scrollSlave.scrollTop = scrollSource.scrollTop;
-      });
-    }, { passive: true });
-  }
-
-  // Run initial sync on load
-  window.syncTopClone();
-
-  // ➕ ADD THIS: Auto-sync after the 1.75s CSS animation delay completes
-  setTimeout(() => {
-    if (typeof window.syncTopClone === 'function') {
-      window.syncTopClone();
-    }
-  }, 1800);
-});
 
 // 2 COMPONENT .dropdown-gamelevel
 document.addEventListener('DOMContentLoaded', () => {
-  // Old page: .mask-middle (its clone in .mask-top must be skipped). New pages: whole page.
-  const gsRoot = document.querySelector('.mask-middle') || document;
-  const dropdownComponent = gsRoot.querySelector('.dropdown-gamelevel');
-  const dropdownToggle = gsRoot.querySelector('.dropdown-toggle-lvl');
-  const dropdownList = gsRoot.querySelector('.dropdown-gllist');
-  const gamelvlBtn = gsRoot.querySelector('.gamelevel-btn');
-  const levelRows = Array.from(gsRoot.querySelectorAll('.game-level-option'));
-  const startBtn = gsRoot.querySelector('.game-start-btn');
-
-  // ──────────── ADD THIS: Observer.. re-syncs the clone when w--open changes ──
-  if (dropdownToggle) {
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.attributeName === 'class') {
-          // Whenever Webflow natively adds/removes 'w--open', re-sync the clone
-          if (typeof window.syncTopClone === 'function') {
-            setTimeout(window.syncTopClone, 50); // 50ms delay lets Webflow finish its DOM updates first
-          }
-        }
-      });
-    });
-    
-    // Start watching the toggle for class attribute changes
-    observer.observe(dropdownToggle, { attributes: true, attributeFilter: ['class'] });
-  }
-  //──────────────
+  const dropdownComponent = document.querySelector('.dropdown-gamelevel');
+  const dropdownToggle = document.querySelector('.dropdown-toggle-lvl');
+  const dropdownList = document.querySelector('.dropdown-gllist');
+  const gamelvlBtn = document.querySelector('.gamelevel-btn');
+  const levelRows = Array.from(document.querySelectorAll('.game-level-option'));
+  const startBtn = document.querySelector('.game-start-btn');
 
   if (!dropdownToggle || !dropdownList || !gamelvlBtn || !levelRows.length) return;
 
@@ -582,7 +471,6 @@ document.addEventListener('DOMContentLoaded', () => {
     dropdownComponent.dispatchEvent(new Event('w-close'));
     [dropdownToggle, dropdownList].forEach(el => el.classList.remove('w--open'));
     dropdownToggle.setAttribute('aria-expanded', 'false');
-    if (typeof window.syncTopClone === 'function') window.syncTopClone();
   };
   window.Webflow = window.Webflow || [];
   window.Webflow.push(() => setTimeout(forceClosed, 0)); // end force close
@@ -623,8 +511,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (typeof playSFX === 'function') playSFX('back');
     }
-
-    if (typeof window.syncTopClone === 'function') setTimeout(window.syncTopClone, 50);
   });
 
   // 2. Handle selecting a level
@@ -674,15 +560,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Force Webflow's internal script to close the dropdown natively
       dropdownComponent.dispatchEvent(new Event('w-close'));
-
-      if (typeof window.syncTopClone === 'function') window.syncTopClone();
     });
   });
     // Enter = START, but only after a tier is selected and nothing else is open
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.repeat || !startBtn) return;
     if (getVisibleCreateProfileModal()) return;
-    if (!gsRoot.querySelector('.game-level-option.is-selected')) return;
+    if (!document.querySelector('.game-level-option.is-selected')) return;
     if (dropdownToggle.classList.contains('w--open')) return;   // dropdown open: Enter belongs to it
     if (getOpenGlobalInfo()) return;   // popup open: its own Enter handler
     e.preventDefault();
@@ -793,9 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── START BUTTON HANDLER game start pages ──────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   // Leta efter BÅDE standard-knapparna och GMA-knappen
-  // season pages have no .mask-middle wrapper: fall back to the whole page
-  const gsRoot = document.querySelector('.mask-middle') || document;
-  const startBtns = gsRoot.querySelectorAll('.game-start-btn-wrapper, #game-start-btn-gma, .game-start-btn-gma');
+  const startBtns = document.querySelectorAll('.game-start-btn-wrapper, #game-start-btn-gma, .game-start-btn-gma');
     if (startBtns.length === 0) return;
   startBtns.forEach(startBtn => {
     startBtn.addEventListener('click', async (e) => {
@@ -826,8 +708,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
 
         // 1. Identify selected tier (DITT VANLIGA SYSTEM)
-        const activeOption = gsRoot.querySelector('.game-level-option.is-selected') 
-                           || gsRoot.querySelector('.gamelevel-btn');
+        const activeOption = document.querySelector('.game-level-option.is-selected') 
+                           || document.querySelector('.gamelevel-btn');
                 if (activeOption) {
           const dataLvl = activeOption.getAttribute('data-level');
           if (dataLvl) {
@@ -942,8 +824,7 @@ document.addEventListener('click', (e) => {
 
 // SCROLL: GAME-START-BTN-WRAPPER visibility + arrow hide/show
 document.addEventListener('DOMContentLoaded', () => {
-  const scrollContainer = document.querySelector('.mask-middle');
-  const targetWrappers = (scrollContainer || document).querySelectorAll('.game-start-btn-wrapper, .game-start-btn-gma');
+  const targetWrappers = document.querySelectorAll('.game-start-btn-wrapper, .game-start-btn-gma');
   const arrowWrapper = document.querySelector('.arrow-anchor-wrapper');
 
   if (targetWrappers.length === 0) return;
@@ -974,7 +855,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     },
     {
-      root: scrollContainer,
       threshold: 0.1,
       rootMargin: "0px 0px -35% 0px"
     }
@@ -986,17 +866,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 2. DYNAMIC BOTTOM SAFETY NET ---
   function isAtBottom() {
-    if (scrollContainer) {
-      return scrollContainer.scrollHeight - scrollContainer.scrollTop <= scrollContainer.clientHeight + 5;
-    } else {
-      return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 5;
-    }
+    return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 5;
   }
-  const scrollTarget = scrollContainer || window;
   let lastScrollPos = 0;
 
-  scrollTarget.addEventListener('scroll', () => {
-    const currentScrollPos = scrollContainer ? scrollContainer.scrollTop : window.scrollY;
+  window.addEventListener('scroll', () => {
+    const currentScrollPos = window.scrollY;
     const scrollingUp = currentScrollPos < lastScrollPos;
 
     if (isAtBottom() && !scrollingUp) {
@@ -1006,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parentRow = wrapper.closest('.row-gamestart, .row-2');
         if (parentRow) {
           const rect = parentRow.getBoundingClientRect();
-          const containerRect = scrollContainer ? scrollContainer.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+          const containerRect = { top: 0, bottom: window.innerHeight };
           
           if (rect.top > containerRect.bottom || rect.bottom < containerRect.top) {
             hideButton(wrapper);

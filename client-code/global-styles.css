@@ -648,23 +648,6 @@ a.button-link:hover {
 
 /* ───────────────────────── GAME START PAGES ──────────────────────────────── */
 
-/* MASK FEATHER TOP SCROLLABLE V CONTENT ---- CLONE DECORATION IS USED INSTEAD OF THIS*/
-/* .mask-top {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 6%,
-    black 21%,
-    black 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 6%,
-    black 21%,
-    black 100%
-  );
-} */
-
-
 .banner-winter .banner-winter-img {
     display: block;
     width: 100%;
@@ -712,39 +695,6 @@ a.button-link:hover {
   inset: -2rem;         /* extra clickable area on every side */
 }
 
-/* --------- MASK-TOP-CLONE ------------- */
-/* Start pages: no visible scrollbar on the scroll area (the bouncing arrow shows there is more).
-   It still scrolls with wheel, touch and keys. A visible scrollbar here would also narrow
-   .mask-middle, so the real content would sit ~8px left of its clone in .mask-top. */
-.mask-middle {
-  scrollbar-width: none;            /* Firefox, new Chrome/Edge */
-}
-.mask-middle::-webkit-scrollbar {
-  display: none;                    /* older Chrome/Edge, Safari */
-}
-/* Mask Top - Disable pointer events and CSS transition delays */
-.mask-top,
-.mask-top * {
-  pointer-events: none !important;
-  transition: none !important;
-  animation: none !important;
-}
-
-/* Instant clone visibility mirror */
-.mask-top .dropdown-gllist {
-  display: none !important;
-  opacity: 0 !important;
-}
-
-/* Change this target from .is-open to .w--open */
-.mask-top .dropdown-gllist.w--open {
-  display: flex !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-.mask-top .loading-gi { display: none !important; }
-
 /* LB: while a filter dropdown is open (class set by JS), these ignore clicks */
 body.lb-dd-open .leaderboard-overlay .lb-wrapper,
 body.lb-dd-open .find-me-btn,
@@ -761,7 +711,6 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
     enableClicks 0s 0.1s forwards;
 }
 /* Only game-start fade in delay */
-.mask-middle .dropdown-gamelevel,
 .game-wrapper .dropdown-gamelevel {
  animation:
     fadeIn 0.2s 0.75s ease-in forwards,
@@ -774,21 +723,13 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
   to { opacity: 1; }
 }
 
-.mask-middle,
 .game-wrapper { transition: z-index 0s 0.3s; }
-.mask-middle:has(.w--open),
 .game-wrapper:has(.w--open) { transition: z-index 0s; }
 
 
 .dropdown-gllist .game-level-option *,
 .dropdown-toggle-lvl .gamelevel-btn * {
   pointer-events: none;
-}
-
-.mask-top .dropdown-gamelevel {
-  opacity: 1 !important;
-  pointer-events: none !important;
-  animation: none !important;
 }
 
 /* DROPDOWN LIST STATE (Listens ONLY to Webflow's native w--open) */
@@ -921,7 +862,6 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 }
 /* Lift the game-start area above what follows while the tier dropdown is open */
 .game-wrapper { position: relative; }
-.mask-middle:has(.w--open),
 .game-wrapper:has(.w--open) {
   z-index: 700;
 }

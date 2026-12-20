@@ -1658,11 +1658,6 @@ window.loadGameInfo = async function(topic, level) {
   if (highscoreEl) highscoreEl.textContent = fmtNum(highscore);
   if (lbHighscoreEl) lbHighscoreEl.textContent = fmtNum(lbHighscore);
   setGameInfoLoading(false);
-
-  // 4. Sync the top clone
-  if (typeof window.syncTopClone === 'function') {
-    window.syncTopClone();
-  }
 };
 
 // GMA start page is hardcoded in Webflow: only fill in the player's own numbers
@@ -1674,7 +1669,6 @@ async function loadGmaPanel() {
     const highscoreEl = document.getElementById('highscore');
     if (preAttemptsEl) preAttemptsEl.textContent = fmtNum(snap.data().attemptCount || 0);
     if (highscoreEl) highscoreEl.textContent = fmtNum(snap.data().bestScore || 0);
-    if (typeof window.syncTopClone === 'function') window.syncTopClone();
   } catch (err) {
     console.error("Failed to load GMA stats:", err.message);
   }
@@ -1805,26 +1799,10 @@ async function renderRating(el, n, mode) {
 
 // real elements only
 function playRating(key, n, mode = "play") {
-  // season pages have no .mask-middle wrapper: fall back to the whole page
-  const el = (document.querySelector(".mask-middle") || document).querySelector(RATING_SELECTORS[key]);
+  const el = document.querySelector(RATING_SELECTORS[key]);
   if (el) renderRating(el, n, mode);
   else console.warn("no rating element for", key);
 }
-
-// called by syncTopClone (global-scripts) after it builds the clone
-window.paintCloneRatings = function () {
-  Object.keys(RATING_SELECTORS).forEach((key) => {
-    const el = document.querySelector(".mask-top " + RATING_SELECTORS[key]);
-    const n = ratingState[key];
-    if (el) renderRating(el, n, n ? "final" : "empty");
-  });
-  // destroy animations whose clone was thrown away
-  getLottieLib().then((l) =>
-    l.getRegisteredAnimations().forEach((a) => {
-      if (!a.wrapper.isConnected) a.destroy();
-    })
-  );
-};
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -1833,7 +1811,7 @@ function setText(id, value) {
 
 // Loading lottie
 function setGameInfoLoading(on) {
-const el = (document.querySelector(".mask-middle") || document).querySelector(".loading-gi");
+const el = document.querySelector(".loading-gi");
 if (el) el.style.display = on ? "flex" : "none";
 }
 
