@@ -1017,8 +1017,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 });
 
-// ────────────────── GAME-RUNNING ──────────────────
-  // 1 Banner-responsive
+// ───────────────────────── BANNER-RESPONSIVE ────────────────────────────────
+  
   document.addEventListener("DOMContentLoaded", function() {
   const banner = document.querySelector('.banner-responsive');
   if(!banner) return;
@@ -1038,6 +1038,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const contentFadeStart = 0.80; // starts fading here
   const contentFadeEnd = 0.98;   // fully invisible here
   let lastContentAlpha = 1;
+  // Only these fade; everything else (e.g. .timer-wrapper) stays visible
+  const contentFadeTargets = '.audio-toggle, .link-to-lobby';
 
   // 3. Variabler för Ambient Animation
   const ambientDelayMs = 1500;
@@ -1091,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
       contentAlpha = Math.round(Math.min(1, Math.max(0, contentAlpha)) * 100) / 100;
       if (contentAlpha !== lastContentAlpha) {
           lastContentAlpha = contentAlpha;
-          for (const child of banner.children) {
+          for (const child of banner.querySelectorAll(contentFadeTargets)) {
               // '' at full alpha hands opacity back to Webflow/CSS
               child.style.opacity = contentAlpha >= 1 ? '' : contentAlpha;
               // invisible content must not catch clicks (logo link, buttons)
