@@ -1150,10 +1150,10 @@ body.game-finished .alternative-row {
   touch-action: auto !important;    /* normal touch scroll again */
 }
 
-
+/* ────── CORRECT OR WRONG ANSWER SYMBOLS ────── */
 .review-mode .alternative-row::before {
   content: ""; position: absolute; left: -1rem; top: 50%;
-  width: 2rem; height: 2rem; transform: translateY(-50%);
+  width: 1.4rem; height: 1.4rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }
 .review-mode .alternative-row.is-correct-choice::before {
