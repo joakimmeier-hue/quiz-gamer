@@ -2791,14 +2791,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactEl = document.querySelector('.contact-wrapper');
   if (!contactEl) return;
 
-  // The scrolling container inside About
-  const scrollContainer = contactEl.closest('.about-wrapper') || null;
+  // The element that actually scrolls (fires the scroll events): the overlay with
+  // .overlay-scroll. .about-wrapper only moves inside it, so it never fires scroll.
+  const scrollContainer = contactEl.closest('.overlay-scroll') || null;
 
   // Stable anchor: the parent row is never rotated, so its position
   // does not change while the flip animation plays
   const anchor = contactEl.parentElement;
 
-  const TRIGGER = 0.58;  // trigger line, 65% from the top of the container
+  const TRIGGER = 0.58;  // trigger line, xx% from the top of the container
   const DEAD_ZONE = 60;  // px of extra scroll needed before it flips back
 
   let ticking = false;
