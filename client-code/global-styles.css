@@ -369,7 +369,8 @@ body.menu-is-open .hamburger {
    Tune per wrapper: --fade-in (fully hidden down to here, relative to the banner's bottom edge)
    and --fade-out (fully visible from here). */
 .game-grid,
-.game-wrapper {
+.game-wrapper,
+.questions-column {
   --mask-y: 0px;
   --fade-top: 0px;
   --fade-in: -37px;
@@ -386,7 +387,8 @@ body.menu-is-open .hamburger {
 /* Start pages etc.: the fade lives INSIDE the banner's area: fully visible at the banner's
    bottom line, fading to 0 at the banner's top edge. Below the line: always fully visible.
    -8rem = the banner's height; change it if .banner-responsive changes height. */
-.game-wrapper {
+.game-wrapper,
+.questions-column {
   --fade-in: -4rem;
   --fade-out: 0px;
 }
@@ -1084,12 +1086,12 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
 /* ────────────────── GAME RUNNING PAGES ──────────────────
 /* Questions reveal: waits for body.core-ready (set on corePageReady), so the delay counts
    from when the page is revealed, not from page load. Tune the delay here. */
-.questions-v { opacity: 0; }
-body.core-ready .questions-v {
+.questions-column { opacity: 0; }
+body.core-ready .questions-column {
   animation: questionFadeIn 0.5s ease-out var(--qv-delay, 3.85s) both;
 }
 /* Review page: no fade-in, cards just show (must stay after the rule above) */
-body.review-mode .questions-v { opacity: 1; animation: none; }
+body.review-mode .questions-column { opacity: 1; animation: none; }
 /* Time-limit games: timer shows "01:59" over a smaller, dimmer "/2:00" (set by the timer script) */
 #timer-display.has-limit {
   /* column: two rows whether Webflow made the element flex or block */

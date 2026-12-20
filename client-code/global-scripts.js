@@ -225,7 +225,7 @@ function revealFoucElements() {
 }
    // 1. Primary Trigger: Reveal when corePageReady fires
   document.addEventListener('corePageReady', revealFoucElements);
-  // core-ready (starts the .questions-v fade-in) ONLY from the real corePageReady, never from the
+  // core-ready (starts the .questions-column fade-in) ONLY from the real corePageReady, never from the
   // 7.5s safety net below: on slow mobile, load/pageshow can come after 7.5s, and the questions
   // would then start their countdown before the 321-go + timer do.
   document.addEventListener('corePageReady', () => document.body.classList.add('core-ready'));
@@ -2867,6 +2867,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const PAIRS = [
     ['.game-grid', '.lobby-header'],         // lobby
     ['.game-wrapper', '.banner-responsive'], // start pages and others
+    ['.questions-column', '.banner-responsive'], // game pages, review page
   ];
   const items = PAIRS
     .map(([contentSel, bannerSel]) => ({
