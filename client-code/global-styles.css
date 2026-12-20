@@ -387,7 +387,7 @@ body.menu-is-open .hamburger {
    bottom line, fading to 0 at the banner's top edge. Below the line: always fully visible.
    -8rem = the banner's height; change it if .banner-responsive changes height. */
 .game-wrapper {
-  --fade-in: -8rem;
+  --fade-in: -4rem;
   --fade-out: 0px;
 }
 
