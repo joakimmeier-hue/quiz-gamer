@@ -1026,7 +1026,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Variabler för skroll (Scrub)
   let lastScrollY = window.scrollY;
   let baseY = 0; // Skrollens position (0 till -77)
-  const maxScrub = 111; // Max scrub percentage
+  const maxScrub = 83; // Max scrub percentage . was 77
   
   // 2. Variabler för Border Fade
   // Sätt RGB-värdet för din 'grey' färg (t.ex. 128, 128, 128 för grå eller 255, 255, 255 för vit)
