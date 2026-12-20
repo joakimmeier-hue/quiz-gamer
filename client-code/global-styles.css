@@ -760,8 +760,11 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
   to { opacity: 1; }
 }
 
-.mask-middle { transition: z-index 0s 0.3s; }
-.mask-middle:has(.w--open) { transition: z-index 0s; }
+.mask-middle,
+.gamestart-wrapper { transition: z-index 0s 0.3s; }
+.mask-middle:has(.w--open),
+.gamestart-wrapper:has(.w--open) { transition: z-index 0s; }
+
 
 .dropdown-gllist .game-level-option *,
 .dropdown-toggle-lvl .gamelevel-btn * {
@@ -902,7 +905,10 @@ body.lb-dd-open .exit-cross { pointer-events: none; }
   width: max-content;
   z-index: 100;
 }
-.mask-middle:has(.w--open) {
+/* Lift the game-start area above what follows while the tier dropdown is open */
+.gamestart-wrapper { position: relative; }
+.mask-middle:has(.w--open),
+.gamestart-wrapper:has(.w--open) {
   z-index: 700;
 }
 
