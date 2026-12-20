@@ -1143,16 +1143,18 @@ body.game-finished .alternative-row {
 
 /* ────── Score Review mode ────── */
 .review-mode .question-card { pointer-events: none; }          /* frozen */
-.review-mode .link-to-lobby { pointer-events: none; }          /* logo in every banner (static + season) not clickable */
+/* Banner UI (audio toggle, timer): on game pages a Webflow interaction fades it in when the game starts.
+   No game runs here, so show it straight away. !important beats the interaction's inline opacity. */
+.review-mode .banner-ui2 { opacity: 1 !important; visibility: visible !important; }
 .review-mode .alternative-row {
   position: relative;
   pointer-events: none !important;  /* beats the inline 'auto' from the 2s lock script */
   touch-action: auto !important;    /* normal touch scroll again */
 }
 
-/* ────── CORRECT OR WRONG ANSWER SYMBOLS ────── */
+/* ────── CORRECT OR WRONG ANSWER SYMBOLS ON ALTERNATIVE ROW ────── */
 .review-mode .alternative-row::before {
-  content: ""; position: absolute; left: -1rem; top: 50%;
+  content: ""; position: absolute; left: -0.6rem; top: 50%;
   width: 1.4rem; height: 1.4rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }
