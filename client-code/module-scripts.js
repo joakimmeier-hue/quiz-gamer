@@ -2170,7 +2170,7 @@ window.getScorecardIcon = (topic) =>
   SCORECARD_TOPIC_ICONS[String(topic || '').toLowerCase()] || SCORECARD_TOPIC_ICONS.default;
 // Move score-title animation helper
 const setTitleStart = () => {
-  const title = document.querySelector('.score-title-3');
+  const title = document.querySelector('.scorecard-label');
   if (!title) return;
 
  // Revisit: show the title at its final position instantly (no fly-in, no scale/fade transition)
