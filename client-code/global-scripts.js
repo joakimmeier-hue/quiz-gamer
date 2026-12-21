@@ -13,16 +13,14 @@ window.addEventListener('keydown', (e) => {
 }, true);
 
 // Turn off Lottie SUB-frame render, 30FPS stays 30, easier on CPUs
-// Only files made at 30fps or less are held to their own frames.
-// Files above 30fps (e.g. 60fps) keep normal smooth rendering, as before this code existed.
+// Applies to EVERY Lottie, whatever its fps. Don't stretch a file's duration in Webflow
+// (tick "Use built-in duration"), or it plays choppy: re-time the file, or add it to the list.
 // Exception list: these get sub-frame (smooth) rendering only on screens wider than 991px
 (function () {
   var SMOOTH_SELECTORS = ['.snowfall, .focus, .snake-back'];   // add more classes here
   var wide = window.matchMedia('(min-width: 992px)');
 
   function wantsSmooth(a) {
-    var fr = a.animationData && a.animationData.fr;
-    if (fr > 30) return true;                       // 60fps files: leave them smooth
     if (!wide.matches || !a.wrapper || !a.wrapper.closest) return false;
     return SMOOTH_SELECTORS.some(function (sel) { return a.wrapper.closest(sel); });
   }
@@ -31,14 +29,7 @@ window.addEventListener('keydown', (e) => {
     var w = window.Webflow && Webflow.require && Webflow.require('lottie');
     if (!w || !w.lottie) return false;
     w.lottie.setSubframeRendering(false);
-    w.lottie.getRegisteredAnimations().forEach(function (a) {
-      a.setSubframe(wantsSmooth(a));
-      // file not loaded yet (fps unknown): decide again once it is
-      if (!a.animationData && !a._sfHooked) {
-        a._sfHooked = true;
-        a.addEventListener('DOMLoaded', function () { a.setSubframe(wantsSmooth(a)); });
-      }
-    });
+    w.lottie.getRegisteredAnimations().forEach(function (a) { a.setSubframe(wantsSmooth(a)); });
     return true;
   }
 
