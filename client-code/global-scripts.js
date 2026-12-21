@@ -2810,45 +2810,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const open = overlays.some(isShown);
     if (open === root.classList.contains('overlay-is-open')) return;
     if (open && root.scrollHeight <= root.clientHeight) return; // page doesn't scroll: nothing to lock
-    if (open) lockWithFixedFix();
-    else unlockWithFixedFix();
+    root.classList.toggle('overlay-is-open', open);
   }
 
-  // FIX SMALL JUMP FROM THE SCROLL LOCK. Fixed elements ignore the reserved scrollbar space (scrollbar-gutter) once the page is locked:
-  // their box suddenly reaches under the old scrollbar, so right-anchored or centered ones jump right.
-  // Measure each fixed element before and after the lock and move it back by the difference.
-  // Uses the 'translate' property (not transform), and skips elements that already have one
-  // (e.g. animated by Webflow), so nothing else is overwritten.
-  // Phones (overlay scrollbars, 0px wide) skip all of this. The page is scanned for fixed
-  // elements only once, on the first lock; later locks just re-check that short list.
-  let shifted = [];
-  let fixedList = null;
-  function fixedOutsideOverlays() {
-    if (!fixedList) {
-      fixedList = [...document.body.querySelectorAll('*')].filter(el =>
-        !overlays.some(o => o.contains(el)) && getComputedStyle(el).position === 'fixed');
-    }
-    return fixedList.filter(el =>
-      el.isConnected && el.getClientRects().length && getComputedStyle(el).translate === 'none');
-  }
-  function lockWithFixedFix() {
-    if (innerWidth - root.clientWidth <= 0) { root.classList.add('overlay-is-open'); return; } // no scrollbar width: nothing can jump
-    const els = fixedOutsideOverlays();
-    const before = els.map(el => el.getBoundingClientRect());
-    root.classList.add('overlay-is-open');
-    shifted = [];
-    els.forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      // center difference: right-anchored moves the full gutter, a centered 100%-wide one half of it
-      const dx = Math.round(((r.left + r.right) - (before[i].left + before[i].right)) / 2);
-      if (dx) { el.style.setProperty('translate', `${-dx}px 0`); shifted.push(el); }
-    });
-  }
-  function unlockWithFixedFix() {
-    shifted.forEach(el => el.style.removeProperty('translate'));
-    shifted = [];
-    root.classList.remove('overlay-is-open');
-  }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
   // Webflow IX opens/closes overlays by writing style/class on the overlay, its parent, OR inside it:
   // on game pages the inventory overlay stays displayed and only .inventory-slider slides, so the
