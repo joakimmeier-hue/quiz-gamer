@@ -407,7 +407,9 @@ body .game-grid.is-skewed {
 }
 
 /* ──────────────────────────────── Audio toggle ──────────────────────── */
-#audio-toggle {
+/* .audio-toggle.audio-toggle = the class twice: same elements, but stronger than a plain .audio-toggle
+   (e.g. Webflow's own class styles), as the old #audio-toggle ID was. No ID: a page with two banners would repeat it. */
+.audio-toggle.audio-toggle {
   position: relative; 
   display: flex !important;
   justify-content: center;
@@ -421,17 +423,17 @@ body .game-grid.is-skewed {
   pointer-events: none !important;
 }
 
-#audio-toggle.is-visible {
+.audio-toggle.audio-toggle.is-visible {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
 
 /* ── Lobby Audio HOVER (Nu använder vi 'scale' egenskapen, inte transform) ── */
-#audio-toggle:hover {
+.audio-toggle.audio-toggle:hover {
   scale: 1.2;
 }
 
-#audio-toggle.is-clicked {
+.audio-toggle.audio-toggle.is-clicked {
   /* Här kör vi animationen. Den kommer att "stretchas" utöver din hover-skala */
   animation: clickStretch 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
@@ -460,7 +462,7 @@ body .game-grid.is-skewed {
   transform-origin: center center;
 }
 /* ── Lobby Audio LOGIK ── */
-#audio-toggle:not(.is-muted) .speaker-on {
+.audio-toggle.audio-toggle:not(.is-muted) .speaker-on {
   opacity: 1 !important;
   pointer-events: auto;
   /* Här kör vi två oberoende animationer. De krockar inte med något annat! */
@@ -469,9 +471,9 @@ body .game-grid.is-skewed {
     iconSwing 4s ease-in-out infinite;
 }
 
-#audio-toggle.is-muted .speaker-on { opacity: 0 !important; pointer-events: none; animation: none; }
-#audio-toggle.is-muted .speaker-off { opacity: 1 !important; pointer-events: auto; }
-#audio-toggle:not(.is-muted) .speaker-off { opacity: 0 !important; pointer-events: none; }
+.audio-toggle.audio-toggle.is-muted .speaker-on { opacity: 0 !important; pointer-events: none; animation: none; }
+.audio-toggle.audio-toggle.is-muted .speaker-off { opacity: 1 !important; pointer-events: auto; }
+.audio-toggle.audio-toggle:not(.is-muted) .speaker-off { opacity: 0 !important; pointer-events: none; }
 
   /* ── Lobby Audio toggle noise effect (Gör dem osynliga och absolut positionerade) ── */
 .noise-big, 
@@ -487,10 +489,10 @@ body .game-grid.is-skewed {
   50% { opacity: 1; }
   100% { opacity: 0; }
 }
-#audio-toggle.is-animating .noise-big { 
+.audio-toggle.audio-toggle.is-animating .noise-big { 
   animation: noiseFlash 0.2s ease-in-out 0.1s forwards; 
 }
-#audio-toggle.is-animating .noise-small { 
+.audio-toggle.audio-toggle.is-animating .noise-small { 
   animation: noiseFlash 0.2s ease-in-out 0.3s forwards; 
 }
 
@@ -1143,9 +1145,6 @@ body.game-finished .alternative-row {
 
 /* ────── Score Review mode ────── */
 .review-mode .question-card { pointer-events: none; }          /* frozen */
-/* Banner UI (audio toggle, timer): on game pages a Webflow interaction fades it in when the game starts.
-   No game runs here, so show it straight away. !important beats the interaction's inline opacity. */
-.review-mode .banner-ui2 { opacity: 1 !important; visibility: visible !important; }
 .review-mode .alternative-row {
   position: relative;
   pointer-events: none !important;  /* beats the inline 'auto' from the 2s lock script */
@@ -1154,7 +1153,7 @@ body.game-finished .alternative-row {
 
 /* ────── CORRECTION SYMBOLS ON ALTERNATIVE ROW. CORRECT OR WRONG ANSWER  ────── */
 .review-mode .alternative-row::before {
-  content: ""; position: absolute; left: -0.4rem; top: 50%;
+  content: ""; position: absolute; left: -0.3rem; top: 50%;
   width: 1.4rem; height: 1.4rem; transform: translateY(-50%);
   background: center / contain no-repeat; opacity: 0;
 }

@@ -973,7 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (contentAlpha !== lastContentAlpha) {
           lastContentAlpha = contentAlpha;
           for (const child of banner.querySelectorAll(contentFadeTargets)) {
-              // 'important' so it beats CSS like #audio-toggle.is-visible { opacity: 1 !important }.
+              // 'important' so it beats CSS like .audio-toggle.audio-toggle.is-visible { opacity: 1 !important }.
               // At full alpha the property is removed, handing control back to Webflow/CSS.
               if (contentAlpha >= 1) child.style.removeProperty('opacity');
               else child.style.setProperty('opacity', contentAlpha, 'important');
@@ -1343,7 +1343,7 @@ let isMuted = false;
 // ── FADE LOGIK ────────────────────────────────────────────────────────
 window.forceAudioUnmute = function() {
     if (isMuted) {
-        const toggleBtn = document.getElementById('audio-toggle');
+        const toggleBtn = getAudioToggles().find(t => t.offsetParent !== null) || getAudioToggles()[0];
         if (toggleBtn) toggleBtn.click(); 
     }
 };
@@ -1419,8 +1419,12 @@ function applyMuteState(muted, save = true, sfxDelayMs = 0) {
     if (muted && sfxDelayMs > 0) muteTimer = setTimeout(setSfx, sfxDelayMs);
     else setSfx();
     if (save) { try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {} }
-    const toggleBtn = document.getElementById('audio-toggle');
-    if (toggleBtn) toggleBtn.classList.toggle('is-muted', muted);
+    getAudioToggles().forEach(t => t.classList.toggle('is-muted', muted));
+}
+// Every audio toggle on the page. A page can hold more than one banner (e.g. review: default + winter),
+// each with its own toggle. Found by class: an ID would repeat, and getElementById only finds the first.
+function getAudioToggles() {
+    return Array.from(document.querySelectorAll('.audio-toggle'));
 }
 
   // ── WEB AUDIO API: 0 MS FÖRDRÖJNING (RAM-BUFFER) ──
@@ -1586,7 +1590,6 @@ document.addEventListener('click', (e) => {
 
 // ── HUVUDFUNKTION FÖR LJUD-INITIALISERING ──────────────────────
 function initAudio() {
-    const toggleBtn = document.getElementById('audio-toggle');
     
     const fromTopic = sessionStorage.getItem('fromTopic');
     sessionStorage.removeItem('fromTopic');
@@ -1597,11 +1600,11 @@ function initAudio() {
     try { storedMute = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
     applyMuteState(storedMute, false);
     // FIXA HOVER & KLICK-ZONER DIREKT I JS FÖR ATT SLIPPA SLÖHET
-    if (toggleBtn) {
+    getAudioToggles().forEach(toggleBtn => {
      // Säkerställ att ALLA barn till knappen (ikoner/divar) har pointer-events none
         const children = toggleBtn.querySelectorAll('*');
         children.forEach(child => child.style.pointerEvents = 'none');
-    }
+    });
     // TIDSHANTERING VID VANLIG PAGE LOAD (Från början)
     if (currentTopicId === 'lobby' || currentTopicId === 'uc') {
         // First load: start at this page's startTime from TOPICS (0 if missing)
@@ -1631,7 +1634,7 @@ function initAudio() {
     }
 
  // ── INTRO & VISIBILITETS-LOGIK ──
-    if (toggleBtn) {
+    getAudioToggles().forEach(toggleBtn => {
         const isLobby = currentTopicId === 'lobby';
         if (isLobby) {
             // Lobby: visible at once WITHOUT its own fade. The Webflow interaction
@@ -1671,7 +1674,7 @@ toggleBtn.addEventListener('click', (e) => {
         toggleBtn.classList.remove('is-animating');
     }, 600);  
 	});
-  }
+  });
 }
 
 // ────────────── NAVBAR ──────────────
