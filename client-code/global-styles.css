@@ -53,7 +53,7 @@
 /* Scrollbar color */
 html { scrollbar-color: #5a5a5a transparent; }
 
-/* While an .overlay-scroll is visible (set by JS in global-scripts): lock the page behind it.
+/* Scroll lock. While an .overlay-scroll is visible (set by JS in global-scripts): lock the page behind it.
    scrollbar-gutter keeps the page scrollbar's space, so nothing jumps sideways. */
 html.overlay-is-open {
   overflow: hidden;
@@ -561,6 +561,7 @@ body .game-grid.is-skewed {
    traps its position:fixed children, so .i-closer-game (fixed, inset 0) scrolled away with the overlay.
    The overlay itself is never moved (only the slider is), so its transform can go.
    Needs .inventory-slider set to Absolute (not Fixed) in Webflow, or it would stop scrolling with the overlay. */
+
 .inventory-overlay { transform: none !important; }
 
 .player-info.username {

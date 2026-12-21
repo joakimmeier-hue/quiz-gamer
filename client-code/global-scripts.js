@@ -2810,7 +2810,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const open = overlays.some(isShown);
     if (open === root.classList.contains('overlay-is-open')) return;
     if (open && root.scrollHeight <= root.clientHeight) return; // page doesn't scroll: nothing to lock
-    root.classList.toggle('overlay-is-open', open);
+    if (open) lockWithFixedFix();
+    else unlockWithFixedFix();
+  }
+
+  // Fixed elements ignore the reserved scrollbar space (scrollbar-gutter) once the page is locked:
+  // their box suddenly reaches under the old scrollbar, so right-anchored or centered ones jump right.
+  // Measure each fixed element before and after the lock and move it back by the difference.
+  // Uses the 'translate' property (not transform), and skips elements that already have one
+  // (e.g. animated by Webflow), so nothing else is overwritten.
+  let shifted = [];
+  function fixedOutsideOverlays() {
+    return [...document.body.querySelectorAll('*')].filter(el =>
+      !overlays.some(o => o.contains(el)) &&
+      el.getClientRects().length &&
+      getComputedStyle(el).position === 'fixed' &&
+      getComputedStyle(el).translate === 'none');
+  }
+  function lockWithFixedFix() {
+    const els = fixedOutsideOverlays();
+    const before = els.map(el => el.getBoundingClientRect());
+    root.classList.add('overlay-is-open');
+    shifted = [];
+    els.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      // center difference: right-anchored moves the full gutter, a centered 100%-wide one half of it
+      const dx = Math.round(((r.left + r.right) - (before[i].left + before[i].right)) / 2);
+      if (dx) { el.style.setProperty('translate', `${-dx}px 0`); shifted.push(el); }
+    });
+  }
+  function unlockWithFixedFix() {
+    shifted.forEach(el => el.style.removeProperty('translate'));
+    shifted = [];
+    root.classList.remove('overlay-is-open');
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
   // Webflow IX opens/closes overlays by writing style/class on the overlay, its parent, OR inside it:
