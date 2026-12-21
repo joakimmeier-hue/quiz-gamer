@@ -905,11 +905,12 @@ document.addEventListener('DOMContentLoaded', () => {
   let baseY = 0; // Skrollens position (0 till -80)
   const maxScrub = 90; // Max scrub percentage. How far the banner can move up (in % of its height) when scrolling down.
   
-  // 2. Variabler för Border Fade
-  // Sätt RGB-värdet för din 'grey' färg (t.ex. 128, 128, 128 för grå eller 255, 255, 255 för vit)
-  const borderRGB = '128, 128, 128'; 
-  const startAlpha = 1.0; // Fullt synlig vid scroll 0
-  const endAlpha = 0.0;   // Helt osynlig när den når -80%
+  // 2. Bottom stroke fade: .banner-stroke inside the banner (its color/size set in Webflow).
+  //    Fades by opacity, so the Designer color is what shows.
+  const stroke = banner.querySelector('.banner-stroke');
+  const startAlpha = 1.0; // fully visible at scroll 0
+  const endAlpha = 0.0;   // invisible at the banner's full move up
+  let lastStrokeAlpha = -1;
 
   // Content fade (the banner's children), as share of the full move up (0 = resting, 1 = fully up)
   const contentFadeStart = 0.80; // starts fading here
@@ -962,9 +963,13 @@ document.addEventListener('DOMContentLoaded', () => {
       // 2. Beräkna synkad Border Alpha utifrån skroll-progress (0 till 1)
       let progress = Math.abs(baseY) / maxScrub; // 0 i toppen, 1 vid full scrub
       let currentAlpha = startAlpha - (progress * (startAlpha - endAlpha));
-      
-      // Applicera färg och alpha på kanten
-      banner.style.borderColor = `rgba(${borderRGB}, ${currentAlpha})`;
+      currentAlpha = Math.round(Math.min(1, Math.max(0, currentAlpha)) * 100) / 100;
+
+      // Fade the stroke; written only when it changes
+      if (stroke && currentAlpha !== lastStrokeAlpha) {
+        lastStrokeAlpha = currentAlpha;
+        stroke.style.opacity = currentAlpha;
+      }
 
       // 3. Content fade: fully visible until contentFadeStart of the way up,
       //    then fades to 0 at contentFadeEnd. Written only when it changes.
