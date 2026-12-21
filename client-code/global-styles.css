@@ -557,6 +557,12 @@ body .game-grid.is-skewed {
 }
 
 /* ─────────────────────────────────── INVENTORY ─────────────────────────────────── */
+/* Webflow interactions leave an inline transform: translate3d(0,0,0) on the overlay. Any transform on a parent
+   traps its position:fixed children, so .i-closer-game (fixed, inset 0) scrolled away with the overlay.
+   The overlay itself is never moved (only the slider is), so its transform can go.
+   Needs .inventory-slider set to Absolute (not Fixed) in Webflow, or it would stop scrolling with the overlay. */
+.inventory-overlay { transform: none !important; }
+
 .player-info.username {
   pointer-events: none;
 }
