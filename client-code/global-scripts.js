@@ -17,7 +17,7 @@ window.addEventListener('keydown', (e) => {
 // Files above 30fps (e.g. 60fps) keep normal smooth rendering, as before this code existed.
 // Exception list: these get sub-frame (smooth) rendering only on screens wider than 991px
 (function () {
-  var SMOOTH_SELECTORS = ['.snowfall, .focus'];   // add more classes here
+  var SMOOTH_SELECTORS = ['.snowfall, .focus, .snake-back'];   // add more classes here
   var wide = window.matchMedia('(min-width: 992px)');
 
   function wantsSmooth(a) {
