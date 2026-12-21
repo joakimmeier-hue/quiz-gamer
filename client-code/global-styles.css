@@ -560,8 +560,9 @@ body .game-grid.is-skewed {
 .player-info.username {
   pointer-events: none;
 }
-/* 2. Override: Enable interaction ONLY on the lobby page */
-.body-1.lobby .player-info.username {
+/* 2. Override: clickable (change username) ONLY in the inventory's lobby variant.
+   Matched on the variant attribute Webflow writes on the component's root, so no body class is needed. */
+[data-wf--inventory--variant="lobby"] .player-info.username {
     pointer-events: auto !important;
 }
 
