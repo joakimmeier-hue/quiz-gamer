@@ -2814,20 +2814,25 @@ document.addEventListener('DOMContentLoaded', () => {
     else unlockWithFixedFix();
   }
 
-  // Fixed elements ignore the reserved scrollbar space (scrollbar-gutter) once the page is locked:
+  // FIX SMALL JUMP FROM THE SCROLL LOCK. Fixed elements ignore the reserved scrollbar space (scrollbar-gutter) once the page is locked:
   // their box suddenly reaches under the old scrollbar, so right-anchored or centered ones jump right.
   // Measure each fixed element before and after the lock and move it back by the difference.
   // Uses the 'translate' property (not transform), and skips elements that already have one
   // (e.g. animated by Webflow), so nothing else is overwritten.
+  // Phones (overlay scrollbars, 0px wide) skip all of this. The page is scanned for fixed
+  // elements only once, on the first lock; later locks just re-check that short list.
   let shifted = [];
+  let fixedList = null;
   function fixedOutsideOverlays() {
-    return [...document.body.querySelectorAll('*')].filter(el =>
-      !overlays.some(o => o.contains(el)) &&
-      el.getClientRects().length &&
-      getComputedStyle(el).position === 'fixed' &&
-      getComputedStyle(el).translate === 'none');
+    if (!fixedList) {
+      fixedList = [...document.body.querySelectorAll('*')].filter(el =>
+        !overlays.some(o => o.contains(el)) && getComputedStyle(el).position === 'fixed');
+    }
+    return fixedList.filter(el =>
+      el.isConnected && el.getClientRects().length && getComputedStyle(el).translate === 'none');
   }
   function lockWithFixedFix() {
+    if (innerWidth - root.clientWidth <= 0) { root.classList.add('overlay-is-open'); return; } // no scrollbar width: nothing can jump
     const els = fixedOutsideOverlays();
     const before = els.map(el => el.getBoundingClientRect());
     root.classList.add('overlay-is-open');

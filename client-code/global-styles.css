@@ -53,7 +53,7 @@
 /* Scrollbar color */
 html { scrollbar-color: #5a5a5a transparent; }
 
-/* Scroll lock. While an .overlay-scroll is visible (set by JS in global-scripts): lock the page behind it.
+/* SCROLL LOCK. While an .overlay-scroll is visible (set by JS in global-scripts): lock the page behind it.
    scrollbar-gutter keeps the page scrollbar's space, so nothing jumps sideways. */
 html.overlay-is-open {
   overflow: hidden;
