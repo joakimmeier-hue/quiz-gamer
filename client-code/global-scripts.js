@@ -1,3 +1,7 @@
+// ★ PAGE TRANSITIONS ONE NUMBER for every fade on the site, SOUND AND PICTURE: page out (black screen + music down),
+//   page in (reveal + music up), tab return. Change it here and everything stays in sync. ★
+const FADE_MS = 500;
+
 function getVisibleCreateProfileModal() {
   return Array.from(document.querySelectorAll('#create-profile, .create-profile')).find((modal) => {
     const style = window.getComputedStyle(modal);
@@ -761,7 +765,7 @@ window.launchGame = async function(topic, tier) {
   if (nowMs - (window.lastStartAttempt || 0) < 3000) return;
   window.lastStartAttempt = nowMs;
   // FADE OUT IMMEDIATELY (also starts the 1.2s Lottie timer)
-  window.showGameLoadingOverlay('0.5s', true);
+  window.showGameLoadingOverlay();
   try {
     const session = await window.triggerStartGame(topic, tier);
     sessionStorage.setItem('activeSessionId', session.sessionId);
@@ -1358,6 +1362,7 @@ window.forceAudioUnmute = function() {
 // cancels the running one, so two fades can never pull the volume in opposite directions.
 // Curved, not linear: fade out drops fast and ends in a soft tail, so the last bit before
 // silence is very quiet (no click). Fade in is the mirror image.
+// FADE_MS: defined at the very top of this file (one number for every fade).
 let musicFadeTimer = null;
 function fadeMusicTo(target, ms) {
     clearInterval(musicFadeTimer);
@@ -1375,9 +1380,9 @@ function fadeMusicTo(target, ms) {
     }, 16);
 }
 window.fadeMusicTo = fadeMusicTo;
-// Fade to silence before a page change (default 400 ms). The page must not unload before it
+// Fade to silence before a page change (default FADE_MS). The page must not unload before it
 // reaches 0, or the sound is cut mid-wave: that's the "blip".
-window.fadeOutMusic = function(ms = 400) {
+window.fadeOutMusic = function(ms = FADE_MS) {
     if (audio && !audio.paused && audio.volume > 0) fadeMusicTo(0, ms);
 };
 function seekWhenReady(t) {
@@ -1388,7 +1393,7 @@ function seekWhenReady(t) {
     }
 }
 // forceInstant: full volume at once. fadeMs: length of the fade in (default 1 s).
-window.startMusic = function(forceInstant = false, fadeMs = 1000) {
+window.startMusic = function(forceInstant = false, fadeMs = FADE_MS) {
     if (!currentConfig.url) return;
     if (!audio.paused) {
         // Playing but silent = left faded out (e.g. back button restored the page from cache): fade back up
@@ -1624,7 +1629,7 @@ function initAudio() {
         const isInternalNavigation = savedTime && (!fromTopic || fromTopic === currentTopicId);
         if (isInternalNavigation) {
             audio.currentTime = parseFloat(savedTime);
-            window.startMusic(false, 400); // same song continues: short fade in (the old page faded it out)
+            // same song continues from here. It is started in revealArrival, together with the reveal.
         } else {
             audio.currentTime = currentConfig.startTime || 0;
         }
@@ -1806,7 +1811,7 @@ function lobbySkipFinished() {
       const themeColor = document.body.getAttribute('data-theme') === 'light' ? '#ffffff' : '#000000';
       const bgColor = savedColor || themeColor;
       fadeScreen = document.createElement('div');
-      fadeScreen.style.cssText = `position:fixed;inset:0;z-index:1000005;background:${bgColor};transition:opacity 0.9s ease;opacity:1;pointer-events:none;`;
+      fadeScreen.style.cssText = `position:fixed;inset:0;z-index:1000005;background:${bgColor};transition:opacity ${FADE_MS}ms ease;opacity:1;pointer-events:none;`;
       document.body.appendChild(fadeScreen);
     }
     waitFor(() => document.readyState === 'complete' && window.gsap).then(() => {
@@ -1826,7 +1831,7 @@ function lobbySkipFinished() {
           requestAnimationFrame(() => {
             fadeScreen.style.opacity = '0';
           });
-          setTimeout(() => { fadeScreen.remove(); }, 950);
+          setTimeout(() => { fadeScreen.remove(); }, FADE_MS + 50);
         }
       }, 300);
     });
@@ -1839,7 +1844,7 @@ function lobbySkipFinished() {
     const textColor = document.body.getAttribute('data-theme') === 'light' ? '#000000' : '#ffffff';
     const overlay = document.createElement('div');
     overlay.id = 'back-overlay';
-    overlay.style.cssText = `position:fixed;inset:0;z-index:1000000;background:${themeColor};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 1.0s ease;opacity:1;`;
+    overlay.style.cssText = `position:fixed;inset:0;z-index:1000000;background:${themeColor};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity ${FADE_MS}ms ease;opacity:1;`;
     overlay.innerHTML = `<style>@keyframes softBlink {0%,100%{opacity:0;}50%{opacity:1;}}</style>
       <span style="font-size:1rem;color:${textColor};text-transform:uppercase;letter-spacing:0.08em;animation:softBlink 1.5s ease-in-out infinite;">Click to continue</span>`;
     
@@ -1856,7 +1861,7 @@ function lobbySkipFinished() {
         setTimeout(function() {
         overlay.remove();
         runSkip(true);
-      }, 1000); 
+      }, FADE_MS);
     };
     const blockAndClose = function(e) {
       e.preventDefault();
@@ -1945,8 +1950,10 @@ window.addEventListener('pageshow', (event) => {
     const introOverlay = document.querySelector('.intro-overlay-grp');
     const isIntroActive = introOverlay && introOverlay.style.display !== 'none';
     
-    if (currentTopicId !== 'lobby' || !isIntroActive) {
-        window.startMusic(false, 400);   // short fade in: the page faded the music out when it was left
+    // Topic pages: a normal arrival starts the music in revealArrival, TOGETHER with the reveal.
+    // Only a back-button restore from cache (which skips that) starts it here.
+    if (currentTopicId === 'lobby' ? !isIntroActive : event.persisted) {
+        window.startMusic(false);   // fade in: the page faded the music out when it was left
     }
 });
 
@@ -1973,7 +1980,7 @@ document.addEventListener("visibilitychange", function() {
     if (audio.dataset.wasPlaying === "true" && !isMuted) {
       audio.volume = 0;
       audio.play().catch(() => {});
-      fadeMusicTo(currentConfig.volume, 1000);
+      fadeMusicTo(currentConfig.volume, FADE_MS);
       audio.dataset.wasPlaying = "false";
     }
     document.querySelectorAll('video').forEach(v => {
@@ -1987,7 +1994,6 @@ document.addEventListener("visibilitychange", function() {
 });
 
 // ── POWER SAVE (VIDEO) ──────────────────────────────────────
-
 const powerSaveVideos = () => {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -2058,7 +2064,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// ────────────────── GLOBAL TRANSITION COLOR OVERLAY & LOTTIE MANAGER ────────────────────────────────
+// ────────────────── PAGE TRANSITIONS: black fade + music fade + loading Lottie + page exit + link clicks ──────────
+// Everything here is timed by FADE_MS (top of this file). The music fade itself (fadeMusicTo) lives
+// in the music section, next to the audio element.
  // LOTTIE PLAYER NEEDED FOR TRANSITION LOADING SCREEN
   // ── LADDA LOTTIE-SPELAREN ─────────────────────────────────────────────
 if (!document.querySelector('script[src*="lottie-player"]')) {
@@ -2067,9 +2075,12 @@ if (!document.querySelector('script[src*="lottie-player"]')) {
     document.head.appendChild(script);
 }
 // 1. SETTINGS
-const LOTTIE_DELAY_MS = 1200;
+// All timing comes from FADE_MS (see the music section). The loading Lottie is only for REAL
+// waits: it appears once the screen has been fully black for one more FADE_MS and the next page
+// still isn't ready. A quick page change never shows it.
+const LOTTIE_DELAY_MS = FADE_MS;   // counted from when the screen is fully black
 const LOTTIE_SRC = 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a159263c0394fc57a0ee84a_962792dc67ce51e5c4c257e12e5f7b7f_loading-game-2.json';
-const revealDuration = '0.8s';
+const revealDuration = `${FADE_MS}ms`;
 const isGamePage = /^\/(quiz-game|gma-game|(spring|summer|autumn|winter)-game)\/?$/.test(window.location.pathname);
 const isReviewPage = /^\/score-review\/?$/.test(window.location.pathname);
 const waitsForData = isGamePage || isReviewPage;   // pages that fire 'questionsLoaded' themselves
@@ -2102,7 +2113,7 @@ window.injectLottiePlayer = function(instant = false) {
 
   const wrap = document.createElement('div');
   wrap.className = 'lottie-wrapper-inner';
-  wrap.style.cssText = `display:flex;justify-content:center;align-items:center;height:100svh;width:100vw;opacity:${instant ? 1 : 0};transition:opacity 0.3s ease;`;
+  wrap.style.cssText = `display:flex;justify-content:center;align-items:center;height:100svh;width:100vw;opacity:${instant ? 1 : 0};transition:opacity ${FADE_MS}ms ease;`;
   // white (or near-white) overlay: flip the Lottie so it stays visible
   const bg = (getComputedStyle(overlay).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
   const brightness = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2];   // standard perceived brightness, 0-255
@@ -2126,8 +2137,13 @@ window.injectLottiePlayer = function(instant = false) {
 
   if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.opacity = '1'; }));
 };
-// 3. SHOW / HIDE (both global, usable for the # navigation too)
-window.showGameLoadingOverlay = function(speed = '0.5s', enableLottieDelay = true) {
+// 3. THE ONE FADE PAIR (sound + picture together, both FADE_MS long)
+//   showGameLoadingOverlay = PAGE OUT: screen fades to black and the music fades to silence
+//   hideGameLoadingOverlay = PAGE IN:  screen is revealed and playing music fades back up
+// (Music that hasn't started yet is started by its own page logic at the same moment as the reveal.)
+window.showGameLoadingOverlay = function(enableLottieDelay = true) {
+  const speed = `${FADE_MS}ms`;
+  if (window.fadeOutMusic) window.fadeOutMusic();
   fetch(LOTTIE_SRC).catch(() => {});
   const overlay = document.getElementById('global-transition-overlay');
   if (!overlay) return;
@@ -2149,7 +2165,7 @@ window.showGameLoadingOverlay = function(speed = '0.5s', enableLottieDelay = tru
 
     if (!sessionStorage.getItem('transitionStart')) {
     // count from when the screen is fully covered, not from the click
-    sessionStorage.setItem('transitionStart', Date.now() + parseFloat(speed) * 1000);
+    sessionStorage.setItem('transitionStart', Date.now() + FADE_MS);
   }
   clearTimeout(lottieDelayTimeout);
   if (enableLottieDelay) startLottieTimer();
@@ -2163,6 +2179,9 @@ window.hideGameLoadingOverlay = function() {
   lottieDelayTimeout = null;
   sessionStorage.removeItem('transitionStart');
   sessionStorage.removeItem('lottieShownAt');
+  // music that is still playing (faded out, e.g. a failed start) comes back up with the picture
+  if (typeof audio !== 'undefined' && !audio.paused && window.fadeMusicTo) window.fadeMusicTo(currentConfig.volume, FADE_MS);
+  overlay.style.transition = `opacity ${revealDuration} ease`;
   overlay.style.opacity = '0';
   overlay.style.pointerEvents = 'none';
   overlay.style.cursor = 'auto';
@@ -2172,8 +2191,59 @@ window.hideGameLoadingOverlay = function() {
     if (overlay.style.opacity !== '0') return;  // a new transition has started, leave it alone
     overlay.style.display = 'none';
     overlay.innerHTML = '';
-  }, parseFloat(revealDuration) * 1000 + 50);
+  }, FADE_MS + 50);
 };
+
+// ── PAGE EXIT (every navigation goes through here) ─────────────────────────────
+// isFinishBtn: lets the next page be /score (score pages refuse visitors without it).
+window.triggerPageExit = function(url, isFinishBtn = false) {
+    if (isExiting) return;
+    isExiting = true;
+    if (typeof currentSlug !== 'undefined') sessionStorage.setItem('navFrom', currentSlug);
+    
+    if (isFinishBtn || /^\/score\/?$/.test(url)) {
+    sessionStorage.setItem('scoreAuthorized', 'true');
+    }
+    sessionStorage.setItem('skipIntro', 'true');
+
+    if (typeof getTopicFromUrl === 'function' && typeof currentTopicId !== 'undefined') {
+        const targetTopicId = getTopicFromUrl(url);
+        const changingTopic = currentTopicId !== targetTopicId;
+
+        if (changingTopic) {
+            sessionStorage.setItem('fromTopic', currentTopicId);
+        } else {
+            sessionStorage.removeItem('fromTopic');
+        }
+    }
+
+    // PAGE OUT: black screen + music to silence, together (FADE_MS). Navigate only when both are
+    // done + 80 ms margin, so the unload never cuts audible sound (the "blip").
+    // If the screen was already black (start button waited for the server), only the margin is left.
+    window.showGameLoadingOverlay(true);
+    const coveredAt = parseInt(sessionStorage.getItem('transitionStart'), 10) || (Date.now() + FADE_MS);
+    setTimeout(() => {
+        clearTimeout(lottieDelayTimeout);   // never start a Lottie on a page that is already leaving
+        window.location.href = url;
+    }, Math.max(80, coveredAt + 80 - Date.now()));
+};
+
+// ────────────── CLICK HANDLER FOR LINKS ──────────────────────────────────────────
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
+    const href = link.getAttribute('href');
+    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.pp-dropdown, .i-closer-game, .button.i-lobby-back, .games-link-block')) return;
+    e.preventDefault();
+
+    // Check if the user is clicking the finish button / navigating to the score page
+    const isHeadingToScore = href.includes('score') || link.classList.contains('finish-btn');
+
+    // Short pause before the fade, so the click sound and press animation are seen and heard.
+    // Tied to FADE_MS (200 ms at 500). The boss level gets a longer, dramatic pause (1000 ms at 500).
+    const clickPauseMs = link.id === 'boss-level-game-1' ? FADE_MS * 2 : Math.round(FADE_MS * 0.4);
+    setTimeout(() => window.triggerPageExit(href, isHeadingToScore), clickPauseMs);
+});
 
 // ── TRANSITION OVERLAY INITIALIZATION ON PAGE LOAD ─────────────────────────────────
 const overlay = document.createElement('div');
@@ -2224,63 +2294,6 @@ window.addEventListener('pageshow', (e) => {
   } else {
     tryReveal();
   }
-});
-
-// ── GLOBAL EXIT FUNCTION (STANDARD LINKS) ─────────────────────────────
-window.triggerPageExit = function(url, isSlowFinish = false, isFinishBtn = false) {
-    if (isExiting) return;
-    isExiting = true;
-    if (typeof currentSlug !== 'undefined') sessionStorage.setItem('navFrom', currentSlug);
-    
-    if (isFinishBtn || /^\/score\/?$/.test(url)) {
-    sessionStorage.setItem('scoreAuthorized', 'true');
-    }
-    sessionStorage.setItem('skipIntro', 'true');
-    let isLeavingLobby = false;
-
-    if (typeof getTopicFromUrl === 'function' && typeof currentTopicId !== 'undefined') {
-        const targetTopicId = getTopicFromUrl(url);
-        const changingTopic = currentTopicId !== targetTopicId;
-        isLeavingLobby = currentTopicId === 'lobby' && targetTopicId !== 'lobby';
-
-        if (changingTopic) {
-            sessionStorage.setItem('fromTopic', currentTopicId);
-        } else {
-            sessionStorage.removeItem('fromTopic');
-        }
-    }
-
-    let durationMs = 500;
-    if (isSlowFinish)   durationMs = 800;
-    if (isLeavingLobby) durationMs = 1000;
-    // ALWAYS fade the music to silence before the page unloads (also same-song pages: the
-    // unload cuts it either way, and a cut at full volume is the blip). Ends 100 ms before
-    // the navigation, so it is truly at 0 when the page goes.
-    if (window.fadeOutMusic) window.fadeOutMusic(Math.max(250, durationMs - 100));
-    const fadeSpeedStr = `${(durationMs / 1000).toFixed(1)}s`;
-    window.showGameLoadingOverlay(fadeSpeedStr, true);
-        setTimeout(() => {
-        clearTimeout(lottieDelayTimeout);   // never start a Lottie on a page that is already leaving
-        window.location.href = url;
-    }, durationMs);
-};
-
-// ── CLICK HANDLER FÖR LÄNKAR ──────────────────────────────────────────
-document.addEventListener('click', function(e) {
-    const link = e.target.closest('a');
-    if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
-    const href = link.getAttribute('href');
-    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.pp-dropdown, .i-closer-game, .button.i-lobby-back, .games-link-block')) return;
-    e.preventDefault();
-
-    // Check if the user is clicking the finish button / navigating to the score page
-    const isHeadingToScore = href.includes('score') || link.classList.contains('finish-btn');
-
-    if (link.id === 'boss-level-game-1') {
-        setTimeout(() => window.triggerPageExit(href, false), 1000);
-    } else {
-        setTimeout(() => window.triggerPageExit(href, isHeadingToScore, isHeadingToScore), 200);
-    }
 });
 
 // ── KEYBOARD START FOR THE LOBBY INTRO (ENTER / SPACE) ─────────────────────────
@@ -3268,7 +3281,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
                 if (window.triggerPageExit) {
                     isNavigating = true;
-                    window.triggerPageExit(targetUrl, true);
+                    window.triggerPageExit(targetUrl);
                     setTimeout(forceCloseAndClear, 500);
                 } else {
                     window.location.href = targetUrl;

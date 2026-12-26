@@ -860,7 +860,7 @@ function resolvePendingAction() {
     }
 
     if (typeof window.triggerPageExit === 'function') {
-      window.triggerPageExit(pendingAction, false);
+      window.triggerPageExit(pendingAction);
     } else {
       window.location.href = pendingAction;
     }
@@ -1199,7 +1199,7 @@ if (option && !isGameSide) {
         // password overlay is opened by the Webflow interaction, nothing to navigate to
       } else {
         if (typeof window.triggerPageExit === 'function') {
-          window.triggerPageExit(gameBtn.href, false);
+          window.triggerPageExit(gameBtn.href);
         } else {
           window.location.href = gameBtn.href;
         }
@@ -2099,7 +2099,7 @@ document.addEventListener('click', async function(e) {
 
     // 5. Exit page transition
     if (window.triggerPageExit) {
-      window.triggerPageExit('/score', true, true);
+      window.triggerPageExit('/score', true);
     } else {
       setTimeout(() => { window.location.href = '/score'; }, 2000);
     }
@@ -2613,11 +2613,11 @@ if (currentSlug === 'score') {
     if (!e.target.closest('.global-info .button.accept')) return;
 
         pendingReviewPayment = false;   // also stops double clicks
-    if (window.showGameLoadingOverlay) window.showGameLoadingOverlay('0.8s', true);   // fade in right away
+    if (window.showGameLoadingOverlay) window.showGameLoadingOverlay();   // fade to black right away (sound follows)
     try {
       await payForReviewFn({});     // no amount is sent, the server decides the cost
       sessionStorage.setItem('reviewPaid', 'true');
-      if (window.triggerPageExit) window.triggerPageExit('/' + REVIEW_SLUG, true, true);
+      if (window.triggerPageExit) window.triggerPageExit('/' + REVIEW_SLUG, true);
       else window.location.href = '/' + REVIEW_SLUG;
     } catch (err) {
       console.error('Review payment failed:', err);
