@@ -1354,20 +1354,31 @@ window.forceAudioUnmute = function() {
         if (toggleBtn) toggleBtn.click(); 
     }
 };
-window.fadeOutMusic = function() {
-    if (audio && audio.volume > 0 && !isMuted) {
-        const startVol = audio.volume;
-        const steps = 50; 
-        const stepAmount = startVol / steps;
-        let fadeOut = setInterval(() => {
-            if (audio.volume - stepAmount > 0) { 
-                audio.volume -= stepAmount; 
-            } else { 
-                audio.volume = 0; 
-                clearInterval(fadeOut); 
-            }
-        }, 20);
-    }
+// THE ONE music fade. Every fade (in, out, tab return) goes through here, and a new fade
+// cancels the running one, so two fades can never pull the volume in opposite directions.
+// Curved, not linear: fade out drops fast and ends in a soft tail, so the last bit before
+// silence is very quiet (no click). Fade in is the mirror image.
+let musicFadeTimer = null;
+function fadeMusicTo(target, ms) {
+    clearInterval(musicFadeTimer);
+    musicFadeTimer = null;
+    target = Math.max(0, Math.min(1, target));
+    const start = audio.volume;
+    if (!ms || ms <= 0 || start === target) { audio.volume = target; return; }
+    const goingDown = target < start;
+    const t0 = performance.now();
+    musicFadeTimer = setInterval(() => {
+        const p = Math.min(1, (performance.now() - t0) / ms);
+        const curve = goingDown ? 1 - (1 - p) * (1 - p) : p * p;
+        audio.volume = Math.max(0, Math.min(1, start + (target - start) * curve));
+        if (p >= 1) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+    }, 16);
+}
+window.fadeMusicTo = fadeMusicTo;
+// Fade to silence before a page change (default 400 ms). The page must not unload before it
+// reaches 0, or the sound is cut mid-wave: that's the "blip".
+window.fadeOutMusic = function(ms = 400) {
+    if (audio && !audio.paused && audio.volume > 0) fadeMusicTo(0, ms);
 };
 function seekWhenReady(t) {
     if (audio.readyState >= 1) {
@@ -1376,28 +1387,21 @@ function seekWhenReady(t) {
         audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true });
     }
 }
-window.startMusic = function(forceInstant = false) {
-    if (!audio.paused || !currentConfig.url) return; 
+// forceInstant: full volume at once. fadeMs: length of the fade in (default 1 s).
+window.startMusic = function(forceInstant = false, fadeMs = 1000) {
+    if (!currentConfig.url) return;
+    if (!audio.paused) {
+        // Playing but silent = left faded out (e.g. back button restored the page from cache): fade back up
+        if (audio.volume < 0.01 && !musicFadeTimer) fadeMusicTo(currentConfig.volume, forceInstant ? 0 : fadeMs);
+        return;
+    }
+    if (!forceInstant) audio.volume = 0;   // silent from the first sample, then fade up
     let playPromise = audio.play();
-    
+
     if (playPromise !== undefined) {
         playPromise.then(() => {
-            if (forceInstant) {
-                audio.volume = currentConfig.volume;
-            } else {
-                audio.volume = 0; 
-                const targetVol = currentConfig.volume;
-                const steps = 50; 
-                const stepAmount = targetVol / steps;
-                   let fadeIn = setInterval(() => {
-                    if (audio.volume + stepAmount < targetVol) { 
-                        audio.volume += stepAmount; 
-                    } else { 
-                        audio.volume = targetVol;
-                        clearInterval(fadeIn); 
-                    }
-                }, 20);
-            }
+            if (forceInstant) fadeMusicTo(currentConfig.volume, 0);
+            else fadeMusicTo(currentConfig.volume, fadeMs);
                 }).catch(() => {
             console.log("Autoplay blockerat. Väntar på interaktion.");
             if (window.musicRetryArmed) return;
@@ -1407,7 +1411,7 @@ window.startMusic = function(forceInstant = false) {
                 if (e.type === 'keydown' && e.key === 'Escape') return;
                 window.musicRetryArmed = false;
                 ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, retry, true));
-                window.startMusic(forceInstant);
+                window.startMusic(forceInstant, fadeMs);
             };
             ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, retry, true));
         });   
@@ -1620,7 +1624,7 @@ function initAudio() {
         const isInternalNavigation = savedTime && (!fromTopic || fromTopic === currentTopicId);
         if (isInternalNavigation) {
             audio.currentTime = parseFloat(savedTime);
-            window.startMusic(true); 
+            window.startMusic(false, 400); // same song continues: short fade in (the old page faded it out)
         } else {
             audio.currentTime = currentConfig.startTime || 0;
         }
@@ -1942,7 +1946,7 @@ window.addEventListener('pageshow', (event) => {
     const isIntroActive = introOverlay && introOverlay.style.display !== 'none';
     
     if (currentTopicId !== 'lobby' || !isIntroActive) {
-        window.startMusic(true);
+        window.startMusic(false, 400);   // short fade in: the page faded the music out when it was left
     }
 });
 
@@ -1969,11 +1973,7 @@ document.addEventListener("visibilitychange", function() {
     if (audio.dataset.wasPlaying === "true" && !isMuted) {
       audio.volume = 0;
       audio.play().catch(() => {});
-      const steps = 50, stepAmount = currentConfig.volume / steps;
-      let fadeIn = setInterval(() => {
-          if (audio.volume + stepAmount < currentConfig.volume) { audio.volume += stepAmount; }
-          else { audio.volume = currentConfig.volume; clearInterval(fadeIn); }
-      }, 20);
+      fadeMusicTo(currentConfig.volume, 1000);
       audio.dataset.wasPlaying = "false";
     }
     document.querySelectorAll('video').forEach(v => {
@@ -2245,15 +2245,18 @@ window.triggerPageExit = function(url, isSlowFinish = false, isFinishBtn = false
 
         if (changingTopic) {
             sessionStorage.setItem('fromTopic', currentTopicId);
-            if (window.fadeOutMusic) window.fadeOutMusic();
         } else {
             sessionStorage.removeItem('fromTopic');
         }
     }
 
-    let durationMs = 500;                 
-    if (isSlowFinish)   durationMs = 800;  
-    if (isLeavingLobby) durationMs = 1000; 
+    let durationMs = 500;
+    if (isSlowFinish)   durationMs = 800;
+    if (isLeavingLobby) durationMs = 1000;
+    // ALWAYS fade the music to silence before the page unloads (also same-song pages: the
+    // unload cuts it either way, and a cut at full volume is the blip). Ends 100 ms before
+    // the navigation, so it is truly at 0 when the page goes.
+    if (window.fadeOutMusic) window.fadeOutMusic(Math.max(250, durationMs - 100));
     const fadeSpeedStr = `${(durationMs / 1000).toFixed(1)}s`;
     window.showGameLoadingOverlay(fadeSpeedStr, true);
         setTimeout(() => {
