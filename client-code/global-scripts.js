@@ -1344,12 +1344,29 @@ const currentTopicId = getTopicFromUrl(window.location.pathname);
 const currentSlug = window.location.pathname.split('/').filter(Boolean).pop() || 'lobby';
 const currentConfig = TOPICS[currentTopicId];
 const audioKey = currentTopicId + 'AudioTime';
-// Initiera Audio
-const audio = new Audio(currentConfig.url);
+// ── ONE AUDIO ENGINE (Web Audio) for music AND sfx ──
+// iOS Safari ignores audio.volume, so music fades are done on a GainNode in the same AudioContext
+// as the sfx. That works on every browser, iPhone included.
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+// Vi låser sampleRate till 44100 Hz, vilket alla Bluetooth-lurar fixar utan att krascha
+const sfxCtx = new AudioContext({
+    latencyHint: 'interactive',
+    sampleRate: 44100
+});
+// Initiera Audio. The <audio> element still streams and loops the file (no big download/decode),
+// but its sound goes through musicGain instead of straight to the speakers.
+const audio = new Audio();
+audio.crossOrigin = 'anonymous';   // required for Web Audio; must be set BEFORE src (the CDN sends CORS, same as for the sfx)
+audio.src = currentConfig.url || '';
 audio.preload = 'auto';
-window.bgMusic = audio; 
+window.bgMusic = audio;
 audio.loop = true;
-let isMuted = false; 
+audio.volume = 1;                  // fixed: musicGain does all the volume work
+const musicGain = sfxCtx.createGain();
+musicGain.gain.value = 0;          // silent until a fade brings it up
+sfxCtx.createMediaElementSource(audio).connect(musicGain);
+musicGain.connect(sfxCtx.destination);
+let isMuted = false;
 
 // ── FADE LOGIK ────────────────────────────────────────────────────────
 window.forceAudioUnmute = function() {
@@ -1362,28 +1379,34 @@ window.forceAudioUnmute = function() {
 // cancels the running one, so two fades can never pull the volume in opposite directions.
 // Curved, not linear: fade out drops fast and ends in a soft tail, so the last bit before
 // silence is very quiet (no click). Fade in is the mirror image.
+// Runs on musicGain inside the audio engine (sample-accurate, works on iPhone), not on audio.volume.
 // FADE_MS: defined at the very top of this file (one number for every fade).
-let musicFadeTimer = null;
+let musicFadeTimer = null;   // set while a fade runs (startMusic checks it)
+function musicLevel() { return musicGain.gain.value; }
 function fadeMusicTo(target, ms) {
-    clearInterval(musicFadeTimer);
+    clearTimeout(musicFadeTimer);
     musicFadeTimer = null;
     target = Math.max(0, Math.min(1, target));
-    const start = audio.volume;
-    if (!ms || ms <= 0 || start === target) { audio.volume = target; return; }
+    const g = musicGain.gain;
+    const now = sfxCtx.currentTime;
+    const start = g.value;                 // where the gain is right now, even mid-fade
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(start, now);
+    if (!ms || ms <= 0 || start === target) { g.setValueAtTime(target, now); return; }
     const goingDown = target < start;
-    const t0 = performance.now();
-    musicFadeTimer = setInterval(() => {
-        const p = Math.min(1, (performance.now() - t0) / ms);
+    const secs = ms / 1000, STEPS = 12;    // the curve, drawn as 12 short straight segments
+    for (let i = 1; i <= STEPS; i++) {
+        const p = i / STEPS;
         const curve = goingDown ? 1 - (1 - p) * (1 - p) : p * p;
-        audio.volume = Math.max(0, Math.min(1, start + (target - start) * curve));
-        if (p >= 1) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
-    }, 16);
+        g.linearRampToValueAtTime(start + (target - start) * curve, now + secs * p);
+    }
+    musicFadeTimer = setTimeout(() => { musicFadeTimer = null; }, ms);
 }
 window.fadeMusicTo = fadeMusicTo;
 // Fade to silence before a page change (default FADE_MS). The page must not unload before it
 // reaches 0, or the sound is cut mid-wave: that's the "blip".
 window.fadeOutMusic = function(ms = FADE_MS) {
-    if (audio && !audio.paused && audio.volume > 0) fadeMusicTo(0, ms);
+    if (audio && !audio.paused && musicLevel() > 0) fadeMusicTo(0, ms);
 };
 function seekWhenReady(t) {
     if (audio.readyState >= 1) {
@@ -1395,12 +1418,13 @@ function seekWhenReady(t) {
 // forceInstant: full volume at once. fadeMs: length of the fade in (default 1 s).
 window.startMusic = function(forceInstant = false, fadeMs = FADE_MS) {
     if (!currentConfig.url) return;
+    if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});   // the engine must run, or the music is silent
     if (!audio.paused) {
         // Playing but silent = left faded out (e.g. back button restored the page from cache): fade back up
-        if (audio.volume < 0.01 && !musicFadeTimer) fadeMusicTo(currentConfig.volume, forceInstant ? 0 : fadeMs);
+        if (musicLevel() < 0.01 && !musicFadeTimer) fadeMusicTo(currentConfig.volume, forceInstant ? 0 : fadeMs);
         return;
     }
-    if (!forceInstant) audio.volume = 0;   // silent from the first sample, then fade up
+    if (!forceInstant) fadeMusicTo(0, 0);   // silent from the first sample, then fade up
     let playPromise = audio.play();
 
     if (playPromise !== undefined) {
@@ -1444,12 +1468,7 @@ function getAudioToggles() {
 }
 
   // ── WEB AUDIO API: 0 MS FÖRDRÖJNING (RAM-BUFFER) ──
-const AudioContext = window.AudioContext || window.webkitAudioContext;
-// Vi låser sampleRate till 44100 Hz, vilket alla Bluetooth-lurar fixar utan att krascha
-const sfxCtx = new AudioContext({
-    latencyHint: 'interactive',
-    sampleRate: 44100
-});
+// sfxCtx (the one audio engine) is created in the music section above, so music and sfx share it.
   const sfxMaster = sfxCtx.createGain();
   sfxMaster.connect(sfxCtx.destination);
   window.sfxMaster = sfxMaster;
@@ -1461,7 +1480,7 @@ const sfxCtx = new AudioContext({
     const types = ['mousedown', 'touchstart', 'keydown'];
     function unlock(e) {
         if (e.type === 'keydown' && e.key === 'Escape') return; // Esc doesn't count as a gesture
-        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        if (sfxCtx.state !== 'running') sfxCtx.resume();
         types.forEach(t => document.body.removeEventListener(t, unlock));
     }
     types.forEach(t => document.body.addEventListener(t, unlock));
@@ -1515,7 +1534,7 @@ const qaltKeys = ['qalt1', 'qalt2', 'qalt3', 'qalt4', 'qalt5'];
 Object.entries(SFX_CONFIG).forEach(([key, url]) => preloadBuffer(key, url));
 // ── BLIXTSNABB UPPSPELNING ──
 function playSFX(type, vol) {
-    if (sfxCtx.state === 'suspended') sfxCtx.resume();
+    if (sfxCtx.state !== 'running') sfxCtx.resume();
     let bufferKey = type;
     // Snurra index för qalt-ljuden
     if (type === 'qalt') {
@@ -1978,7 +1997,9 @@ document.addEventListener("visibilitychange", function() {
     document.querySelectorAll('video').forEach(v => v.pause());
   } else {
     if (audio.dataset.wasPlaying === "true" && !isMuted) {
-      audio.volume = 0;
+      fadeMusicTo(0, 0);
+      // iOS suspends/interrupts the audio engine in the background: wake it before playing
+      if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});
       audio.play().catch(() => {});
       fadeMusicTo(currentConfig.volume, FADE_MS);
       audio.dataset.wasPlaying = "false";
