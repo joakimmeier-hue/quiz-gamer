@@ -751,10 +751,11 @@ exports.gradeGame = onCall(async (request) => {
   }
   }
 
-  // 7. Compute live LEVEL leaderboard position
+  // 7. Compute live LEVEL leaderboard position: the player's current place on this tier's board
+  //    (their best score, new or old). Always, so the score page and the scorecard always have one.
   let leaderboardPosition = null;
   let leaderboardPositionUnlim = null;
-  if (onTopList && scoreBestChanged) {
+  if (onTopList) {
     const boardId = `score-${gameId}`;
     const boardData = await db.collection("lbTop").doc(boardId).get();
     const boardEntries = boardData.exists
@@ -802,6 +803,33 @@ exports.gradeGame = onCall(async (request) => {
     reviewPaid: false,
   });
 
+  // SCORECARD. Public share record for the scorecard (score page card + /scorecard?id=… landing page).
+  // Written only here, from verified values, so a shared card can't be faked. Public read (get only),
+  // so it holds nothing private: no uid, no email. A failure here must never fail the game itself.
+  let shareId = null;
+  try {
+    const shareRef = db.collection("shares").doc();
+    await shareRef.set({
+      username: userData.username || "Player",
+      profilePicUrl: userData.profilePicUrl || null,
+      topic,
+      tier: level,
+      timeStr,
+      correctCount,
+      totalQuestions,
+      attemptCount: newAttemptCount,
+      finalScore,
+      unlimitedScore,
+      highscore: newBest,
+      newPB: onTopList && scoreBestChanged,
+      leaderboardPosition,
+      createdAt: new Date(),
+    });
+    shareId = shareRef.id;
+  } catch (err) {
+    console.error("share record failed:", err);
+  }
+
   // 8. Return data for score page
   return {
     topic,
@@ -823,6 +851,7 @@ exports.gradeGame = onCall(async (request) => {
     levelProgress: newInfo.progress,
     tier: level,
     tierMultiplier: tierMultiplier(level),
+    shareId,                              // scorecard: shares/{shareId}
   };
 });
 

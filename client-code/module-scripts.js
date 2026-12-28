@@ -1490,7 +1490,7 @@ let routeGuardHasRun = false;
 function routeGuard(isLoggedIn) {
     if (routeGuardHasRun) return;
 
-    const PUBLIC_PAGES = ['lobby', 'terms', 'privacy'];
+    const PUBLIC_PAGES = ['lobby', 'terms', 'privacy', 'scorecard']; // scorecard: shared result, opened by anyone with the link
     if (!isLoggedIn && !PUBLIC_PAGES.includes(currentSlug)) {
         window.location.replace('/');
         return;
@@ -2146,6 +2146,78 @@ const SCORECARD_TOPIC_ICONS = {
 
 window.getScorecardIcon = (topic) =>
   SCORECARD_TOPIC_ICONS[String(topic || '').toLowerCase()] || SCORECARD_TOPIC_ICONS.default;
+
+// Game name, as on the score page and the scorecard: "Science Tier 1", "Season Winter", "GMA"
+function getGameLabel(topic, tier) {
+  if (!topic) return '';
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (topic === 'gma') return 'GMA';                                  // GMA: no tiers
+  if (isSeasonTopic(topic)) return `Season ${cap(topic)}`;            // season specials: no tiers
+  return cap(topic) + (tier ? ` Tier ${tier}` : '');
+}
+
+// ───────────── SCORECARD: fill the card from the server's share record ─────────────
+// shares/{id} is written only by gradeGame from verified values, and anyone may read it (get only).
+// Used on the score page (the card behind the share image) and on /scorecard?id=… (the shared link).
+// Every value comes from that record, so nobody can make a card with a score they didn't get.
+const SCORECARD_DEFAULT_AVATAR = "https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6a43d799e6705e122388ffdc_ppic0.svg";
+
+function setCardImg(id, url) {
+  const el = document.getElementById(id);
+  const img = el && (el.tagName === 'IMG' ? el : el.querySelector('img'));
+  if (!img || !url) return;
+  img.removeAttribute('srcset');   // Webflow's responsive sizes would load the placeholder instead
+  img.removeAttribute('sizes');
+  img.loading = 'eager';           // the card sits off-screen: lazy images would never load for the image export
+  img.src = url;
+}
+
+async function fillScorecard(shareId) {
+  if (!shareId || !document.getElementById('scorecard-score')) return null;   // no card on this page
+  let s;
+  try {
+    const snap = await getDoc(doc(db, 'shares', shareId));
+    if (!snap.exists()) { console.warn('scorecard: share record not found', shareId); return null; }
+    s = snap.data();
+  } catch (err) {
+    console.error('scorecard: could not read share record', err);
+    return null;
+  }
+  const put = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const num = (n) => (typeof n === 'number' ? fmtNum(n) : '–');
+  const d = s.createdAt?.toDate ? s.createdAt.toDate() : new Date();
+
+  put('scorecard-date', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  put('scorecard-name', s.username || 'Player');
+  put('scorecard-game', `Game: ${getGameLabel(s.topic, s.tier)}`);
+  put('scorecard-time', `Time: ${s.timeStr || '–'}`);
+  put('scorecard-result', `Result: ${s.correctCount}/${s.totalQuestions}`);
+  put('scorecard-attempt', `Attempts: ${num(s.attemptCount)}`);
+  put('scorecard-score', `Final score: ${num(s.finalScore)}`);
+  put('scorecard-unlim', `Unlimited score: ${num(s.unlimitedScore)}`);
+  put('scorecard-hs', `Highscore: ${num(s.highscore)}${s.newPB ? ' (new!)' : ''}`);
+  put('scorecard-lb', `Leaderboard position: ${s.leaderboardPosition ? '#' + fmtNum(s.leaderboardPosition) : '–'}`);
+  setCardImg('scorecard-icon', getScorecardIcon(s.topic));
+  setCardImg('scorecard-avatar', s.profilePicUrl || SCORECARD_DEFAULT_AVATAR);
+
+  window.currentShare = { id: shareId, ...s };   // for the share buttons (link, text)
+  document.dispatchEvent(new CustomEvent('scorecardReady', { detail: window.currentShare }));
+  return s;
+}
+
+// /scorecard?id=… landing page: fill the card, and shrink it to fit narrow screens (the card is a fixed 540px)
+if (currentSlug === 'scorecard') {
+  const shareId = new URLSearchParams(location.search).get('id');
+  fillScorecard(shareId).then((s) => {
+    if (!s) document.body.classList.add('scorecard-missing');   // bad or old link: style this in Webflow if wanted
+  });
+  const fitCard = () => {
+    const card = document.querySelector('.scorecard');
+    if (card) card.style.zoom = Math.min(1, (window.innerWidth - 32) / 540);
+  };
+  fitCard();
+  window.addEventListener('resize', fitCard);
+}
 // Move score-title animation helper
 const setTitleStart = () => {
   const title = document.querySelector('.scorecard-label');
@@ -2303,12 +2375,9 @@ Webflow.push(function() {
     el.textContent = typeof value === 'number' ? safeFmtNum(value) : value;
   };
 
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  let gameLabel = '';
-  if (data.topic === 'gma') gameLabel = 'GMA';                                   // GMA: no tiers
-  else if (isSeasonTopic(data.topic)) gameLabel = `Season ${cap(data.topic)}`;  // season specials: no tiers
-  else if (data.topic) gameLabel = cap(data.topic) + (data.tier ? ` Tier ${data.tier}` : '');
-  setText('list-game', gameLabel);
+  setText('list-game', getGameLabel(data.topic, data.tier));
+  // Scorecard (share image): filled from the server's share record, never from this page's data
+  if (data.shareId) fillScorecard(data.shareId);
   setText('list-result', `${data.correctCount}/${data.totalQuestions}`);
   setText('list-elites', Number.isInteger(data.eliteCorrectCount) && Number.isInteger(data.eliteTotalCount)
     ? `${data.eliteCorrectCount}/${data.eliteTotalCount}`

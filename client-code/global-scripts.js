@@ -2258,7 +2258,7 @@ document.addEventListener('click', function(e) {
     e.preventDefault();
 
     // Check if the user is clicking the finish button / navigating to the score page
-    const isHeadingToScore = href.includes('score') || link.classList.contains('finish-btn');
+    const isHeadingToScore = /\/score(?:[?#]|$)/.test(href) || link.classList.contains('finish-btn'); // /score only, not /scorecard
 
     // Short pause before the fade, so the click sound and press animation are seen and heard.
     // Tied to FADE_MS (200 ms at 500). The boss level gets a longer, dramatic pause (1000 ms at 500).
