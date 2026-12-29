@@ -862,74 +862,17 @@ function resolvePendingAction() {
   pendingAction = null;
 }
 
-// Robust close for the profile-pic dropdown / pp-grid-wrapper (Silent Version)
+// Close the avatar picker (.pp-grid-wrapper) if it's open: presses its own closer, so the
+// Webflow interaction "pp hide" runs its fade. Last resort if the closer is missing: hide it directly.
 function hidePPDropdown() {
-  try {
-    if (window.__ppDropdownClosing) return;
-    window.__ppDropdownClosing = true;
-
-    const openGrid = Array.from(document.querySelectorAll('.pp-grid-wrapper')).find(el => {
-      const style = window.getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      return style.display !== 'none' && (rect.width > 0 || rect.height > 0);
-    });
-
-    const dropdown = openGrid ? openGrid.closest('.pp-dropdown') : document.querySelector('.pp-dropdown');
-
-    if (dropdown && dropdown.dataset.ppClosing === 'true') {
-      setTimeout(() => { window.__ppDropdownClosing = false; }, 300);
-      return;
-    }
-    if (dropdown) dropdown.dataset.ppClosing = 'true';
-
-    const clearGuards = () => {
-      window.__ppDropdownClosing = false;
-      if (dropdown) delete dropdown.dataset.ppClosing;
-    };
-
-    if (openGrid) {
-      const onEnd = (e) => {
-        openGrid.removeEventListener('transitionend', onEnd);
-        clearGuards();
-      };
-      openGrid.addEventListener('transitionend', onEnd, { once: true });
-      setTimeout(clearGuards, 900);
-    } else {
-      setTimeout(clearGuards, 300);
-    }
-
-    // 1) Try native closer click
-    if (openGrid && dropdown) {
-      const closer = dropdown.querySelector('.pp-dropdown-closer');
-      if (closer && window.getComputedStyle(closer).display !== 'none') {
-        closer.click();
-        return;
-      }
-    }
-
-    // 2) Try Webflow ix3 custom event
-    try {
-      if (window.Webflow && typeof Webflow.require === 'function') {
-        const wfx = Webflow.require('ix3');
-        if (wfx && typeof wfx.emit === 'function') {
-          wfx.emit('pp-dropdown-hide');
-          return;
-        }
-      }
-    } catch (err) {}
-
-    // 3) Last-resort fallback
-    const anyGrid = document.querySelector('.pp-grid-wrapper');
-    if (anyGrid) {
-      anyGrid.style.display = 'none';
-    }
-  } catch (err) {
-    window.__ppDropdownClosing = false;
-    try { 
-      const dropdown = document.querySelector('.pp-dropdown'); 
-      if (dropdown) delete dropdown.dataset.ppClosing; 
-    } catch(e){}
-  }
+  const grid = [...document.querySelectorAll('.pp-grid-wrapper')]
+    .find(el => getComputedStyle(el).display !== 'none' && el.getClientRects().length);
+  if (!grid || grid.dataset.closing === 'true') return;
+  grid.dataset.closing = 'true'; // one close per opening (Esc spam, double clicks)
+  setTimeout(() => { delete grid.dataset.closing; }, 600);
+  const closer = grid.querySelector('.pp-dropdown-closer') || document.querySelector('.pp-dropdown-closer');
+  if (closer) closer.click();
+  else grid.style.display = 'none';
 }
 
 // ── INVENTORY: one side panel on every page ──
@@ -1162,7 +1105,7 @@ if (option && !isGameSide) {
       console.log("Avatar selected for new profile, waiting for form submit...");
     }
 
-    // Close the pp-dropdown if still open
+    // Close the avatar picker if still open
     if (typeof hidePPDropdown === 'function') hidePPDropdown();
   }
 

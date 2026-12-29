@@ -2255,7 +2255,7 @@ document.addEventListener('click', function(e) {
     const link = e.target.closest('a');
     if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
     const href = link.getAttribute('href');
-    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.pp-dropdown, .i-closer-game, .button.i-lobby-back, .games-link-block')) return;
+    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block')) return;
     e.preventDefault();
 
     // Check if the user is clicking the finish button / navigating to the score page
@@ -2368,10 +2368,10 @@ window.addEventListener("keydown", function(e) {
     const x = window.innerWidth / 2;
     const y = window.innerHeight / 2;
     const el = document.elementFromPoint(x, y);
-    const skipReasonEl = el ? el.closest('.pp-dropdown, .i-closer-game, .button.i-lobby-back, .profile-pic-option, .pp-grid-wrapper, .dropdown-gamelevel, .w-dropdown') : null;
+    const skipReasonEl = el ? el.closest('.i-closer-game, .button.i-lobby-back, .profile-pic-option, .pp-grid-wrapper, .dropdown-gamelevel, .w-dropdown') : null;
     if (!el) return;
 
-    // Hoppa över om det landar på pp-dropdown eller dess close-triggers
+    // Skip if it lands on the avatar picker or the inventory's close triggers
     if (skipReasonEl) {
       return;
     }
@@ -2871,7 +2871,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
   let locked = false;
   document.addEventListener('click', (e) => {
-    if (e.target.closest('a, input, textarea, select, .pp-dropdown, .i-closer-game, .button.i-lobby-back, .profile-pic-option, .pp-grid-wrapper, .dropdown-gamelevel')) return;
+    if (e.target.closest('a, input, textarea, select, .i-closer-game, .button.i-lobby-back, .profile-pic-option, .pp-grid-wrapper, .dropdown-gamelevel')) return;
     if (e._synthetic) return; 
     if (locked) { e.stopPropagation(); e.preventDefault(); return; }
     locked = true;
