@@ -2250,12 +2250,26 @@ window.triggerPageExit = function(url, isFinishBtn = false) {
     }, Math.max(80, coveredAt + 80 - Date.now()));
 };
 
+// ────────────── OVERLAY CLOSE BUTTON (the snake button's Close-overlay variant: .link-to-lobby.close) ──────
+// One shared button for every overlay. It needs no Webflow trigger of its own: it presses the .exit-cross of
+// the overlay it sits in, so only THAT overlay's own close interaction runs (no other overlay re-closes).
+// Its link is ignored (no page change), whatever the Link property says. Esc clicks this button too.
+window.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('.link-to-lobby.close');
+  if (!btn) return;
+  e.preventDefault(); // no navigation; the click still reaches the button (sound, press animation)
+  const overlay = btn.closest('.about-overlay, .rules-overlay, .leaderboard-overlay');
+  const cross = overlay && [...overlay.querySelectorAll('.exit-cross')].find(x => !btn.contains(x));
+  if (cross) cross.click();
+  else console.warn('overlay close: no .exit-cross found in', overlay || 'any overlay');
+}, true);
+
 // ────────────── CLICK HANDLER FOR LINKS ──────────────────────────────────────────
 document.addEventListener('click', function(e) {
     const link = e.target.closest('a');
     if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
     const href = link.getAttribute('href');
-    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block')) return;
+    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block, .link-to-lobby.close')) return;
     e.preventDefault();
 
     // Check if the user is clicking the finish button / navigating to the score page
@@ -2872,7 +2886,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let locked = false;
   document.addEventListener('click', (e) => {
     if (e.target.closest('a, input, textarea, select, .i-closer-game, .button.i-lobby-back, .profile-pic-option, .pp-grid-wrapper, .dropdown-gamelevel')) return;
-    if (e._synthetic) return; 
+    if (!e.isTrusted) return; // clicks made by code (el.click(), fakeClick) are deliberate: never blocked, never lock
     if (locked) { e.stopPropagation(); e.preventDefault(); return; }
     locked = true;
     setTimeout(() => { locked = false; }, 250);
