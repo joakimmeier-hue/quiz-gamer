@@ -134,11 +134,8 @@ function updateAuthUI(user) {
     const currentAvatars = document.querySelectorAll('.current-profile-pic');
     currentAvatars.forEach(img => img.src = defaultAvatar);
 
-    // Stäng inventoryt omedelbart om det råkar vara öppet när man loggar ut
-    const overlay = document.querySelector('.inventory-overlay');
-    if (overlay && window.lobbyInvOpen) {
-        closeLobbyInventory(overlay);
-    }
+    // Close the inventory if it happens to be open when logging out
+    closeInventory();
   }
 }
 
@@ -836,13 +833,9 @@ function resolvePendingAction() {
     return;
   }
 
-  if (pendingAction === 'INVENTORY') { 
-    const overlay = document.querySelector('.inventory-overlay');
-    console.log("Försöker öppna inventory-overlay:", overlay);
-    if (overlay && !window.lobbyInvOpen) {
-      openLobbyInventory(overlay);
-    }
-      } else if (pendingAction === 'GMA_PASSWORD') {
+  if (pendingAction === 'INVENTORY') {
+    openInventory();
+  } else if (pendingAction === 'GMA_PASSWORD') {
     // login done: open the password box by clicking the link again (now logged in)
     setTimeout(() => {
       const pwLink = document.querySelector('.games-link-block.is-password-gma');
@@ -939,35 +932,48 @@ function hidePPDropdown() {
   }
 }
 
-// ── STATE TRACKERS ──
-  window.lobbyInvOpen = false; 
-  window.isGameInvAnimating = false;
-
-  // ── LOBBY ANIMATIONS ──
-  // INVENTORY
-  function openLobbyInventory(overlay) {
-    // Close any open profile-pic dropdowns first, so inventory opens in a clean state
-    hidePPDropdown();
-      window.lobbyInvOpen = true;
-      overlay.style.transition = 'none';
-      overlay.style.opacity = '0';
-      overlay.style.display = 'flex';
-      requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-              overlay.style.transition = 'opacity 300ms ease-out';
-              overlay.style.opacity = '1';
-          });
-      });
-  }
- function closeLobbyInventory(overlay) {
-  window.lobbyInvOpen = false;
-   const fadeDurationMs = 300;
-   overlay.style.transition = `opacity ${fadeDurationMs}ms ease-out`;
-   overlay.style.opacity = '0';
-   setTimeout(() => {
-       if (!window.lobbyInvOpen) overlay.style.display = 'none';
-   }, fadeDurationMs + 50);
+// ── INVENTORY: one side panel on every page ──
+// The slide in/out is the Webflow interaction on the panel's own buttons: .i-btn-arrow opens,
+// .i-btn-cross closes (and is only displayed while open). The code just presses those buttons,
+// so the keyboard, the navbar button and the panel's tab all run the same animation.
+window.isGameInvAnimating = false;
+const invBtn = (cls) => document.querySelector(cls);
+function isInventoryOpen() {
+  const cross = invBtn('.i-btn-cross');
+  return !!cross && getComputedStyle(cross).display !== 'none';
 }
+window.isInventoryOpen = isInventoryOpen; // global-scripts' Esc handling leaves the key to the inventory
+function pressInvButton(btn) {
+  if (!btn || window.isGameInvAnimating) return;
+  window.isGameInvAnimating = true; // blocks spamming while the slide starts
+  btn.click();
+  setTimeout(() => { window.isGameInvAnimating = false; }, 150);
+}
+function openInventory() {
+  if (isInventoryOpen()) return;
+  if (document.body.dataset.page !== 'game') hidePPDropdown(); // open in a clean state (lobby avatar picker)
+  pressInvButton(invBtn('.i-btn-arrow'));
+}
+function closeInventory() {
+  if (!isInventoryOpen()) return;
+  if (document.body.dataset.page !== 'game') hidePPDropdown();
+  pressInvButton(invBtn('.i-btn-cross'));
+}
+
+// The panel's own tab (.i-btn-arrow): login first where it's needed, and start at the top on every open.
+// Window capture runs before the Webflow interaction, so a blocked click never opens the panel.
+window.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('.i-btn-arrow')) return;
+  if (!currentUser && document.body.dataset.page !== 'game') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    pendingAction = 'INVENTORY';
+    showLoginModal();
+    return;
+  }
+  const content = document.querySelector('.inventory-content');
+  if (content) content.scrollTop = 0;
+}, true);
 
 // ── TANGENTBORDS-LYSSNARE (I, TAB, ESC) ──
 document.addEventListener('keydown', (e) => {
@@ -1019,66 +1025,23 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  const isGameSide = document.body.dataset.page === 'game';
-
-  if (isGameSide) {
-    if (key === 'i' || key === 'tab' || key === 'escape') {
-      const arrowBtn = document.querySelector('.i-btn-arrow');
-      const crossBtn = document.querySelector('.i-btn-cross');
-
-      if (!arrowBtn || !crossBtn) return;
-      if (window.isGameInvAnimating) return;
-
-      const isOpen = window.getComputedStyle(crossBtn).display !== 'none';
-      const triggerClick = (btn) => {
-        window.isGameInvAnimating = true;
-        btn.click();
-        setTimeout(() => { window.isGameInvAnimating = false; }, 150);
-      };
-      if (key === 'escape') {
-        if (isOpen) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerClick(crossBtn);
-        }
-        return;
-      } else if (key === 'i' || key === 'tab') {
-        e.preventDefault();
-        if (isOpen) triggerClick(crossBtn);
-        else triggerClick(arrowBtn);
-      }
+  // I / Tab toggle the inventory, Esc closes it. Same on every page.
+  if (key === 'i' || key === 'tab') {
+    e.preventDefault();
+    // Lobby: log in first. (Game pages always have a user; auth may just not have loaded yet.)
+    if (!currentUser && document.body.dataset.page !== 'game') {
+      pendingAction = 'INVENTORY';
+      showLoginModal();
+      return;
     }
-    return;
-  } else {
-   if (key === 'i' || key === 'tab') {
-  e.preventDefault();
-
-  if (!currentUser) {
-    pendingAction = 'INVENTORY';
-    showLoginModal();
+    if (isInventoryOpen()) closeInventory();
+    else openInventory();
     return;
   }
-  const overlay = document.querySelector('.inventory-overlay');
-
-  // Close pp-dropdown first, then toggle inventory after a short delay
-  hidePPDropdown();
-  setTimeout(() => {
-    if (window.lobbyInvOpen) {
-      if (overlay) closeLobbyInventory(overlay);
-    } else {
-      if (overlay) openLobbyInventory(overlay);
-    }
-  }, 40);
-}
-
-    if (key === 'escape') {
-      if (window.lobbyInvOpen) {
-        e.preventDefault();
-        e.stopImmediatePropagation(); // NEW
-        const overlay = document.querySelector('.inventory-overlay');
-        if (overlay) closeLobbyInventory(overlay);
-      }
-    }
+  if (key === 'escape' && isInventoryOpen()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeInventory();
   }
 }, true);
 
@@ -1217,86 +1180,28 @@ if (option && !isGameSide) {
       showLoginModal();
     }, true);
 
-    // 5. GATEKEEPER & ÖPPNA FÖR LOBBY INVENTORY
-    const invBtn = e.target.closest('#lobby-inventory-btn, .inv-arrow-lobby');
-    if (invBtn) {
+    // 5. NAVBAR INVENTORY BUTTON: login first, then the same slide-in as the panel's tab
+    if (e.target.closest('#lobby-inventory-btn')) {
       e.preventDefault();
       e.stopPropagation();
-      
       if (!currentUser) {
         pendingAction = 'INVENTORY';
         showLoginModal();
       } else {
-        const overlay = document.querySelector('.inventory-overlay');
-        if (overlay && !window.lobbyInvOpen) {
-            openLobbyInventory(overlay);
-        }
+        openInventory();
       }
       return;
     }
 
-    // 5b. STÄNG-KNAPP FÖR LOBBY INVENTORY
-    const closeBtn = e.target.closest('#i-lobby-back, #exit-cross-inv');
-    if (closeBtn) {
+    // 5b. Extra close buttons inside the panel, if any are left
+    if (e.target.closest('#i-lobby-back, #exit-cross-inv')) {
       e.preventDefault();
       e.stopPropagation();
-      
-      const overlay = document.querySelector('.inventory-overlay');
-      if (overlay && window.lobbyInvOpen) {
-          closeLobbyInventory(overlay);
-      }
+      closeInventory();
       return;
     }
   }); 
 
-// INVENTORY ARROW SHORTCUT ON LOBBY
-(function () {
-  const setup = () => {
-    const arrow = document.querySelector('.inv-arrow-lobby');
-    if (!arrow) return;
-    const FLAG = 'invArrowIntroSeen';
-    const show = () => arrow.classList.add('is-visible');
-    window.showInvArrow = show;
-
-    // A refresh on the lobby replays the intro, so treat it like a fresh visit
-    const navType = performance.getEntriesByType('navigation')[0]?.type;
-    if (navType === 'reload') {
-      try { sessionStorage.removeItem(FLAG); } catch (e) {}
-    }
-
-    // Intro already played earlier in this tab: arrow is just there, no delay
-    let seen = false;
-    try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
-    if (seen) { show(); return; }
-
-    // Returning from a game (skip intro): the lobby appears at once, so the arrow does too.
-    // (skipIntro is still set here: the skip removes it only at page load.)
-    let skipping = false;
-    try { skipping = sessionStorage.getItem('skipIntro') === 'true'; } catch (e) {}
-    if (skipping) { show(); return; }
-    document.addEventListener('lobbySkipDone', show, { once: true }); // backup: any skip that finishes
-
-    // No welcome intro on this page: don't leave the arrow hidden
-    if (!document.querySelector('.button.intro-lobby')) { show(); return; }
-
-    // First visit: same click that starts the Webflow interaction, then wait for the intro.
-    // Listened on WINDOW in capture phase, so it runs before any other click handler
-    // (e.g. the global click delay) can stop the click on its way to the button.
-    let started = false;
-    const onStart = (e) => {
-      if (started || !e.target.closest || !e.target.closest('.button.intro-lobby')) return;
-      started = true;
-      window.removeEventListener('click', onStart, true);
-      try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
-      if (window.lobbySkipDone) { show(); return; }  // a script click from the skip: no wait
-      setTimeout(show, 4790);
-    };
-    window.addEventListener('click', onStart, true);
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
-  else setup();
-})();
 
 // HÄMTA DATA (BILD + STATS)
 async function loadUserData(uid) {

@@ -564,24 +564,10 @@ body .game-grid.is-skewed {
 
 .inventory-overlay { transform: none !important; }
 
-.player-info.username {
+/* Player row (avatar picker + change username): clickable ONLY on the lobby.
+   :not() = "every page that is NOT the lobby", so one rule covers it. */
+body:not([data-page="lobby"]) .row-inventory.player {
   pointer-events: none;
-}
-/* 2. Override: clickable (change username) ONLY in the inventory's lobby variant.
-   Matched on the variant attribute Webflow writes on the component's root, so no body class is needed. */
-[data-wf--inventory--variant="lobby"] .player-info.username {
-    pointer-events: auto !important;
-}
-
-.inv-arrow-lobby {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease-out,
-              scale 0.1s cubic-bezier(0.455, 0.03, 0.515, 0.955);
-}
-.inv-arrow-lobby.is-visible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .inventory-overlay .inventory-grid.stash {

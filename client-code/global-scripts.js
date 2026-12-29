@@ -372,8 +372,8 @@ document.addEventListener('keydown', function(e) {
     }
   }
 
-  // NEW: lobby inventory is always on top, so leave the key to the inventory listener
-  if (window.lobbyInvOpen) return;
+  // The inventory is always on top, so leave the key to the inventory listener (module-scripts)
+  if (window.isInventoryOpen && window.isInventoryOpen()) return;
   const overlays = document.querySelectorAll('.rules-overlay, .leaderboard-overlay, .about-overlay');
   for (const overlay of overlays) {
     const style = window.getComputedStyle(overlay);
@@ -2392,7 +2392,8 @@ window.addEventListener("keydown", function(e) {
   }
 
   // Lista över dina overlays
-  const targets = ['.rules-overlay', '.inventory-overlay', '.leaderboard-overlay', '.about-overlay'];
+  // (Not the inventory: it's a side panel that is always displayed; it resets its own scroll on open.)
+  const targets = ['.rules-overlay', '.leaderboard-overlay', '.about-overlay'];
     targets.forEach(selector => {
     document.querySelectorAll(selector).forEach(overlay => {
       new MutationObserver(() => {
@@ -2411,11 +2412,6 @@ window.addEventListener("keydown", function(e) {
             innerScroller.scrollTop = 0;
           }
 
-          // 2. Nollställ även #i-slider om det finns (för inventory)
-          const scrollEl = overlay.querySelector('#i-slider') || document.getElementById('i-slider');
-          if (scrollEl) {
-            scrollEl.scrollTop = 0;
-          }
 
           // 3. Fokus-klick (behåller ditt fungerande fokus)
           if (document.body.dataset.page === 'lobby') {
@@ -2926,7 +2922,6 @@ const HOVER_SCALE_CLASSES = [
     'game-start-btn-gma',
     'gamelevel-btn',
     'games-link-block',
-    'inv-arrow-lobby',
     'inv-btn-wrapper',
     'link-score',
     'link-to-lobby',
@@ -2984,7 +2979,6 @@ const PRESS_SCALE_CLASSES = [
     'game-start-btn-gma',
     'gamelevel-btn',
     'games-link-block',
-    'inv-arrow-lobby',
     'inv-btn-wrapper',
     'link-score',
     'link-to-lobby',
