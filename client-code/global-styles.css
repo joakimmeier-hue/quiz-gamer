@@ -1268,3 +1268,7 @@ body.game-finished .alternative-row {
   -webkit-user-select: none !important;
   -webkit-touch-callout: none !important;
 }
+/* SHARE SHEET: starts closed on every page (no flash at load). The score page's JS opens it
+   with an inline display:flex, which wins over this. The Designer canvas doesn't load this file,
+   so you can still see and edit the sheet there. */
+.share-sheet { display: none; }
