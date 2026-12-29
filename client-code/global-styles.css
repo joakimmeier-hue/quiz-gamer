@@ -86,19 +86,19 @@ html.overlay-is-open .body-1 {
     background-color: var(--yellow, #ffcb6b);
     color: #111111;
   }
-  
-/* Disable text selection everywhere by default */
-* {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Remove default browser focus outline globally */
+ 
+  /* Remove default browser focus outline globally */
 *:focus {
   outline: none !important;
   box-shadow: none !important;
 }
 
+/* SELECTION */ 
+/* Disable text selection everywhere by default */
+* {
+  user-select: none;
+  -webkit-user-select: none;
+}
 /* Re-enable selection/interaction only where it makes sense */
 input,
 textarea,
@@ -106,8 +106,8 @@ textarea,
 .w-input,
 .w-select,
 .form-block-contact,
-
-.submit-button {
+.submit-button,
+.share-copy {
   user-select: text !important;
   -webkit-user-select: text !important;
   /* pointer-events: auto !important; */
