@@ -2906,7 +2906,7 @@ const HOVER_SCALE_CLASSES = [
     'button-link',
     'button.i-lobby-back',
     'cancel-merge-btn',
-    'cp-exit',
+    /* 'cp-exit', */
     'cp-submit-btn',
     'current-profile-pic',
     'eam-cancel-btn',
@@ -2964,7 +2964,7 @@ const PRESS_SCALE_CLASSES = [
     'button-link',
     'button.i-lobby-back',
     'cancel-merge-btn',
-    'cp-exit',
+    /* 'cp-exit', */
     'cp-submit-btn',
     'current-profile-pic',
     'eam-cancel-btn',

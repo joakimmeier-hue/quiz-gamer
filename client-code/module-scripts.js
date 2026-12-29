@@ -1068,9 +1068,18 @@ document.addEventListener('keydown', (e) => {
         return;
     }
 
-    // -- STÄNG CHANGE USERNAME MODAL (Klick på bakgrunden) --
-    const changeModalTarget = e.target.closest('.change-username');
-    if (changeModalTarget && e.target === changeModalTarget) {
+    // -- CLOSE CHANGE USERNAME MODAL --
+    // Closes on: its backdrop (also what Esc clicks), an .exit-cross inside it,
+    // or a click anywhere on the inventory outside the modal.
+    const openChangeModal = [...document.querySelectorAll('.change-username')]
+      .find(m => getComputedStyle(m).display !== 'none');
+    const changeModalTarget = openChangeModal && (
+      e.target === openChangeModal ||
+      (openChangeModal.contains(e.target) && e.target.closest('.exit-cross')) ||
+      (!openChangeModal.contains(e.target) && e.target.closest('.inventory-overlay'))
+    ) ? openChangeModal : null;
+    if (changeModalTarget) {
+        e.preventDefault();
         changeModalTarget.style.transition = 'opacity 200ms ease';
         changeModalTarget.style.opacity = '0';
         setTimeout(() => {
