@@ -1272,3 +1272,18 @@ body.game-finished .alternative-row {
    with an inline display:flex, which wins over this. The Designer canvas doesn't load this file,
    so you can still see and edit the sheet there. */
 .share-sheet { display: none; }
+
+/* Horizontal-only scroller for the app icons. A box that scrolls sideways always cuts top and bottom
+   too (the browser can't do "scroll x, overflow y visible"), so the box gets breathing room instead:
+   padding inside gives hover scale / glow room, and the same negative margin outside cancels it,
+   so the layout doesn't move. overflow-y: hidden = no vertical scrolling. Raise --hs-room if a scaled
+   icon or its label still gets cut. */
+.share-row.h-scroll {
+  --hs-room: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--hs-room);
+  margin: calc(-1 * var(--hs-room));
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  overscroll-behavior-x: contain; /* a sideways swipe at the end doesn't trigger browser back */
+}
