@@ -2742,8 +2742,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactEl = document.querySelector('.contact-wrapper');
   if (!contactEl) return;
 
-  // The element that actually scrolls (fires the scroll events): the overlay with
-  // .overlay-scroll. .about-wrapper only moves inside it, so it never fires scroll.
+  // The element that actually scrolls (fires the scroll events): the nearest .overlay-scroll above
+  // the contact form (the overlay root, or .about-wrapper if the class moves there).
   const scrollContainer = contactEl.closest('.overlay-scroll') || null;
 
   // Stable anchor: the parent row is never rotated, so its position
@@ -2838,10 +2838,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // transition, whose computed opacity is still ~0 on the first frame and then never mutates again)
     const op = el.style.opacity !== '' ? parseFloat(el.style.opacity) : parseFloat(s.opacity);
     if (s.visibility === 'hidden' || op <= 0.05) return false;
-    // Must actually BLOCK the middle of the screen: the overlay (or something in it) has to be
-    // hit at the screen center. On game pages the inventory is always display:flex, but it lets
-    // clicks through to the page (pointer-events none / slid aside), so it never locks the page.
-    const hits = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
+    // Must actually be ON SCREEN and catch clicks: take the part of it that is inside the window and
+    // hit-test the middle of THAT part. A full-screen overlay is tested at the screen center; a side
+    // panel (game inventory) at its own middle. Slid off-screen, too small, or pointer-events none
+    // (the closed game inventory is always display:flex) = not open, so it never locks the page.
+    const r = el.getBoundingClientRect();
+    const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth);
+    const y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight);
+    if (x1 - x0 < 40 || y1 - y0 < 40) return false;
+    const hits = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2);
     return hits.some(h => el.contains(h));
   };
   let queued = false;
