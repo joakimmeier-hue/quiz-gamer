@@ -1045,60 +1045,74 @@ document.addEventListener('keydown', (e) => {
   }
 }, true);
 
+  // ── CHANGE USERNAME MODAL: lives "inside" the inventory, so it closes first ──
+  // The modal is moved to the end of <body> and placed above the inventory, so it can't end up
+  // behind the panel (or trapped by the sliding panel's transform).
+  function raiseChangeModal(modal) {
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+    const inv = document.querySelector('.inventory-overlay');
+    const invZ = inv ? parseInt(getComputedStyle(inv).zIndex, 10) || 0 : 0;
+    modal.style.zIndex = String(Math.max(invZ + 1, 1000));
+  }
+  function closeChangeModal(modal) {
+    if (modal.dataset.closing === 'true') return;
+    modal.dataset.closing = 'true';
+    modal.style.transition = 'opacity 200ms ease';
+    modal.style.opacity = '0';
+    setTimeout(() => {
+      delete modal.dataset.closing;
+      modal.style.display = 'none';
+      // Reset the field when the modal closes (unless permanently locked)
+      if (changeUsernameInput && !changeUsernameInput.disabled) {
+        changeUsernameInput.value = "";
+        if (changeProfileSubmitBtn) {
+          changeProfileSubmitBtn.classList.remove('is-active');
+          changeProfileSubmitBtn.style.pointerEvents = 'none';
+        }
+        if (changeErrorMsgEl) {
+          changeErrorMsgEl.style.display = 'none';
+          changeErrorMsgEl.innerHTML = "";
+        }
+      }
+    }, 200);
+  }
+  // While the modal is open, a click closes ONLY the modal when it lands on its backdrop (also what Esc
+  // clicks), on an .exit-cross inside it, or anywhere outside it (inventory, its cross, the dark area).
+  // Window capture runs before everything else, including the Webflow interactions, and the click is
+  // stopped there, so the inventory stays open. Clicks inside the modal's content work as normal.
+  window.addEventListener('click', (e) => {
+    const modal = [...document.querySelectorAll('.change-username')]
+      .find(m => getComputedStyle(m).display !== 'none' && m.dataset.closing !== 'true');
+    if (!modal) return;
+    const inside = modal.contains(e.target);
+    if (inside && e.target !== modal && !e.target.closest('.exit-cross')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeChangeModal(modal);
+  }, true);
+
   // ── GLOBAL KLICKLYSSNARE ──
   document.addEventListener('click', async (e) => {
     const isGameSide = document.body.dataset.page === 'game';
    
-    // -- ÖPPNA CHANGE USERNAME MODAL --
+    // -- OPEN CHANGE USERNAME MODAL (on top of the inventory) --
     const usernameLabel = e.target.closest('.player-info.username');
     if (usernameLabel) {
         const changeModal = document.querySelector('.change-username');
         if (changeModal) {
+            raiseChangeModal(changeModal);
+            delete changeModal.dataset.closing;
             changeModal.style.display = 'flex';
             changeModal.style.opacity = '0';
             if (changeUsernameInput?.dataset.locked === 'true' && changeInfoText) {
                 changeInfoText.textContent = "Username already changed once, sorry!";
             }
-            // Liten delay så display:flex hinner registreras innan opacity animeras
+            // Small delay so display:flex is applied before the opacity animates
             setTimeout(() => {
               changeModal.style.transition = 'opacity 200ms ease';
               changeModal.style.opacity = '1';
           }, 10);
         }
-        return;
-    }
-
-    // -- CLOSE CHANGE USERNAME MODAL --
-    // Closes on: its backdrop (also what Esc clicks), an .exit-cross inside it,
-    // or a click anywhere on the inventory outside the modal.
-    const openChangeModal = [...document.querySelectorAll('.change-username')]
-      .find(m => getComputedStyle(m).display !== 'none');
-    const changeModalTarget = openChangeModal && (
-      e.target === openChangeModal ||
-      (openChangeModal.contains(e.target) && e.target.closest('.exit-cross')) ||
-      (!openChangeModal.contains(e.target) && e.target.closest('.inventory-content, .i-btn-cross'))
-    ) ? openChangeModal : null;
-    if (changeModalTarget) {
-        e.preventDefault();
-        changeModalTarget.style.transition = 'opacity 200ms ease';
-        changeModalTarget.style.opacity = '0';
-        setTimeout(() => {
-            changeModalTarget.style.display = 'none';
-            
-            // POINT 1: Återställ fältet när modalen stängs (om de inte är permanent låsta)
-            if (changeUsernameInput && !changeUsernameInput.disabled) {
-                changeUsernameInput.value = "";
-                
-                if (changeProfileSubmitBtn) {
-                    changeProfileSubmitBtn.classList.remove('is-active');
-                    changeProfileSubmitBtn.style.pointerEvents = 'none';
-                }
-                if (changeErrorMsgEl) {
-                    changeErrorMsgEl.style.display = 'none';
-                    changeErrorMsgEl.innerHTML = "";
-                }
-            }
-        }, 200);
         return;
     }
         // 1. LOGGA UT
