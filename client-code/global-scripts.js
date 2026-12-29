@@ -377,12 +377,19 @@ document.addEventListener('keydown', function(e) {
   const overlays = document.querySelectorAll('.rules-overlay, .leaderboard-overlay, .about-overlay');
   for (const overlay of overlays) {
     const style = window.getComputedStyle(overlay);
-    
-    // SÄKRARE CHECK: Måste vara synlig, helt opaik (1.0), och aktiv för klick (ej pointer-events: none)
-    const isOpen = style.display !== 'none' && 
-                   style.visibility !== 'hidden' && 
-                   parseFloat(style.opacity) > 0.99 && 
-                   style.pointerEvents !== 'none';
+    // Open = displayed, visible, faded in, and something in it actually catches clicks in the middle of
+    // its visible area. (Not pointer-events on the root itself: a root can be pointer-events none while
+    // its content takes the clicks.)
+    let isOpen = overlay.getClientRects().length > 0 &&
+                 style.display !== 'none' &&
+                 style.visibility !== 'hidden' &&
+                 parseFloat(style.opacity) > 0.5;
+    if (isOpen) {
+      const r = overlay.getBoundingClientRect();
+      const x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2;
+      const y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+      isOpen = document.elementsFromPoint(x, y).some(h => overlay.contains(h));
+    }
 
     if (isOpen) {
       if (e.key === 'Enter' && overlay.classList.contains('about-overlay')) return;
@@ -398,7 +405,8 @@ document.addEventListener('keydown', function(e) {
         ix.emit(closeEvent);
         return;
       }
-      const btn = overlay.querySelector('.button');
+      // Its own close cross first (runs only this overlay's close interaction), else its first button
+      const btn = overlay.querySelector('.exit-cross') || overlay.querySelector('.button');
       if (btn) btn.click();
       return;
     }
