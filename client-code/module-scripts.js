@@ -1076,7 +1076,7 @@ document.addEventListener('keydown', (e) => {
     const changeModalTarget = openChangeModal && (
       e.target === openChangeModal ||
       (openChangeModal.contains(e.target) && e.target.closest('.exit-cross')) ||
-      (!openChangeModal.contains(e.target) && e.target.closest('.inventory-overlay'))
+      (!openChangeModal.contains(e.target) && e.target.closest('.inventory-content, .i-btn-cross'))
     ) ? openChangeModal : null;
     if (changeModalTarget) {
         e.preventDefault();
