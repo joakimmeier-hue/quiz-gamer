@@ -2218,6 +2218,190 @@ if (currentSlug === 'scorecard') {
   fitCard();
   window.addEventListener('resize', fitCard);
 }
+
+// ───────────── SHARE SCORECARD (score page) ─────────────
+// .share-score-btn opens .share-sheet (on phones also the device's own share sheet at once): the card image (.share-preview), "More options" (.share-native, the device's
+// own share sheet, shown only where the browser has one), the link (.share-copy) + .share-copy-btn,
+// and .share-download. Closes with .exit-cross, Esc or a click outside .share-column.
+// The image is made in the background as soon as the card is filled, so it's ready when the button is pressed
+// (the device's share sheet only opens straight from a tap, so nothing may be slow at that moment).
+if (currentSlug === 'score') {
+  const SHARE_TEXT = 'Can you beat my score? 🏆';
+  let shareFile = null;      // the JPG, for the device's share sheet and Download
+  let shareImgUrl = null;    // the same JPG as a local URL, for the preview and Download
+  let shareImgPromise = null;
+
+  const shareUrl = () => window.currentShare
+    ? `${location.origin}/scorecard?id=${window.currentShare.id}`
+    : location.origin;
+
+  // Card → JPG at 2x (540×675 → 1080×1350). The card sits off-screen on this page: the style overrides
+  // put the copy at 0,0 so the export isn't blank.
+  async function makeShareImage() {
+    const card = document.querySelector('.scorecard');
+    if (!card) return null;
+    await document.fonts.ready;
+    await Promise.all([...card.querySelectorAll('img')].map((img) => img.complete ? null
+      : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
+    const { domToJpeg } = await import('https://cdn.jsdelivr.net/npm/modern-screenshot@4/+esm');
+    const dataUrl = await domToJpeg(card, {
+      scale: 2, quality: 0.92, backgroundColor: '#000000', width: 540, height: 675,
+      style: { position: 'relative', left: '0', top: '0', right: 'auto', bottom: 'auto',
+               margin: '0', transform: 'none', translate: 'none', opacity: '1', zoom: '1' },
+    });
+    const blob = await (await fetch(dataUrl)).blob();
+    shareFile = new File([blob], `quizgamer-score-${window.currentShare?.id || 'card'}.jpg`, { type: 'image/jpeg' });
+    if (shareImgUrl) URL.revokeObjectURL(shareImgUrl);
+    shareImgUrl = URL.createObjectURL(blob);
+    return shareFile;
+  }
+  document.addEventListener('scorecardReady', () => {
+    shareImgPromise = makeShareImage().catch((err) => { console.error('scorecard image failed:', err); return null; });
+  });
+
+  const sheet = () => document.querySelector('.share-sheet');
+  const isSheetOpen = () => { const s = sheet(); return !!s && getComputedStyle(s).display !== 'none'; };
+
+  function setPreview() {
+    const prev = document.querySelector('.share-preview');
+    const img = prev && (prev.tagName === 'IMG' ? prev : prev.querySelector('img'));
+    if (!img || !shareImgUrl) return;
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.loading = 'eager';
+    img.src = shareImgUrl;
+  }
+
+  async function openShareSheet() {
+    const s = sheet();
+    if (!s) return;
+    document.querySelectorAll('.share-copy').forEach((el) => { el.textContent = shareUrl(); });
+    // "Share…" only where the browser has a share sheet (phones, Chrome/Edge on Windows, Safari on Mac)
+    document.querySelectorAll('.share-native').forEach((el) => { el.style.display = navigator.share ? '' : 'none'; });
+    s.style.transition = `opacity ${FADE_MS}ms ease`;
+    s.style.opacity = '0';
+    s.style.display = 'flex';
+    requestAnimationFrame(() => requestAnimationFrame(() => { s.style.opacity = '1'; }));
+    s.classList.add('is-open');                       // for your own CSS (slide-in etc.)
+    if (!shareFile && shareImgPromise) await shareImgPromise;   // still being made: show it when done
+    setPreview();
+  }
+
+  function closeShareSheet() {
+    const s = sheet();
+    if (!s || !isSheetOpen()) return;
+    s.classList.remove('is-open');
+    s.style.opacity = '0';
+    setTimeout(() => { if (!s.classList.contains('is-open')) s.style.display = 'none'; }, FADE_MS);
+  }
+
+  async function shareNative() {
+    const data = { title: 'Quiz Gamer', text: SHARE_TEXT, url: shareUrl() };
+    if (shareFile && navigator.canShare?.({ files: [shareFile] })) data.files = [shareFile];
+    try { await navigator.share(data); }
+    catch (err) { if (err.name !== 'AbortError') console.error('share failed:', err); }   // Abort = closed the sheet
+  }
+
+  function writeClipboard(text) {
+    const fallback = () => {   // older browsers: copy through a hidden text field
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.style.cssText = 'position:fixed;opacity:0;';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    };
+    try { return navigator.clipboard.writeText(text).catch(fallback); }
+    catch (e) { fallback(); return Promise.resolve(); }
+  }
+
+  async function copyLink(btn) {
+    await writeClipboard(shareUrl());
+    // Feedback: "Copied!" for 1.5 s (only if the button holds plain text), plus .is-copied for your CSS
+    if (!btn.children.length) {
+      btn.dataset.label ??= btn.textContent;
+      btn.textContent = 'Copied!';
+    }
+    btn.classList.add('is-copied');
+    clearTimeout(btn._copyT);
+    btn._copyT = setTimeout(() => {
+      btn.classList.remove('is-copied');
+      if (btn.dataset.label) btn.textContent = btn.dataset.label;
+    }, 1500);
+  }
+
+  async function downloadImage() {
+    if (!shareFile && shareImgPromise) await shareImgPromise;
+    if (!shareImgUrl) return;
+    // Not added to the page: the global link handler would treat its click as a page change
+    const a = document.createElement('a');
+    a.href = shareImgUrl;
+    a.download = shareFile.name;
+    a.click();
+  }
+
+  // App buttons (.share-icon, picked by id). Web links can only send text + the link, never the image;
+  // where an app has no "prefilled" web address, the link is copied first so the player can paste it.
+  function openUrl(url) {
+    if (/^https?:/.test(url)) { window.open(url, '_blank', 'noopener'); return; }
+    const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
+    a.href = url;
+    a.click();
+  }
+
+  function shareToApp(id) {
+    const url = shareUrl();
+    const text = `${SHARE_TEXT} ${url}`;
+    const enc = encodeURIComponent;
+    const touch = isTouchDevice();
+    const copyThenOpen = (site) => { writeClipboard(url); openUrl(site); };
+    switch (id) {
+      case 'share-email':
+        return openUrl(`mailto:?subject=${enc('My Quiz Gamer score')}&body=${enc(text)}`);
+      case 'share-gmsg':   // phone: its own SMS/Messages app, prefilled. Desktop: Google Messages web has no prefill
+        return touch ? openUrl(`sms:?&body=${enc(text)}`) : copyThenOpen('https://messages.google.com/web/conversations/new');
+      case 'share-instagram':   // Instagram has no web share address. Phone: the device sheet, with the image
+        if (touch && navigator.share) return shareNative();
+        return copyThenOpen('https://www.instagram.com/direct/inbox/');
+      case 'share-messenger':   // desktop prefill needs a registered Facebook app id, so copy + open
+        return touch ? openUrl(`fb-messenger://share/?link=${enc(url)}`) : copyThenOpen('https://www.messenger.com/');
+      case 'share-whatsapp':
+        return openUrl(`https://wa.me/?text=${enc(text)}`);
+      case 'share-facebook':
+        return openUrl(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`);
+      case 'share-x':
+        return openUrl(`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(url)}`);
+    }
+  }
+
+  // Phones/tablets: the main button also opens the device's share sheet right away (it can only open
+  // straight from a tap). Desktop: only our sheet; its .share-native button opens the system panel if wanted.
+  const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('.share-score-btn')) {
+      e.preventDefault();
+      if (navigator.share && isTouchDevice()) shareNative();   // first, while the tap still counts
+      openShareSheet();
+      return;
+    }
+    const s = sheet();
+    if (!s || !isSheetOpen()) return;
+    if (!s.contains(t) || !t.closest('.share-column')) { closeShareSheet(); return; }   // click outside the content
+    if (t.closest('.exit-cross')) { e.preventDefault(); closeShareSheet(); return; }
+    if (t.closest('.share-native')) { e.preventDefault(); shareNative(); return; }
+    const copyBtn = t.closest('.share-copy-btn');
+    if (copyBtn) { e.preventDefault(); copyLink(copyBtn); return; }
+    if (t.closest('.share-download')) { e.preventDefault(); downloadImage(); return; }
+    const app = t.closest('[id^="share-"]');
+    if (app) { e.preventDefault(); shareToApp(app.id); return; }
+  });
+  // Esc closes the sheet first, before any other Esc handling on the page (window capture runs first)
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isSheetOpen()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeShareSheet();
+  }, true);
+}
 // Move score-title animation helper
 const setTitleStart = () => {
   const title = document.querySelector('.scorecard-label');

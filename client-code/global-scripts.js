@@ -2225,7 +2225,8 @@ window.triggerPageExit = function(url, isFinishBtn = false) {
     if (isFinishBtn || /^\/score\/?$/.test(url)) {
     sessionStorage.setItem('scoreAuthorized', 'true');
     }
-    sessionStorage.setItem('skipIntro', 'true');
+    // The shared /scorecard link is an entry page for new visitors: they get the lobby intro
+    if (typeof currentSlug === 'undefined' || currentSlug !== 'scorecard') sessionStorage.setItem('skipIntro', 'true');
 
     if (typeof getTopicFromUrl === 'function' && typeof currentTopicId !== 'undefined') {
         const targetTopicId = getTopicFromUrl(url);
@@ -2928,6 +2929,9 @@ const HOVER_SCALE_CLASSES = [
     'merge-google-btn',
     'player-info.username',
     'profile-pic-option',
+    'share-copy-btn',
+    'share-download',
+    'share-native',
     'share-score-btn',
     'spinner-clip',
     'submit-button',
@@ -2983,6 +2987,9 @@ const PRESS_SCALE_CLASSES = [
     'merge-google-btn',
     'profile-pic-option',
     /* 'q-logo', */
+    'share-copy-btn',
+    'share-download',  
+    'share-native',
     'share-score-btn',
     'spinner-clip',
     'submit-button',
