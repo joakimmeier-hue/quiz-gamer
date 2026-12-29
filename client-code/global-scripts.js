@@ -2931,6 +2931,7 @@ const HOVER_SCALE_CLASSES = [
     'profile-pic-option',
     'share-copy-btn',
     'share-download',
+    'share-icon',
     'share-native',
     'share-score-btn',
     'spinner-clip',
@@ -2988,7 +2989,8 @@ const PRESS_SCALE_CLASSES = [
     'profile-pic-option',
     /* 'q-logo', */
     'share-copy-btn',
-    'share-download',  
+    'share-download', 
+    'share-icon',     
     'share-native',
     'share-score-btn',
     'spinner-clip',
