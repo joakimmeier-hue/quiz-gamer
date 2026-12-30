@@ -382,10 +382,10 @@
     "level": 1,
     "text": "According to legend, how did the Greeks finally get into Troy?",
     "alternatives": {
-      "1": "A giant wooden horse",
+      "1": "A wooden horse",
       "2": "A tunnel",
-      "3": "A catapult",
-      "4": "A very polite knock"
+      "3": "Catapults",
+      "4": "They knocked"
     },
     "correctChoice": 1
   },

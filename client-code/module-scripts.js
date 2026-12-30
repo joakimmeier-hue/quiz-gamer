@@ -2175,8 +2175,18 @@ if (currentSlug === 'score') {
   }
 
   async function shareNative() {
-    const data = { title: 'Quiz Gamer', text: SHARE_TEXT, url: shareUrl() };
-    if (shareFile && navigator.canShare?.({ files: [shareFile] })) data.files = [shareFile];
+    // Image still being made: wait a moment for it (the tap stays valid for a few seconds)
+    if (!shareFile && shareImgPromise) {
+      await Promise.race([shareImgPromise.catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
+    }
+    let data;
+    if (shareFile && navigator.canShare?.({ files: [shareFile] })) {
+      // Image share: the link goes in the caption. No separate url field, or Android treats the
+      // whole thing as a text share ("Sharing text") and some apps drop the image.
+      data = { files: [shareFile], title: 'Share scorecard', text: `${SHARE_TEXT} ${shareUrl()}` };
+    } else {
+      data = { title: 'Share scorecard', text: SHARE_TEXT, url: shareUrl() };   // no image possible: link only
+    }
     try { await navigator.share(data); }
     catch (err) { if (err.name !== 'AbortError') console.error('share failed:', err); }   // Abort = closed the sheet
   }
