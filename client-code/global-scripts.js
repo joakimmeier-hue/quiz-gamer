@@ -1758,6 +1758,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
+  // For other scripts (e.g. after logout): close the menu with its normal slide-up and fade
+  window.closeNavMenu = () => { if (myHamb.classList.contains('is-active')) toggleAll(false); };
+
   myHamb.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();

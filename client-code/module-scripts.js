@@ -1064,8 +1064,9 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       try {
         await signOut(auth);
+        if (typeof window.closeNavMenu === 'function') window.closeNavMenu(); // only after a successful logout
       } catch (error) {
-        console.error("Fel vid utloggning:", error);
+        console.error("Logout failed:", error);
       }
       return; 
     }
