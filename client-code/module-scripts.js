@@ -2134,9 +2134,19 @@ if (currentSlug === 'score') {
     shareImgUrl = URL.createObjectURL(blob);
     return shareFile;
   }
-  document.addEventListener('scorecardReady', () => {
-    shareImgPromise = makeShareImage().catch((err) => { console.error('scorecard image failed:', err); return null; });
-  });
+  // Start (or restart after a failure) the image export. Every user of the image goes through this.
+  function ensureShareImage() {
+    if (shareFile) return Promise.resolve(shareFile);
+    if (!shareImgPromise) {
+      shareImgPromise = makeShareImage().catch((err) => {
+        console.error('scorecard image failed:', err);
+        shareImgPromise = null; // let the next try start over
+        return null;
+      });
+    }
+    return shareImgPromise;
+  }
+  document.addEventListener('scorecardReady', () => { ensureShareImage(); });
 
   const sheet = () => document.querySelector('.share-sheet');
   const isSheetOpen = () => { const s = sheet(); return !!s && getComputedStyle(s).display !== 'none'; };
@@ -2162,7 +2172,7 @@ if (currentSlug === 'score') {
     s.style.display = 'flex';
     requestAnimationFrame(() => requestAnimationFrame(() => { s.style.opacity = '1'; }));
     s.classList.add('is-open');                       // for your own CSS (slide-in etc.)
-    if (!shareFile && shareImgPromise) await shareImgPromise;   // still being made: show it when done
+    if (!shareFile) await ensureShareImage();   // still being made (or failed earlier): show it when done
     setPreview();
   }
 
@@ -2176,8 +2186,8 @@ if (currentSlug === 'score') {
 
   async function shareNative() {
     // Image still being made: wait a moment for it (the tap stays valid for a few seconds)
-    if (!shareFile && shareImgPromise) {
-      await Promise.race([shareImgPromise.catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
+    if (!shareFile) {
+      await Promise.race([ensureShareImage(), new Promise((r) => setTimeout(r, 2500))]);
     }
     let data;
     if (shareFile && navigator.canShare?.({ files: [shareFile] })) {
@@ -2217,8 +2227,8 @@ if (currentSlug === 'score') {
   }
 
   async function downloadImage() {
-    if (!shareFile && shareImgPromise) await shareImgPromise;
-    if (!shareImgUrl) return;
+    await ensureShareImage();
+    if (!shareImgUrl) { console.warn('download: no scorecard image (see "scorecard image failed" above)'); return; }
     // Not added to the page: the global link handler would treat its click as a page change
     const a = document.createElement('a');
     a.href = shareImgUrl;
