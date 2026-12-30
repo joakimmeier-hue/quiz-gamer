@@ -1058,6 +1058,13 @@ document.addEventListener('keydown', (e) => {
         }
         return;
     }
+        // 0. LOG IN (navbar menu: .burger-links.login, shown only when logged out)
+    if (e.target.closest('.burger-links.login')) {
+      e.preventDefault();
+      if (typeof window.closeNavMenu === 'function') window.closeNavMenu();
+      if (!currentUser) showLoginModal();
+      return;
+    }
         // 1. LOG OUT (navbar menu: .burger-links.logout)
     const logoutBtn = e.target.closest('.burger-links.logout');
     if (logoutBtn) {

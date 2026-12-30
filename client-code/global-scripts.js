@@ -2280,7 +2280,7 @@ document.addEventListener('click', function(e) {
     const link = e.target.closest('a');
     if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
     const href = link.getAttribute('href');
-    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block, .link-to-lobby.close, .burger-links.logout')) return;
+    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block, .link-to-lobby.close, .burger-links.logout, .burger-links.login')) return;
     e.preventDefault();
 
     // Check if the user is clicking the finish button / navigating to the score page
