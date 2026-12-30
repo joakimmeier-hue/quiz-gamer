@@ -1,2 +1,4 @@
 node_modules/
 *.local
+# Puppeteer Chrome download (made during the cloud build)
+.cache/

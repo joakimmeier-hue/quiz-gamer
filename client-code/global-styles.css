@@ -1277,3 +1277,10 @@ body.game-finished .alternative-row {
    (module-scripts sets body.user-logged-in on login and removes it on logout) */
 body:not(.user-logged-in) .burger-links.logout,
 body.user-logged-in .burger-links.login { display: none; }
+
+/* SCORECARD RENDER MODE (/scorecard?id=…&render=1): used only by the server's headless browser that
+   makes the card image. The card is moved straight under <body> and everything else is hidden,
+   so no fades, fixed buttons or banners end up in the picture. */
+body.card-render > *:not(.scorecard) { display: none !important; }
+body.card-render { display: block !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #000 !important; }
+body.card-render .scorecard { position: static !important; margin: 0 !important; transform: none !important; translate: none !important; opacity: 1 !important; }

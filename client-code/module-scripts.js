@@ -2035,6 +2035,26 @@ function getGameLabel(topic, tier) {
   return cap(topic) + (tier ? ` Tier ${tier}` : '');
 }
 
+// Share links go through Firebase Hosting on this host: /c/{id} (link with the card's own preview)
+// and /card/{id}.jpg (the server-made card image). See sharePage / cardImage in the functions.
+const SHARE_HOST = 'https://quizgamer-web-app.web.app';
+
+// Load every image of the card now, full size. The card is often off-screen or below the fold, where
+// Webflow's lazy images never start loading. Gives up waiting on a single image after 6 s.
+async function loadCardImages(card) {
+  const imgs = [...card.querySelectorAll('img')];
+  imgs.forEach((img) => {
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.loading = 'eager';
+  });
+  await document.fonts.ready;
+  await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth) ? null : Promise.race([
+    new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }),
+    new Promise((r) => setTimeout(r, 6000)),
+  ])));
+}
+
 // ───────────── SCORECARD: fill the card from the server's share record ─────────────
 // shares/{id} is written only by gradeGame from verified values, and anyone may read it (get only).
 // Used on the score page (the card behind the share image) and on /scorecard?id=… (the shared link).
@@ -2086,13 +2106,27 @@ async function fillScorecard(shareId) {
 
 // /scorecard?id=… landing page: fill the card, and shrink it to fit narrow screens (the card is a fixed 540px)
 if (currentSlug === 'scorecard') {
-  const shareId = new URLSearchParams(location.search).get('id');
-  fillScorecard(shareId).then((s) => {
-    if (!s) document.body.classList.add('scorecard-missing');   // bad or old link: style this in Webflow if wanted
+  const params = new URLSearchParams(location.search);
+  const shareId = params.get('id');
+  // ?render=1 = the server's headless browser making the card image (cardImage function):
+  // only the card on an empty page, so nothing else (fades, fixed buttons) ends up in the picture.
+  const renderMode = params.get('render') === '1';
+  fillScorecard(shareId).then(async (s) => {
+    if (!s) { document.body.classList.add('scorecard-missing'); return; }   // bad or old link: style this in Webflow if wanted
+    const card = document.querySelector('.scorecard');
+    if (!card) return;
+    if (renderMode) {
+      document.body.appendChild(card);
+      document.body.classList.add('card-render');
+      card.style.zoom = '1';
+    }
+    await loadCardImages(card);
+    if (renderMode) await new Promise((r) => setTimeout(r, 300)); // let the last paint settle
+    document.body.dataset.cardReady = '1';   // the server waits for this before taking the picture
   });
   const fitCard = () => {
     const card = document.querySelector('.scorecard');
-    if (card) card.style.zoom = Math.min(1, (window.innerWidth - 32) / 540);
+    if (card && !renderMode) card.style.zoom = Math.min(1, (window.innerWidth - 32) / 540);
   };
   fitCard();
   window.addEventListener('resize', fitCard);
@@ -2110,8 +2144,9 @@ if (currentSlug === 'score') {
   let shareImgUrl = null;    // the same JPG as a local URL, for the preview and Download
   let shareImgPromise = null;
 
+  // The link goes through the share host, so link previews show this card (falls back to the site)
   const shareUrl = () => window.currentShare
-    ? `${location.origin}/scorecard?id=${window.currentShare.id}`
+    ? `${SHARE_HOST}/c/${window.currentShare.id}`
     : location.origin;
 
   // Card → JPG at 2x (540×675 → 1080×1350). The card sits off-screen on this page: the style overrides
@@ -2119,26 +2154,43 @@ if (currentSlug === 'score') {
   async function makeShareImage() {
     const card = document.querySelector('.scorecard');
     if (!card) return null;
-    await document.fonts.ready;
-    await Promise.all([...card.querySelectorAll('img')].map((img) => img.complete ? null
-      : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
+    await loadCardImages(card); // off-screen: lazy images would never load (logo, heading missing)
     const { domToJpeg } = await import('https://cdn.jsdelivr.net/npm/modern-screenshot@4/+esm');
     const dataUrl = await domToJpeg(card, {
       scale: 2, quality: 0.92, backgroundColor: '#000000', width: 540, height: 675,
       style: { position: 'relative', left: '0', top: '0', right: 'auto', bottom: 'auto',
                margin: '0', transform: 'none', translate: 'none', opacity: '1', zoom: '1' },
     });
-    const blob = await (await fetch(dataUrl)).blob();
+    return setShareImage(await (await fetch(dataUrl)).blob());
+  }
+
+  function setShareImage(blob) {
     shareFile = new File([blob], `quizgamer-score-${window.currentShare?.id || 'card'}.jpg`, { type: 'image/jpeg' });
     if (shareImgUrl) URL.revokeObjectURL(shareImgUrl);
     shareImgUrl = URL.createObjectURL(blob);
     return shareFile;
   }
+
+  // The real card image, made by the server (the same picture the link preview shows). The first request
+  // for a card makes it (a few seconds), so it's fetched as soon as the score page has the card.
+  async function fetchServerImage() {
+    const id = window.currentShare?.id;
+    if (!id) throw new Error('no share id');
+    const res = await fetch(`${SHARE_HOST}/card/${id}.jpg`);
+    if (!res.ok) throw new Error(`server image ${res.status}`);
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('server image: not an image');
+    return setShareImage(blob);
+  }
   // Start (or restart after a failure) the image export. Every user of the image goes through this.
   function ensureShareImage() {
     if (shareFile) return Promise.resolve(shareFile);
     if (!shareImgPromise) {
-      shareImgPromise = makeShareImage().catch((err) => {
+      // Server image first; if the server can't be reached, make it here in the browser
+      shareImgPromise = fetchServerImage().catch((err) => {
+        console.warn('server card image unavailable, making it in the browser:', err.message);
+        return makeShareImage();
+      }).catch((err) => {
         console.error('scorecard image failed:', err);
         shareImgPromise = null; // let the next try start over
         return null;

@@ -12,8 +12,40 @@
         ".git",
         "firebase-debug.log",
         "firebase-debug.*.log",
-        "*.local"
+        "*.local",
+        ".cache"
       ]
     }
-  ]
+  ],
+  "hosting": {
+    "public": "hosting-public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://www.quizgamer.nexus",
+        "type": 302
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/c/**",
+        "function": {
+          "functionId": "sharePage",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/card/**",
+        "function": {
+          "functionId": "cardImage",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
 }

@@ -1137,3 +1137,123 @@ exports.getLeaderboards = onCall(async (request) => {
   }
   return { entries, me, updatedAt: data.updatedAt ? data.updatedAt.toMillis() : null };
 });
+
+// ═══════════════════ SHARED SCORECARD LINKS (share.quizgamer.nexus) ═══════════════════
+// Served through Firebase Hosting (see firebase.json rewrites):
+//   /c/{id}         → sharePage: a tiny page with this card's own preview tags (og:image = the real card),
+//                     which sends people straight on to www.quizgamer.nexus/scorecard?id={id}.
+//                     Link previews (WhatsApp, Discord, Gmail…) read the tags; people never see this page.
+//   /card/{id}.jpg  → cardImage: the card as a JPG (1080×1350). Made once per card by opening the real
+//                     /scorecard page in a headless browser, then kept in Storage (cards/{id}.jpg).
+// Everything comes from shares/{id}, which only gradeGame writes, so neither can be faked.
+const { onRequest } = require("firebase-functions/v2/https");
+const { getStorage } = require("firebase-admin/storage");
+
+const SITE_URL = "https://www.quizgamer.nexus";
+const SHARE_ID_RE = /^[A-Za-z0-9]{10,40}$/;
+
+function shareGameLabel(topic, tier) {
+  if (!topic) return "";
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (topic === "gma") return "GMA";
+  if (SEASON_TOPICS.includes(topic)) return `Season ${cap(topic)}`;
+  return cap(topic) + (tier ? ` Tier ${tier}` : "");
+}
+const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+exports.sharePage = onRequest({ memory: "256MiB" }, async (req, res) => {
+  const id = (req.path.match(/\/c\/([^/?#]+)/) || [])[1];
+  const target = id && SHARE_ID_RE.test(id) ? `${SITE_URL}/scorecard?id=${id}` : SITE_URL;
+  const snap = id && SHARE_ID_RE.test(id) ? await db.collection("shares").doc(id).get() : null;
+  if (!snap || !snap.exists) { res.redirect(302, SITE_URL); return; }
+
+  const s = snap.data();
+  // Same host the link was opened on (share.quizgamer.nexus, or the .web.app address while testing)
+  const host = `https://${req.get("x-forwarded-host") || req.hostname}`;
+  const title = `${s.username || "A player"} scored ${s.finalScore} in ${shareGameLabel(s.topic, s.tier)}`;
+  const desc = "Can you beat it? Play Quiz Gamer.";
+  const img = `${host}/card/${id}.jpg`;
+  res.set("Cache-Control", "public, max-age=300, s-maxage=86400"); // a share record never changes
+  res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>${escHtml(title)}</title>
+<meta name="description" content="${escHtml(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quiz Gamer">
+<meta property="og:title" content="${escHtml(title)}">
+<meta property="og:description" content="${escHtml(desc)}">
+<meta property="og:image" content="${escHtml(img)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1350">
+<meta property="og:url" content="${escHtml(target)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escHtml(title)}">
+<meta name="twitter:description" content="${escHtml(desc)}">
+<meta name="twitter:image" content="${escHtml(img)}">
+<meta http-equiv="refresh" content="0; url=${escHtml(target)}">
+<script>location.replace(${JSON.stringify(target)});</script>
+</head><body><a href="${escHtml(target)}">See the scorecard</a></body></html>`);
+});
+
+// One browser per instance, reused between requests (starting Chrome is the slow part)
+let cardBrowserPromise = null;
+function getCardBrowser() {
+  if (!cardBrowserPromise) {
+    const puppeteer = require("puppeteer");
+    cardBrowserPromise = puppeteer.launch({
+      headless: true,
+      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--mute-audio"],
+    }).catch((err) => { cardBrowserPromise = null; throw err; });
+  }
+  return cardBrowserPromise;
+}
+
+async function renderCardJpg(id) {
+  const browser = await getCardBrowser();
+  const page = await browser.newPage();
+  try {
+    // 600 px wide: the card (540 px) fits at zoom 1; deviceScaleFactor 2 → 1080×1350
+    await page.setViewport({ width: 600, height: 900, deviceScaleFactor: 2 });
+    await page.goto(`${SITE_URL}/scorecard?id=${id}&render=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    // The page sets data-card-ready once the card is filled, its images loaded and the page faded in
+    await page.waitForSelector("body[data-card-ready=\"1\"]", { timeout: 25000 });
+    const card = await page.$(".scorecard");
+    if (!card) throw new Error("no .scorecard on the page");
+    return Buffer.from(await card.screenshot({ type: "jpeg", quality: 90 }));
+  } catch (err) {
+    if (!browser.connected) cardBrowserPromise = null; // crashed: start a new one next time
+    throw err;
+  } finally {
+    await page.close().catch(() => {});
+  }
+}
+
+exports.cardImage = onRequest(
+  { memory: "2GiB", cpu: 1, timeoutSeconds: 60, concurrency: 1, maxInstances: 3 },
+  async (req, res) => {
+    res.set("Access-Control-Allow-Origin", "*"); // the score page fetches it for the share sheet / Download
+    const id = (req.path.match(/\/card\/([^/?#]+)\.jpg$/) || [])[1];
+    if (!id || !SHARE_ID_RE.test(id)) { res.status(404).send("Not found"); return; }
+    try {
+      const file = getStorage().bucket().file(`cards/${id}.jpg`);
+      const [exists] = await file.exists();
+      let jpg;
+      if (exists) {
+        [jpg] = await file.download();
+      } else {
+        const snap = await db.collection("shares").doc(id).get();
+        if (!snap.exists) { res.status(404).send("Not found"); return; }
+        jpg = await renderCardJpg(id);
+        await file.save(jpg, { contentType: "image/jpeg", resumable: false,
+          metadata: { cacheControl: "public, max-age=31536000, immutable" } });
+      }
+      res.set("Content-Type", "image/jpeg");
+      res.set("Cache-Control", "public, max-age=86400, s-maxage=31536000, immutable"); // a card never changes
+      res.status(200).send(jpg);
+    } catch (err) {
+      console.error("cardImage failed:", id, err);
+      res.status(500).send("Could not make the card image");
+    }
+  }
+);
