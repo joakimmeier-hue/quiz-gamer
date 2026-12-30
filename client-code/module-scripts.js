@@ -1058,8 +1058,8 @@ document.addEventListener('keydown', (e) => {
         }
         return;
     }
-        // 1. LOGGA UT
-    const logoutBtn = e.target.closest('#logout-btn, .logout-btn');
+        // 1. LOG OUT (navbar menu: .burger-links.logout)
+    const logoutBtn = e.target.closest('.burger-links.logout');
     if (logoutBtn) {
       e.preventDefault();
       try {

@@ -1273,3 +1273,6 @@ body.game-finished .alternative-row {
   -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
   overscroll-behavior-x: contain; /* a sideways swipe at the end doesn't trigger browser back */
 }
+/* LOG OUT in the navbar menu: only shown when someone is logged in
+   (module-scripts sets body.user-logged-in on login and removes it on logout) */
+body:not(.user-logged-in) .burger-links.logout { display: none; }

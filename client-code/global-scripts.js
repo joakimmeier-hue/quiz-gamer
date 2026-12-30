@@ -2277,7 +2277,7 @@ document.addEventListener('click', function(e) {
     const link = e.target.closest('a');
     if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey) return;
     const href = link.getAttribute('href');
-    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block, .link-to-lobby.close')) return;
+    if (!href || href === '#' || href.startsWith('#') || link.classList.contains('is-password-gma') || link.closest('.i-closer-game, .button.i-lobby-back, .games-link-block, .link-to-lobby.close, .burger-links.logout')) return;
     e.preventDefault();
 
     // Check if the user is clicking the finish button / navigating to the score page
@@ -2947,7 +2947,6 @@ const HOVER_SCALE_CLASSES = [
     'inv-btn-wrapper',
     'link-score',
     'link-to-lobby',
-    'logout-btn',
     'merge-google-btn',
     'player-info.username',
     'profile-pic-option',
@@ -3005,7 +3004,6 @@ const PRESS_SCALE_CLASSES = [
     'link-score',
     'link-to-lobby',
     'login-modal-btn',
-    'logout-btn',
     'merge-google-btn',
     'profile-pic-option',
     /* 'q-logo', */
