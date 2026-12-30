@@ -2953,6 +2953,7 @@ const HOVER_SCALE_CLASSES = [
     'merge-google-btn',
     'player-info.username',
     'profile-pic-option',
+    'scorecard-text.link',
     'share-copy-btn',
     'share-download',
     'share-icon',
@@ -3010,6 +3011,7 @@ const PRESS_SCALE_CLASSES = [
     'merge-google-btn',
     'profile-pic-option',
     /* 'q-logo', */
+    'scorecard-text.link',
     'share-copy-btn',
     'share-download', 
     'share-icon',     

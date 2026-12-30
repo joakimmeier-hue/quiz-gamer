@@ -2302,7 +2302,7 @@ if (currentSlug === 'score') {
     const text = `${SHARE_TEXT} ${url}`;
     const enc = encodeURIComponent;
     const touch = isTouchDevice();
-    const copyThenOpen = (site) => { writeClipboard(url); openUrl(site); };
+    const copyThenOpen = (site) => { writeClipboard(url); showShareToast('Link copied — paste it'); openUrl(site); };
     switch (id) {
       case 'share-email':
         return openUrl(`mailto:?subject=${enc('My Quiz Gamer score')}&body=${enc(text)}`);
@@ -2319,7 +2319,28 @@ if (currentSlug === 'score') {
         return openUrl(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`);
       case 'share-x':
         return openUrl(`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(url)}`);
+      case 'share-reddit':
+        return openUrl(`https://www.reddit.com/submit?url=${enc(url)}&title=${enc(SHARE_TEXT)}`);
     }
+  }
+
+  // Short notice at the bottom of the screen (e.g. "Link copied — paste it"). Uses .share-toast if you
+  // build one in Webflow (the code only sets its text and fades it); otherwise it makes a plain one.
+  function showShareToast(msg) {
+    let t = document.querySelector('.share-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'share-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:2147483000;' +
+        'padding:0.6rem 1rem;background:rgba(0,0,0,0.85);color:#fff;border:1px solid rgba(255,255,255,0.3);' +
+        'font-size:0.9rem;pointer-events:none;opacity:0;transition:opacity 200ms ease;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    requestAnimationFrame(() => { t.style.opacity = '1'; });
+    clearTimeout(t._hideT);
+    t._hideT = setTimeout(() => { t.style.opacity = '0'; }, 2500);
   }
 
   // Phones/tablets: the main button also opens the device's share sheet right away (it can only open

@@ -1245,8 +1245,10 @@ exports.cardImage = onRequest(
         const snap = await db.collection("shares").doc(id).get();
         if (!snap.exists) { res.status(404).send("Not found"); return; }
         jpg = await renderCardJpg(id);
+        // Keep it for next time. If saving fails, still send the picture (it's just made again next time).
         await file.save(jpg, { contentType: "image/jpeg", resumable: false,
-          metadata: { cacheControl: "public, max-age=31536000, immutable" } });
+          metadata: { cacheControl: "public, max-age=31536000, immutable" } })
+          .catch((err) => console.error("cardImage: could not save to Storage:", id, err.message));
       }
       res.set("Content-Type", "image/jpeg");
       res.set("Cache-Control", "public, max-age=86400, s-maxage=31536000, immutable"); // a card never changes
