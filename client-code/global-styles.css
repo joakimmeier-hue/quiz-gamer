@@ -1264,7 +1264,7 @@ body.game-finished .alternative-row {
    padding inside gives hover scale / glow room, and the same negative margin outside cancels it,
    so the layout doesn't move. overflow-y: hidden = no vertical scrolling. Raise --hs-room if a scaled
    icon or its label still gets cut. */
-.share-row.h-scroll {
+.share-hscroll {
   --hs-room: 0.5rem;
   overflow-x: auto;
   overflow-y: hidden;

@@ -2141,8 +2141,7 @@ window.injectLottiePlayer = function(instant = false) {
   const offsetMs = (shownAt && Date.now() - shownAt < 20000) ? Date.now() - shownAt : 0;
   if (!offsetMs) sessionStorage.setItem('lottieShownAt', Date.now());
   if (offsetMs) instant = true;   // already visible on the previous page, so no fade-in blink
-  console.log('[lottie] injected', { page: location.pathname, instant, offsetMs, t: Math.round(performance.now()) });
-
+/*   console.log('[lottie] injected', { page: location.pathname, instant, offsetMs, t: Math.round(performance.now()) }); */
   const wrap = document.createElement('div');
   wrap.className = 'lottie-wrapper-inner';
   wrap.style.cssText = `display:flex;justify-content:center;align-items:center;height:100svh;width:100vw;opacity:${instant ? 1 : 0};transition:opacity ${FADE_MS}ms ease;`;

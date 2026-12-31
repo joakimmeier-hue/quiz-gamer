@@ -1213,8 +1213,10 @@ async function renderCardJpg(id) {
   const browser = await getCardBrowser();
   const page = await browser.newPage();
   try {
-    // 600 px wide: the card (540 px) fits at zoom 1; deviceScaleFactor 2 → 1080×1350
-    await page.setViewport({ width: 600, height: 900, deviceScaleFactor: 2 });
+    // Desktop-width window: Webflow then uses its DESKTOP styles for the card (at 600 px the phone
+    // breakpoint kicked in and changed the card's layout). Only the card (540 px) is captured;
+    // deviceScaleFactor 2 → 1080×1350
+    await page.setViewport({ width: 1280, height: 1000, deviceScaleFactor: 2 });
     await page.goto(`${SITE_URL}/scorecard?id=${id}&render=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
     // The page sets data-card-ready once the card is filled, its images loaded and the page faded in
     await page.waitForSelector("body[data-card-ready=\"1\"]", { timeout: 25000 });
