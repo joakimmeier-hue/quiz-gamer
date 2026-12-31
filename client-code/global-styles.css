@@ -1283,4 +1283,4 @@ body.user-logged-in .burger-links.login { display: none; }
    so no fades, fixed buttons or banners end up in the picture. */
 body.card-render > *:not(.scorecard) { display: none !important; }
 body.card-render { display: block !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #000 !important; }
-body.card-render .scorecard { position: static !important; margin: 0 !important; transform: none !important; translate: none !important; opacity: 1 !important; }
+body.card-render .scorecard { position: relative !important; inset: auto !important; margin: 0 !important; transform: none !important; translate: none !important; opacity: 1 !important; }
