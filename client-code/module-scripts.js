@@ -2002,25 +2002,25 @@ document.addEventListener('click', async function(e) {
 const SCORECARD_TOPIC_ICONS = {
   default: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c9f34122eecf3060d6149_default-topic2.svg',
   science: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb1ad8ee8096ae83c30_science.svg',
-  history: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb335603f05ed4debed_history.svg',
-  movies: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb34da00a44b47d9ebc_movies.svg',
-  puzzle: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae90ac3e7836540833_puzzle.svg',
-  spring: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb093c7aac00319fb43_spring.svg',
-  summer: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bac9febe63301a358c3_summer.svg',
-  autumn: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2e4a46792798ac80c_autumn.svg',
+  history: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb335603f05ed4debed_f3417ad781f8c5a291ab97aeffad2483_history.svg',
+  movies: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb34da00a44b47d9ebc_bc2246bf429caaec228c21c07c9882f1_movies.svg',
+  puzzle: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae90ac3e7836540833_55055892fcacd963aee6a744cb015d7e_puzzle.svg',
+  spring: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb093c7aac00319fb43_42dd46f3dfb8df50f1275b71e65f71d5_spring.svg',
+  summer: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bac9febe63301a358c3_d996a0530ad83662529cb6e3b6d846b4_summer.svg',
+  autumn: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2e4a46792798ac80c_dc4295510b2d1b05e0d48b3c3142c763_autumn.svg',
   winter: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb19ab7e8ea6729da76_winter.svg',
-  geoandtravel: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb25dec1073d6d918af_geo%26travel.svg',
-  music: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb44bbd03a0fc878ee3_music.svg',
+  geoandtravel: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb25dec1073d6d918af_b2e4720b5cc90a5558e4ecadb38e7e2a_geo%26travel.svg',
+  music: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb44bbd03a0fc878ee3_7dd5ceb9baafc83ae2fbf9dfc427cefb_music.svg',
   animals: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb050339443cf8c4d9d_933056ce04d17a7a92dd2ce7393727c4_animals.svg',
-  pattern: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae581e4b854276be7d_pattern.svg',
-  maze: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb44bbd03a0fc878edf_maze.svg',
-  food: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3f2d53263f7a4ea9c_food.svg',
+  pattern: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae581e4b854276be7d_8c7a875ef8c090734a7ee3351ccf512c_pattern.svg',
+  maze: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae581e4b854276be7d_8c7a875ef8c090734a7ee3351ccf512c_pattern.svg',
+  food: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3f2d53263f7a4ea9c_62f8e219b5445187ea836cc1ba6fcf97_food.svg',
   biology: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb25e3203951af5cceb_biology.svg',
-  math: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3746b52a7e786f1a0_3dae8a191243f5f62a17869668ce4c09_math.svg',
-  sports: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae7b298c4912e81d34_sports.svg',
-  cars: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2919a335fbf434044_cars.svg',
-  litterature: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb4919a335fbf4340a0_literature.svg',
-  gma: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c9b09952e90c049d692bc_GMA.svg',
+  math: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb3746b52a7e786f1a0_fee5d11b114bb095e07a1c82060ad35a_math.svg',
+  sports: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bae7b298c4912e81d34_a8c1064c2f5f7b772a1070eb67bffacc_sports.svg',
+  cars: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb2919a335fbf434044_cca413852e61d79ba970dddd332a328a_cars.svg',
+  litterature: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c8bb4919a335fbf4340a0_700adba72c60807fcc951245c265568b_literature.svg',
+  gma: 'https://cdn.prod.website-files.com/693d8d6b18be20357a9cf397/6b1c9b09952e90c049d692bc_7851ec261c6fe25f01aabc26dea3da6b_GMA.svg',
 };
 
 window.getScorecardIcon = (topic) =>
@@ -2291,14 +2291,23 @@ if (currentSlug === 'score') {
   // App buttons (.share-icon, picked by id). Web links can only send text + the link, never the image;
   // where an app has no "prefilled" web address, the link is copied first so the player can paste it.
   function openUrl(url) {
-    if (/^https?:/.test(url)) { window.open(url, '_blank', 'noopener'); return; }
+    if (/^https?:/.test(url)) {
+      const w = window.open(url, '_blank');
+      if (w) { w.opener = null; return; }
+      // Blocked (popup blocker or a privacy extension): say so instead of failing silently
+      console.warn('share: new tab was blocked', url);
+      showShareToast('The browser blocked the new tab — allow pop-ups for this site');
+      return;
+    }
     const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
     a.href = url;
     a.click();
   }
 
-  function shareToApp(id) {
+  function shareToApp(rawId) {
+    const id = rawId.toLowerCase();   // Webflow ids are case-sensitive; "share-WhatsApp" still works
     const url = shareUrl();
+    const imgUrl = window.currentShare ? `${SHARE_HOST}/card/${window.currentShare.id}.jpg` : '';
     const text = `${SHARE_TEXT} ${url}`;
     const enc = encodeURIComponent;
     const touch = isTouchDevice();
@@ -2321,6 +2330,12 @@ if (currentSlug === 'score') {
         return openUrl(`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(url)}`);
       case 'share-reddit':
         return openUrl(`https://www.reddit.com/submit?url=${enc(url)}&title=${enc(SHARE_TEXT)}`);
+      case 'share-linkedin':   // LinkedIn only takes the link; the post shows the card through the link preview
+        return openUrl(`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`);
+      case 'share-pinterest':   // Pinterest pins an image: the server-made card, with the link attached
+        return openUrl(`https://www.pinterest.com/pin/create/button/?url=${enc(url)}&media=${enc(imgUrl)}&description=${enc(SHARE_TEXT)}`);
+      default:
+        console.warn('share: no app for button id', rawId);
     }
   }
 
@@ -2340,7 +2355,7 @@ if (currentSlug === 'score') {
     t.style.display = 'block';
     requestAnimationFrame(() => { t.style.opacity = '1'; });
     clearTimeout(t._hideT);
-    t._hideT = setTimeout(() => { t.style.opacity = '0'; }, 2500);
+    t._hideT = setTimeout(() => { t.style.opacity = '0'; }, 3500);
   }
 
   // Phones/tablets: the main button also opens the device's share sheet right away (it can only open
