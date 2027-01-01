@@ -2294,10 +2294,14 @@ if (currentSlug === 'score') {
   function openUrl(url) {
     if (/^https?:/.test(url)) {
       const w = window.open(url, '_blank');
-      if (w) { w.opener = null; return; }
-      // Blocked (popup blocker or a privacy extension): say so instead of failing silently
-      console.warn('share: new tab was blocked', url);
-      showShareToast('The browser blocked the new tab — allow pop-ups for this site');
+      const blocked = () => {
+        console.warn('share: new tab was blocked', url);
+        showShareToast('The new tab was blocked — allow pop-ups, or pause your ad blocker for this site');
+      };
+      if (!w) { blocked(); return; }   // the browser's own pop-up blocker: nothing was opened
+      w.opener = null;
+      // Ad blockers often let the tab open and then close it at once: still closed after 1 s = blocked
+      setTimeout(() => { try { if (w.closed) blocked(); } catch (_) {} }, 1000);
       return;
     }
     const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
@@ -2352,11 +2356,18 @@ if (currentSlug === 'score') {
         'font-size:0.9rem;pointer-events:none;opacity:0;transition:opacity 200ms ease;';
       document.body.appendChild(t);
     }
+    // Your Webflow .share-toast: start it at Display None. It's shown as flex, faded in,
+    // then faded out and set back to none, so it takes no space while hidden.
+    clearTimeout(t._hideT); clearTimeout(t._goneT);
     t.textContent = msg;
-    t.style.display = 'block';
-    requestAnimationFrame(() => { t.style.opacity = '1'; });
-    clearTimeout(t._hideT);
-    t._hideT = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+    if (!t.style.transition) t.style.transition = 'opacity 200ms ease';
+    if (getComputedStyle(t).display === 'none') t.style.opacity = '0';
+    t.style.display = 'flex';
+    requestAnimationFrame(() => requestAnimationFrame(() => { t.style.opacity = '1'; }));
+    t._hideT = setTimeout(() => {
+      t.style.opacity = '0';
+      t._goneT = setTimeout(() => { t.style.display = 'none'; }, 220);
+    }, 3500);
   }
 
   // Phones/tablets: the main button also opens the device's share sheet right away (it can only open
@@ -2373,6 +2384,10 @@ if (currentSlug === 'score') {
     }
     const s = sheet();
     if (!s || !isSheetOpen()) return;
+    // Enlarged preview = the top layer: a click anywhere outside it only shrinks it back
+    // (the sheet stays open, and that click does nothing else, e.g. no app button fires)
+    const bigPrev = document.querySelector('.share-preview.is-clicked');
+    if (bigPrev && !bigPrev.contains(t)) { e.preventDefault(); bigPrev.classList.remove('is-clicked'); return; }
     if (!s.contains(t) || !t.closest('.share-column')) { closeShareSheet(); return; }   // click outside the content
     if (t.closest('.exit-cross')) { e.preventDefault(); closeShareSheet(); return; }
     if (t.closest('.share-native')) { e.preventDefault(); shareNative(); return; }

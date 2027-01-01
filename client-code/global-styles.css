@@ -1269,7 +1269,7 @@ body.game-finished .alternative-row {
 }
 .share-preview.is-clicked {
   z-index: 5;
-  scale: 1.5;
+  scale: 2;
   cursor: zoom-out;
 }
 
