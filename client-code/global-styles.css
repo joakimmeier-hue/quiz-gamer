@@ -1259,6 +1259,20 @@ body.game-finished .alternative-row {
    so you can still see and edit the sheet there. */
 .share-sheet { display: none; }
 
+/* Share preview: click to enlarge, click again (or close the sheet) to shrink back.
+   module-scripts toggles .is-clicked. position + z-index keep the enlarged card above the icon row. */
+.share-preview {
+  position: relative;
+  scale: 1;
+  transition: scale 0.2s ease-out;
+  cursor: zoom-in;
+}
+.share-preview.is-clicked {
+  z-index: 5;
+  scale: 1.5;
+  cursor: zoom-out;
+}
+
 /* Horizontal-only scroller for the app icons. A box that scrolls sideways always cuts top and bottom
    too (the browser can't do "scroll x, overflow y visible"), so the box gets breathing room instead:
    padding inside gives hover scale / glow room, and the same negative margin outside cancels it,

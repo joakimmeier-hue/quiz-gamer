@@ -2232,6 +2232,7 @@ if (currentSlug === 'score') {
     const s = sheet();
     if (!s || !isSheetOpen()) return;
     s.classList.remove('is-open');
+    document.querySelectorAll('.share-preview.is-clicked').forEach((p) => p.classList.remove('is-clicked'));
     s.style.opacity = '0';
     setTimeout(() => { if (!s.classList.contains('is-open')) s.style.display = 'none'; }, FADE_MS);
   }
@@ -2378,6 +2379,8 @@ if (currentSlug === 'score') {
     const copyBtn = t.closest('.share-copy-btn');
     if (copyBtn) { e.preventDefault(); copyLink(copyBtn); return; }
     if (t.closest('.share-download')) { e.preventDefault(); downloadImage(); return; }
+    const prev = t.closest('.share-preview');
+    if (prev) { prev.classList.toggle('is-clicked'); return; }   // enlarge / shrink (CSS in global-styles)
     const app = t.closest('[id^="share-"]');
     if (app) { e.preventDefault(); shareToApp(app.id); return; }
   });
