@@ -1279,11 +1279,13 @@ body.game-finished .alternative-row {
    so the layout doesn't move. overflow-y: hidden = no vertical scrolling. Raise --hs-room if a scaled
    icon or its label still gets cut. */
 .share-hscroll {
-  --hs-room: 1rem;
+  --hs-room: 0.5rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--hs-room);
-  margin: calc(-1 * var(--hs-room));
+  /* Room on top and the sides only. No negative margin at the BOTTOM: there the scrollbar sits,
+     and a negative bottom margin slid the next row up over it, so the bar couldn't be grabbed. */
+  padding: var(--hs-room) var(--hs-room) 0.25rem;
+  margin: calc(-1 * var(--hs-room)) calc(-1 * var(--hs-room)) 0;
   -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
   overscroll-behavior-x: contain; /* a sideways swipe at the end doesn't trigger browser back */
 }
