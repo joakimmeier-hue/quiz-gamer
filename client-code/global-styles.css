@@ -1279,7 +1279,7 @@ body.game-finished .alternative-row {
    so the layout doesn't move. overflow-y: hidden = no vertical scrolling. Raise --hs-room if a scaled
    icon or its label still gets cut. */
 .share-hscroll {
-  --hs-room: 0.5rem;
+  --hs-room: 1rem;
   overflow-x: auto;
   overflow-y: hidden;
   padding: var(--hs-room);

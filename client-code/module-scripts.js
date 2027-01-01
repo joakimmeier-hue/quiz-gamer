@@ -2293,16 +2293,27 @@ if (currentSlug === 'score') {
   // where an app has no "prefilled" web address, the link is copied first so the player can paste it.
   function openUrl(url) {
     if (/^https?:/.test(url)) {
-      const w = window.open(url, '_blank');
+      // Copy the share link first (while the click still counts), so a blocked tab never leaves
+      // the player empty-handed: they can always paste it themselves.
+      writeClipboard(shareUrl());
       const blocked = () => {
         console.warn('share: new tab was blocked', url);
-        showShareToast('The new tab was blocked — allow pop-ups for this site');
+        showShareToast('Nothing opened? A blocker may have stopped it. Link copied — paste it in the app');
       };
-      if (!w) { blocked(); return; }   // the browser's own pop-up blocker: nothing was opened
-      w.opener = null;
-      // No "was it closed?" check: sites like Instagram cut the link to the tab that opened them
-      // (Cross-Origin-Opener-Policy), so w.closed reads true even when the tab is open and fine.
-      // Ad blockers that close the tab can't be told apart from that.
+      // A tab that really opens takes the focus: this page blurs / gets hidden. If that hasn't
+      // happened after 1.5 s, it was blocked: by the pop-up blocker, or an ad blocker that closed
+      // the tab at once. (w.closed can't tell: sites like Instagram cut the link to their opener.)
+      let left = false;
+      const onLeave = () => { left = true; };
+      window.addEventListener('blur', onLeave, { once: true });
+      document.addEventListener('visibilitychange', onLeave, { once: true });
+      const w = window.open(url, '_blank');
+      if (w) { try { w.opener = null; } catch (_) {} }
+      setTimeout(() => {
+        window.removeEventListener('blur', onLeave);
+        document.removeEventListener('visibilitychange', onLeave);
+        if (!w || !left) blocked();
+      }, 1500);
       return;
     }
     const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
