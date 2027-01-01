@@ -2296,12 +2296,13 @@ if (currentSlug === 'score') {
       const w = window.open(url, '_blank');
       const blocked = () => {
         console.warn('share: new tab was blocked', url);
-        showShareToast('The new tab was blocked — allow pop-ups, or pause your ad blocker for this site');
+        showShareToast('The new tab was blocked — allow pop-ups for this site');
       };
       if (!w) { blocked(); return; }   // the browser's own pop-up blocker: nothing was opened
       w.opener = null;
-      // Ad blockers often let the tab open and then close it at once: still closed after 1 s = blocked
-      setTimeout(() => { try { if (w.closed) blocked(); } catch (_) {} }, 1000);
+      // No "was it closed?" check: sites like Instagram cut the link to the tab that opened them
+      // (Cross-Origin-Opener-Policy), so w.closed reads true even when the tab is open and fine.
+      // Ad blockers that close the tab can't be told apart from that.
       return;
     }
     const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
