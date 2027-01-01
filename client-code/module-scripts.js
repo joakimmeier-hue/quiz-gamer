@@ -2313,7 +2313,7 @@ if (currentSlug === 'score') {
         window.removeEventListener('blur', onLeave);
         document.removeEventListener('visibilitychange', onLeave);
         if (!w || !left) blocked();
-      }, 1500);
+      }, 1000);
       return;
     }
     const a = document.createElement('a');   // mailto:/sms:/app links, not added to the page (global link handler)
